@@ -27,7 +27,7 @@ makedepends=(
     'ninja'
 )
 source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('<REPLACE_WITH_REAL_SHA256_FOR_v27.0.0_TARBALL>')
 
 build() {
     cmake -B build -S "${pkgname}-${pkgver}" -G Ninja \
