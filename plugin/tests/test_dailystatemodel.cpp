@@ -153,6 +153,7 @@ private Q_SLOTS:
   void sourceDetailPreservesTypedMetricsAndConcreteAction();
   void normalSourcesSortByReportingQuality();
   void scopedSummaryPreservesAccountingAndGlobalWarnings();
+  void summaryGetterDefersSummaryChangedToAvoidBindingLoop();
 };
 
 void DailyStateModelTest::liveClockAcceptsObservationAfterLastTick() {
@@ -1235,6 +1236,27 @@ void DailyStateModelTest::scopedSummaryPreservesAccountingAndGlobalWarnings() {
   readiness.setSourceEnabled("openai", false);
   QCOMPARE(daily.summaryForSources({"openai"}).value("enabledSourceCount").toInt(), 0);
   QCOMPARE(daily.summary().value("highestSeverity").toString(), QStringLiteral("critical"));
+}
+
+void DailyStateModelTest::summaryGetterDefersSummaryChangedToAvoidBindingLoop() {
+  SourceReadinessModel readiness;
+  DailyStateModel daily;
+  DailyProvider provider;
+  provider.makeReady();
+  readiness.registerProviderBackend(QStringLiteral("openai"), &provider);
+  readiness.setSourceEnabled(QStringLiteral("openai"), true);
+  daily.registerReadinessModel(&readiness);
+  daily.registerProviderBackend(QStringLiteral("openai"), &provider);
+  QCoreApplication::processEvents();
+
+  QSignalSpy spy(&daily, &DailyStateModel::summaryChanged);
+  provider.setDailySpend(12.0, 10.0);
+  // Reading summary() flushes data synchronously but must NOT emit summaryChanged()
+  // re-entrantly during QML binding evaluation.
+  const QVariantMap summary = daily.summary();
+  QCOMPARE(summary.value(QStringLiteral("highestSeverity")).toString(), QStringLiteral("critical"));
+  QCOMPARE(spy.count(), 0);
+  QTRY_COMPARE_WITH_TIMEOUT(spy.count(), 1, 1000);
 }
 
 QTEST_MAIN(DailyStateModelTest)

@@ -371,6 +371,8 @@ KCM.SimpleKCM {
 
         QQC2.Label {
             text: i18n("Critical alerts always notify, even when a source is not starred.")
+            enabled: alertsSwitch.checked
+            opacity: alertsSwitch.checked ? 1.0 : 0.6
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             color: Kirigami.Theme.disabledTextColor
             wrapMode: Text.WordWrap

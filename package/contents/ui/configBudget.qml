@@ -89,11 +89,6 @@ KCM.SimpleKCM {
         policyDrafts.select(requested);
     }
 
-    Component.onDestruction: {
-        if (String(Plasmoid.configuration.budgetPolicySelectionRequest || "").length > 0)
-            Plasmoid.configuration.budgetPolicySelectionRequest = "";
-    }
-
     function sourceLabel(sourceId) {
         var rows = providerCatalog.budgetProviders || [];
         for (var i = 0; i < rows.length; ++i) {
@@ -119,7 +114,11 @@ KCM.SimpleKCM {
         return policy.scopeLabel || i18n("%1 scope", policy.scopeKind || i18n("Unknown"));
     }
 
-    Component.onDestruction: policyDrafts.discard()
+    Component.onDestruction: {
+        if (String(Plasmoid.configuration.budgetPolicySelectionRequest || "").length > 0)
+            Plasmoid.configuration.budgetPolicySelectionRequest = "";
+        policyDrafts.discard();
+    }
 
     Connections {
         target: Plasmoid.configuration

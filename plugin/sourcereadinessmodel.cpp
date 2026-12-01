@@ -316,7 +316,11 @@ SourceReadinessModel::Snapshot SourceReadinessModel::snapshotFor(const SourceEnt
         } else if (tool && tool->isSyncing()) {
             result.state = SourceState::Verifying;
             result.nextAction = NextAction::WaitForVerification;
-        } else if (tool && !tool->watchDiagnosticCode().isEmpty()) {
+        } else if (tool && !tool->watchDiagnosticCode().isEmpty()
+                   && !(tool->watchDiagnosticCode() == QLatin1String("watch_incomplete")
+                        && tool->hasFreshQuota(m_presentationTime.isValid()
+                                                   ? m_presentationTime
+                                                   : QDateTime::currentDateTimeUtc()))) {
             result.errorCode = tool->watchDiagnosticCode();
             result.state = SourceState::Degraded;
             result.nextAction = NextAction::CompleteConfiguration;

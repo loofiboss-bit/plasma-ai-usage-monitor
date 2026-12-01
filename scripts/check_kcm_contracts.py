@@ -203,13 +203,20 @@ def validate_budget_control() -> None:
         "BudgetPolicyRepository",
         "BudgetPolicyDraftStore",
         "function saveConfig()",
-        "Component.onDestruction: policyDrafts.discard()",
+        "Component.onDestruction:",
+        "policyDrafts.discard()",
         "deleteDialog.open()",
         "activeFocusOnTab: true",
         "Accessible.name",
     ):
         if token not in page:
             fail(f"Budget Control is missing its staged editor contract: {token}")
+    for config_qml in sorted(UI.glob("config*.qml")):
+        content = config_qml.read_text(encoding="utf-8")
+        for handler in ("Component.onDestruction:", "Component.onCompleted:"):
+            top_level = re.findall(rf"^    {re.escape(handler)}", content, flags=re.MULTILINE)
+            if len(top_level) > 1:
+                fail(f"{config_qml.name} defines duplicate top-level {handler}")
     for retired in ("DailyBudget", "MonthlyBudget"):
         if re.search(rf"\bcfg_[A-Za-z0-9_]*{retired}\b", page):
             fail(f"Budget Control still binds the hidden legacy {retired} inventory")

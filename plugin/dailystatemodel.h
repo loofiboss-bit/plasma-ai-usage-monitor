@@ -122,6 +122,7 @@ private:
   void scheduleRebuild(const QString &changedSourceId = QString());
   void ensureCurrent() const;
   void rebuild();
+  void rebuildInternal(bool deferSignals);
 
   QPointer<SourceReadinessModel> m_readinessModel;
   QHash<QString, QPointer<ProviderBackend>> m_providerBackends;
@@ -135,6 +136,9 @@ private:
   bool m_clockInjected = false;
   bool m_rebuildPending = false;
   QSet<QString> m_pendingChangedSources;
+  bool m_deferredNotifyPending = false;
+  bool m_deferredCountChanged = false;
+  QSet<QString> m_deferredChangedSources;
   int m_warningThreshold = 80;
   int m_criticalThreshold = 95;
 };

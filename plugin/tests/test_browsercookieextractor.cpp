@@ -155,5 +155,5 @@ void BrowserCookieExtractorTest::chromiumExpiresUtcUsesMicrosecondsAndIsolatesCa
              QStringLiteral("chromium-live-token"));
 }
 
-QTEST_MAIN(BrowserCookieExtractorTest)
+QTEST_GUILESS_MAIN(BrowserCookieExtractorTest)
 #include "test_browsercookieextractor.moc"

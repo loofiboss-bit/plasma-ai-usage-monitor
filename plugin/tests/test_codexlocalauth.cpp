@@ -64,6 +64,7 @@ class TestCodexCliMonitor : public CodexCliMonitor
 public:
     using CodexCliMonitor::recordSyncHttpFailure;
     using CodexCliMonitor::setSyncing;
+    using CodexCliMonitor::watchedPaths;
 
     void setRejectedStatus(int status) { m_rejectedStatus = status; }
     RejectedReply *pendingReply() const { return m_pendingReply; }
@@ -340,7 +341,13 @@ void CodexLocalAuthTest::localAuthHonorsCodexHomeEnvVar()
     QCOMPARE(authFile.write(auth), auth.size());
     authFile.close();
 
-    CodexCliMonitor monitor;
+    TestCodexCliMonitor monitor;
+    const QStringList expectedWatched{
+        customCodexHome.path() + QStringLiteral("/sessions"),
+        customCodexHome.path() + QStringLiteral("/history.jsonl"),
+        customCodexHome.path() + QStringLiteral("/auth.json"),
+    };
+    QCOMPARE(monitor.watchedPaths(), expectedWatched);
     monitor.setEnabled(true);
     QVERIFY(monitor.canAutoSyncFromLocalAuth());
 }

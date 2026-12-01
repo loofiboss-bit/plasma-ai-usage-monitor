@@ -115,7 +115,7 @@ MouseArea {
         anchors.fill: parent
         visible: compactRoot.displayMode !== "icon"
         columns: compactRoot.verticalPanel ? 1 : 2
-        columnSpacing: Kirigami.Units.smallSpacing / 2
+        columnSpacing: Kirigami.Units.smallSpacing
         rowSpacing: Kirigami.Units.smallSpacing / 2
 
         Kirigami.Icon {
@@ -124,14 +124,25 @@ MouseArea {
             Layout.preferredWidth: Kirigami.Units.iconSizes.small
             Layout.preferredHeight: width
             Layout.alignment: Qt.AlignHCenter
-            PlasmaComponents.Label {
+            Rectangle {
+                visible: compactRoot.statusKey === "critical" || compactRoot.statusKey === "warning"
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                visible: compactRoot.statusKey === "critical" || compactRoot.statusKey === "warning"
-                text: "!"
-                font.bold: true
+                width: Math.max(10, Math.round(Kirigami.Units.smallSpacing * 2.5))
+                height: width
+                radius: width / 2
                 color: compactRoot.statusColor()
-                Accessible.ignored: true
+                border.width: 1
+                border.color: Kirigami.Theme.backgroundColor
+
+                PlasmaComponents.Label {
+                    anchors.centerIn: parent
+                    text: "!"
+                    font.bold: true
+                    font.pixelSize: Math.max(7, parent.height - 3)
+                    color: Kirigami.Theme.backgroundColor
+                    Accessible.ignored: true
+                }
             }
         }
 

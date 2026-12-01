@@ -75,18 +75,20 @@ ColumnLayout {
 
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
-                            text: i18n("%1: schema %2, catalog %3, sequence %4, reviewed %5, state %6, expires %7, estimates %8, runtime scraping %9, review items %10, conflicts %11",
-                               catalogRow.modelData.label,
-                               catalogRow.modelData.schemaVersion,
-                               catalogRow.modelData.catalogVersion,
-                               catalogRow.modelData.sequence || i18n("n/a"),
-                               catalogRow.modelData.lastReviewed,
-                               catalogRow.modelData.verificationState,
-                               catalogRow.modelData.hardExpiresAt || i18n("not set"),
-                               catalogRow.modelData.estimatesAllowed ? i18n("allowed") : i18n("stopped"),
-                               catalogRow.modelData.runtimeScraping ? i18n("enabled") : i18n("disabled"),
-                               catalogRow.modelData.manualReviewCount,
-                               catalogRow.modelData.sourceConflictCount)
+                    text: i18nc("catalog summary separator", "%1 — %2",
+                        i18n("%1: schema %2, catalog %3, sequence %4, reviewed %5, state %6",
+                             catalogRow.modelData.label,
+                             catalogRow.modelData.schemaVersion,
+                             catalogRow.modelData.catalogVersion,
+                             catalogRow.modelData.sequence || i18n("n/a"),
+                             catalogRow.modelData.lastReviewed,
+                             catalogRow.modelData.verificationState),
+                        i18n("expires %1, estimates %2, runtime scraping %3, review items %4, conflicts %5",
+                             catalogRow.modelData.hardExpiresAt || i18n("not set"),
+                             catalogRow.modelData.estimatesAllowed ? i18n("allowed") : i18n("stopped"),
+                             catalogRow.modelData.runtimeScraping ? i18n("enabled") : i18n("disabled"),
+                             catalogRow.modelData.manualReviewCount,
+                             catalogRow.modelData.sourceConflictCount))
                     wrapMode: Text.WordWrap
                 }
             }

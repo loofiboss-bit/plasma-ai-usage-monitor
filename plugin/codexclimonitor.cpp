@@ -63,7 +63,11 @@ CodexCliMonitor::CodexCliMonitor(QObject *parent)
     const QString configDir = codexConfigDir();
     setInstallExecutableNames({QStringLiteral("codex")});
     setInstallPaths({configDir});
-    setWatchedPaths({configDir});
+    setWatchedPaths({
+        configDir + QStringLiteral("/sessions"),
+        configDir + QStringLiteral("/history.jsonl"),
+        configDir + QStringLiteral("/auth.json"),
+    });
     m_localAuthRevision = localAuthRevision();
 }
 

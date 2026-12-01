@@ -1512,10 +1512,14 @@ void DailyStateModel::scheduleRebuild(const QString &changedSourceId) {
 
 void DailyStateModel::ensureCurrent() const {
   if (m_rebuildPending)
-    const_cast<DailyStateModel *>(this)->rebuild();
+    const_cast<DailyStateModel *>(this)->rebuildInternal(true);
 }
 
 void DailyStateModel::rebuild() {
+  rebuildInternal(false);
+}
+
+void DailyStateModel::rebuildInternal(bool deferSignals) {
   if (m_rebuildTimer.isActive())
     m_rebuildTimer.stop();
   m_rebuildPending = false;
@@ -1582,7 +1586,34 @@ void DailyStateModel::rebuild() {
   m_rows = rows;
   m_summary = nextSummary;
   endResetModel();
-  if (changedCount)
+  if (deferSignals) {
+    m_deferredCountChanged |= changedCount;
+    m_deferredChangedSources.unite(changedSources);
+    if (!m_deferredNotifyPending) {
+      m_deferredNotifyPending = true;
+      QMetaObject::invokeMethod(
+          this,
+          [this]() {
+            m_deferredNotifyPending = false;
+            const bool emitCount = m_deferredCountChanged;
+            m_deferredCountChanged = false;
+            QSet<QString> sources;
+            sources.swap(m_deferredChangedSources);
+            if (emitCount)
+              Q_EMIT countChanged();
+            Q_EMIT summaryChanged();
+            for (const QString &stableId : std::as_const(sources))
+              Q_EMIT sourceChanged(stableId);
+          },
+          Qt::QueuedConnection);
+    }
+    return;
+  }
+  const bool emitCount = changedCount || m_deferredCountChanged;
+  m_deferredCountChanged = false;
+  changedSources.unite(m_deferredChangedSources);
+  m_deferredChangedSources.clear();
+  if (emitCount)
     Q_EMIT countChanged();
   Q_EMIT summaryChanged();
   for (const QString &stableId : std::as_const(changedSources))

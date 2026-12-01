@@ -169,7 +169,6 @@ KCM.SimpleKCM {
         title: i18n("Export Configuration")
         fileMode: Dialogs.FileDialog.SaveFile
         nameFilters: ["JSON Files (*.json)"]
-        currentFile: "ai-usage-monitor-config.json"
         onAccepted: {
             var ok = AppInfo.exportConfig(JSON.stringify(diagnosticsPage.exportConfigData(), null, 2), selectedFile.toString());
             diagnosticsPage.configImportError = !ok;

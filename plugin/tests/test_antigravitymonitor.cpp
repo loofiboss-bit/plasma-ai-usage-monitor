@@ -289,6 +289,7 @@ void AntigravityMonitorTest::installationAndProtocolCompatibility()
     const QStringList candidates = AntigravityMonitor::installationCandidates(QStringLiteral("/home/test"));
     QVERIFY(candidates.contains(QStringLiteral("/opt/Antigravity/resources/bin/language_server")));
     QVERIFY(candidates.contains(QStringLiteral("/home/test/.local/opt/antigravity/resources/bin/language_server")));
+    QVERIFY(candidates.contains(QStringLiteral("/home/test/.local/opt/antigravity/antigravity.AppImage")));
 
     QVERIFY(AntigravityMonitor::usesConnectProtocolForPath(
         QStringLiteral("/opt/Antigravity/resources/bin/language_server")));
@@ -332,6 +333,17 @@ void AntigravityMonitorTest::discoverySecurity()
     QVERIFY(valid.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::WriteGroup));
     QVERIFY(!AntigravityMonitor::validateDiscoveryFile(validPath, static_cast<quint32>(::getuid()), nullptr, &error));
     QCOMPARE(error, QStringLiteral("unsafe_permissions"));
+
+    const QString hubPath = directory.filePath(QStringLiteral("hub_39435.json"));
+    QFile hub(hubPath);
+    QVERIFY(hub.open(QIODevice::WriteOnly));
+    hub.write(R"JSON({"pid":42,"httpsPort":41349,"httpPort":39435,"lsVersion":"2.36.0","csrfToken":"hub-token"})JSON");
+    hub.close();
+    QVERIFY(hub.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+    QVariantMap hubDoc;
+    QVERIFY(AntigravityMonitor::validateDiscoveryFile(hubPath, static_cast<quint32>(::getuid()), &hubDoc, &error));
+    QCOMPARE(hubDoc.value(QStringLiteral("httpsPort")).toInt(), 41349);
+    QCOMPARE(hubDoc.value(QStringLiteral("lsVersion")).toString(), QStringLiteral("2.36.0"));
 }
 
 void AntigravityMonitorTest::staleSnapshotIsPreserved()

@@ -737,6 +737,7 @@ QStringList AntigravityMonitor::installationCandidates(const QString &homePath)
         QStringLiteral("/usr/share/antigravity/resources/app/extensions/antigravity/bin/"
                        "language_server_linux_x64"),
         QDir(homePath).filePath(QStringLiteral(".local/opt/antigravity/resources/bin/language_server")),
+        QDir(homePath).filePath(QStringLiteral(".local/opt/antigravity/antigravity.AppImage")),
     };
 }
 
@@ -908,7 +909,8 @@ QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromDiscoveryFi
     for (const QString &appDataDirectory : appDataDirectories)
     {
         const QDir daemon(gemini.filePath(appDataDirectory + QStringLiteral("/daemon")));
-        const QFileInfoList files = daemon.entryInfoList({QStringLiteral("ls_*.json")}, QDir::Files, QDir::Time);
+        const QFileInfoList files = daemon.entryInfoList(
+            {QStringLiteral("ls_*.json"), QStringLiteral("hub_*.json")}, QDir::Files, QDir::Time);
         for (const QFileInfo &file : files)
         {
             QVariantMap object;

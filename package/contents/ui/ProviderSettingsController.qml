@@ -115,7 +115,9 @@ QtObject {
     }
 
     function setValue(configKey, newValue) {
+        if (!configKey) return;
         var propertyName = configProperty(configKey);
+        if (configuration[propertyName] === undefined) return;
         if (configuration[propertyName] === newValue) return;
         configuration[propertyName] = newValue;
         updateDirty();
