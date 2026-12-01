@@ -263,6 +263,16 @@ bool CatalogLoader::hardExpired(const QDateTime &now) const
     return expiry.isValid() && now.isValid() && now.toUTC() >= expiry.toUTC();
 }
 
+bool CatalogLoader::isStaleAt(const QDateTime &now, int maxAgeDays) const
+{
+    const QDate reviewed = QDate::fromString(m_lastReviewed, Qt::ISODate);
+    if (!reviewed.isValid()) {
+        return true;
+    }
+    const QDate refDate = now.isValid() ? now.toUTC().date() : QDate::currentDate();
+    return reviewed.daysTo(refDate) > maxAgeDays;
+}
+
 void CatalogLoader::refreshStatus(const QDateTime &requestedNow)
 {
     if (!m_loadAttempted || !m_valid)
@@ -270,9 +280,11 @@ void CatalogLoader::refreshStatus(const QDateTime &requestedNow)
     const QDateTime now = requestedNow.isValid()
         ? requestedNow.toUTC() : QDateTime::currentDateTimeUtc();
     const bool expired = hardExpired(now);
+    const bool softStale = !expired && isStaleAt(now, m_freshnessSloDays);
     const bool nextEstimatesAllowed = m_catalogAllowsEstimates && !expired;
     const QString nextVerificationState = expired
-        ? QStringLiteral("expired") : m_unexpiredVerificationState;
+        ? QStringLiteral("expired")
+        : (softStale ? QStringLiteral("stale") : m_unexpiredVerificationState);
     if (m_estimatesAllowed == nextEstimatesAllowed
         && m_verificationState == nextVerificationState)
         return;

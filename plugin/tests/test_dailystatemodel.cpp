@@ -193,6 +193,9 @@ void DailyStateModelTest::providerMetricFreshnessFollowsScheduledRefresh() {
   QVariantMap row = daily.source(QStringLiteral("openai"));
   QCOMPARE(row.value(QStringLiteral("freshnessState")).toString(),
            QStringLiteral("aging"));
+  const QDateTime lastObservation =
+      row.value(QStringLiteral("lastUsableObservationAt")).toDateTime();
+  QVERIFY(lastObservation.isValid());
   bool availableAtScheduledCheck = false;
   for (const QVariant &entry : row.value(QStringLiteral("detailMetrics")).toList()) {
     const QVariantMap metric = entry.toMap();
@@ -212,6 +215,28 @@ void DailyStateModelTest::providerMetricFreshnessFollowsScheduledRefresh() {
       staleMetricUnavailable = !metric.value(QStringLiteral("available")).toBool();
   }
   QVERIFY(staleMetricUnavailable);
+  QCOMPARE(row.value(QStringLiteral("lastUsableObservationAt")).toDateTime(),
+           lastObservation);
+  QCOMPARE(daily.rowCount(), 1);
+  const QModelIndex idx = daily.index(0, 0);
+  QCOMPARE(daily.data(idx, DailyStateModel::StableIdRole).toString(),
+           QStringLiteral("openai"));
+  QCOMPARE(daily.data(idx, DailyStateModel::PrimaryMetricAvailableRole).toBool(),
+           row.value(QStringLiteral("primaryMetricAvailable")).toBool());
+  QCOMPARE(daily.data(idx, DailyStateModel::LastUsableObservationAtRole).toDateTime(),
+           lastObservation);
+  const QDateTime retryAt = observed.addSecs(30 * 60);
+  provider.failRateLimited(retryAt);
+  row = daily.source(QStringLiteral("openai"));
+  QCOMPARE(row.value(QStringLiteral("nextActionKey")).toString(),
+           QStringLiteral("retry_later"));
+  QCOMPARE(row.value(QStringLiteral("retryAfter")).toDateTime(), retryAt);
+  provider.failAuthentication();
+  row = daily.source(QStringLiteral("openai"));
+  QCOMPARE(row.value(QStringLiteral("attentionReasonKey")).toString(),
+           QStringLiteral("authentication"));
+  QCOMPARE(row.value(QStringLiteral("nextActionKey")).toString(),
+           QStringLiteral("replace_credentials"));
 }
 
 void DailyStateModelTest::actualQuotaWinsOverLocalTarget() {
@@ -281,6 +306,8 @@ void DailyStateModelTest::staleLocalActivityIsLastKnownOnly() {
            QStringLiteral("degraded"));
   QCOMPARE(row.value(QStringLiteral("qualityClass")).toString(),
            QStringLiteral("unavailable"));
+  QCOMPARE(row.value(QStringLiteral("lastUsableObservationAt")).toDateTime(),
+           observed);
   QVERIFY(!row.value(QStringLiteral("hasEstimatedData")).toBool());
   QVERIFY(row.value(QStringLiteral("quotaWindows")).toList().isEmpty());
   const QVariantList lastKnown =

@@ -6,6 +6,7 @@ import org.kde.plasma.core as PlasmaCore
 import com.github.loofi.aiusagemonitor 1.0
 import "Utils.js" as Utils
 import "SourceVerification.js" as Verification
+import "SourceHealth.js" as SourceHealth
 import "components" as Components
 
 Item {
@@ -14,6 +15,7 @@ Item {
     property int pendingSettingsVerificationId: 0
     property string pendingSettingsVerificationSourceId: ""
     property string pendingNotificationSourceId: ""
+    property string notificationNavigationNotice: ""
     property bool diagnosticsSnapshotScheduled: false
     signal notificationSourceRequested(string stableId)
     readonly property string runtimeSessionId: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2)
@@ -34,7 +36,16 @@ Item {
     property bool popupExpanded: false
     // qmllint enable unresolved-type
 
-    readonly property string toolTipSubText: tooltipState.tooltipText()
+    Components.PanelFavoriteState {
+        id: panelFavoriteState
+        favoriteIds: root.favoriteSourceIds
+        enabledSources: tooltipState.globalSourceRows
+        scope: Plasmoid.configuration.panelSourceScope || "automatic"
+        configuredSourceId: Plasmoid.configuration.panelSourceId || ""
+    }
+    property alias panelFavorites: panelFavoriteState
+    readonly property string toolTipSubText: panelFavoriteState.scopeText
+        + "\n" + tooltipState.tooltipText()
 
     property alias openai: openaiBackend
     property alias anthropic: anthropicBackend
@@ -181,8 +192,11 @@ Item {
     }
 
     function fixOverviewSource(stableId, actionKey, sourceKindKey) {
-        var retryActions = ["verify_source", "refresh_stale_data", "check_network", "retry_later"];
-        if (retryActions.indexOf(actionKey) >= 0) {
+        if (SourceHealth.refreshAction(actionKey)) {
+            var source = root.presentationDailyState.source(stableId) || ({});
+            if (SourceHealth.retryBlocked(SourceHealth.retryTime(source, actionKey),
+                                          root.presentationDailyState.presentationTime))
+                return false;
             runtimeCoordinator.loadProviderApiKey(
                 stableId, refreshScheduler.refreshCredentialChanged, false);
             if (sourceReadinessModel.verifySource(stableId)) return true;
@@ -210,10 +224,14 @@ Item {
 
     function openNotificationSource(stableId) {
         if (!stableId) return false;
-        pendingNotificationSourceId = stableId;
+        var source = root.presentationDailyState.source(stableId);
+        var available = !!source?.stableId;
+        pendingNotificationSourceId = available ? stableId : "";
+        notificationNavigationNotice = available ? ""
+            : i18n("The source from this notification is no longer enabled or available.");
         Plasmoid.expanded = true;
         popupExpanded = true;
-        notificationSourceRequested(stableId);
+        notificationSourceRequested(pendingNotificationSourceId);
         return true;
     }
 
@@ -853,6 +871,18 @@ Item {
     }
 
     Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("Next panel favorite")
+            icon.name: "go-next"
+            visible: panelFavoriteState.canCycle
+            onTriggered: panelFavoriteState.cycle(1)
+        },
+        PlasmaCore.Action {
+            text: i18n("Previous panel favorite")
+            icon.name: "go-previous"
+            visible: panelFavoriteState.canCycle
+            onTriggered: panelFavoriteState.cycle(-1)
+        },
         PlasmaCore.Action {
             text: i18n("Refresh All")
             icon.name: "view-refresh"

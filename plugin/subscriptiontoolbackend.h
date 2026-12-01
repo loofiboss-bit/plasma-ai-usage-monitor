@@ -293,6 +293,7 @@ protected:
 
   QNetworkAccessManager *networkManager();
   quint64 beginSyncGeneration();
+  bool isSyncGenerationActive(quint64 generation) const;
   bool syncReplyIsCurrent(const QNetworkReply *reply) const;
   void trackSyncReply(QNetworkReply *reply);
 

@@ -45,11 +45,11 @@ def check_evidence(evidence, context: str, today=None) -> None:
     effective = iso_date(evidence.get("effectiveFrom", ""), f"{context} effectiveFrom")
     expires = iso_date(evidence.get("expiresAt", ""), f"{context} expiresAt")
     require_source_refs(evidence.get("sourceRefs"), context)
-    if expires < reviewed or expires < effective or (expires - reviewed).days > 30:
-        fail(f"{context} invalid evidence interval; expiry must be within 30 days of review")
+    if expires < reviewed or expires < effective or (expires - reviewed).days > 90:
+        fail(f"{context} invalid evidence interval; expiry must be within 90 days of review")
     for ref in evidence['sourceRefs']:
         source_review = iso_date(ref['reviewedAt'], context)
-        if source_review > reviewed or (expires - source_review).days > 30:
+        if source_review > reviewed or (expires - source_review).days > 90:
             fail(f"{context} source review does not cover evidence interval")
     if evidence.get("archived") and not evidence.get("needsManualReview"):
         fail(f"{context} archived evidence must remain unavailable")

@@ -63,10 +63,35 @@ Item {
 
     function openSourceDetail(stableId) {
         if (!stableId) return;
+        if (monitor && monitor.notificationNavigationNotice)
+            monitor.notificationNavigationNotice = "";
         captureCurrentViewState();
         detailSourceId = String(stableId);
         returnFocusSourceId = String(stableId);
         sourceDetailVisible = true;
+    }
+
+    onDestinationChanged: {
+        if (destination !== 0 && monitor && monitor.notificationNavigationNotice)
+            monitor.notificationNavigationNotice = "";
+    }
+
+    function closeSourceDetail() {
+        if (destination !== 0) returnFocusSourceId = "";
+        sourceDetailVisible = false;
+    }
+
+    function routeNotificationSource(stableId) {
+        if (stableId && monitor.presentationDailyState.source(stableId)?.stableId) {
+            openSourceDetail(stableId);
+            return;
+        }
+        if (stableId)
+            monitor.notificationNavigationNotice = i18n("The source from this notification is no longer enabled or available.");
+        captureCurrentViewState();
+        returnFocusSourceId = "";
+        destination = 0;
+        sourceDetailVisible = false;
     }
 
     Shortcut {
@@ -99,17 +124,14 @@ Item {
     Shortcut {
         sequence: "Escape"
         enabled: fullRoot.sourceDetailVisible
-        onActivated: {
-            fullRoot.sourceDetailVisible = false;
-            fullRoot.destination = 0;
-        }
+        onActivated: fullRoot.closeSourceDetail()
     }
 
     Connections {
         target: fullRoot.monitor
         ignoreUnknownSignals: true
         function onNotificationSourceRequested(stableId) {
-            fullRoot.openSourceDetail(stableId);
+            fullRoot.routeNotificationSource(stableId);
             if (fullRoot.monitor && fullRoot.monitor.pendingNotificationSourceId === stableId)
                 fullRoot.monitor.pendingNotificationSourceId = "";
         }
@@ -451,14 +473,10 @@ Item {
             ignoreUnknownSignals: true
 
             function onSourceRequested(stableId) {
-                fullRoot.captureCurrentViewState();
-                fullRoot.detailSourceId = stableId;
-                fullRoot.returnFocusSourceId = stableId;
-                fullRoot.sourceDetailVisible = true;
+                fullRoot.openSourceDetail(stableId);
             }
             function onBackRequested() {
-                fullRoot.sourceDetailVisible = false;
-                fullRoot.destination = 0;
+                fullRoot.closeSourceDetail();
             }
             function onActionRequested(stableId, actionKey, sourceKind) {
                 if (actionKey === "review_sessions") {
@@ -470,10 +488,7 @@ Item {
                     return;
                 }
                 if (actionKey === "review_quota" || actionKey === "review_runway") {
-                    fullRoot.captureCurrentViewState();
-                    fullRoot.detailSourceId = stableId;
-                    fullRoot.returnFocusSourceId = stableId;
-                    fullRoot.sourceDetailVisible = true;
+                    fullRoot.openSourceDetail(stableId);
                     return;
                 }
                 fullRoot.monitor.fixOverviewSource(stableId, actionKey,
@@ -535,10 +550,11 @@ Item {
             AppInfo.performanceMark("first_rendered_frame");
         });
         if (fullRoot.monitor && fullRoot.monitor.pendingNotificationSourceId) {
-            var pendingId = fullRoot.monitor.pendingNotificationSourceId;
-            fullRoot.monitor.pendingNotificationSourceId = "";
             Qt.callLater(function() {
-                fullRoot.openSourceDetail(pendingId);
+                var pendingId = fullRoot.monitor.pendingNotificationSourceId;
+                if (!pendingId) return;
+                fullRoot.monitor.pendingNotificationSourceId = "";
+                fullRoot.routeNotificationSource(pendingId);
             });
         }
         if (AppInfo.smokeView === "settings"

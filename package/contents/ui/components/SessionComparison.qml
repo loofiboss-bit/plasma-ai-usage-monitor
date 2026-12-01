@@ -90,6 +90,32 @@ QQC2.Frame {
         return parts.length ? " · " + parts.join(" · ") : "";
     }
 
+    function rowCoverageText(row) {
+        var current = row.current || {};
+        if (!current.eventCount) return "";
+        var parts = [];
+        var categories = current.categoryCoverage || {};
+        if (current.coverage === "partial")
+            parts.push(i18n("Partial period coverage"));
+        var total = categories.totalTokens;
+        if (total && total.coverage !== "reported")
+            parts.push(i18n("Total token observations: %1", categoryText(current, "totalTokens")));
+        var aggregate = result.current || {};
+        var aggregateTotal = (aggregate.categoryCoverage || {}).totalTokens;
+        if (typeof row.sharePercent !== "number" && aggregateTotal
+                && aggregateTotal.coverage !== "reported")
+            parts.push(i18n("Share unavailable: %1 across this period",
+                            categoryText(aggregate, "totalTokens")));
+        if (typeof row.cacheHitPercent !== "number") {
+            parts.push(i18n("Observed input: %1 · cache read: %2",
+                            numberText(current.inputTokens), numberText(current.cacheReadTokens)));
+            var cache = categories.cacheReadTokens;
+            if (cache && cache.coverage !== "reported")
+                parts.push(i18n("Cache read observations: %1", categoryText(current, "cacheReadTokens")));
+        }
+        return parts.join(" · ");
+    }
+
     function insightText(insight) {
         if (insight.key === "top-tool")
             return i18n("Tool contribution in recorded usage: %1 · %2 tokens",
@@ -262,21 +288,33 @@ QQC2.Frame {
                 id: comparisonRow
                 required property var modelData
                 width: breakdownList.width
-                contentItem: QQC2.Label {
-                    id: comparisonRowLabel
-                    text: i18n("%1 · %2 → %3 · %4",
-                        comparison.breakdownIndex === 1
-                            ? (comparisonRow.modelData.modelId || i18n("Unknown model"))
-                            : comparison.breakdownIndex === 2
-                              ? comparison.projectLabel(comparisonRow.modelData.projectId)
-                              : comparison.toolDisplayName(comparisonRow.modelData.toolId),
-                        comparison.numberText((comparisonRow.modelData.previous || {}).totalTokens),
-                        comparison.numberText((comparisonRow.modelData.current || {}).totalTokens),
-                        comparison.deltaText((comparisonRow.modelData.deltas || {}).totalTokens))
-                        + comparison.rowMetricsSuffix(comparisonRow.modelData)
-                    wrapMode: Text.Wrap
+                contentItem: ColumnLayout {
+                    spacing: Kirigami.Units.smallSpacing
+                    QQC2.Label {
+                        id: comparisonRowLabel
+                        Layout.fillWidth: true
+                        text: i18n("%1 · %2 → %3 · %4",
+                            comparison.breakdownIndex === 1
+                                ? (comparisonRow.modelData.modelId || i18n("Unknown model"))
+                                : comparison.breakdownIndex === 2
+                                  ? comparison.projectLabel(comparisonRow.modelData.projectId)
+                                  : comparison.toolDisplayName(comparisonRow.modelData.toolId),
+                            comparison.numberText((comparisonRow.modelData.previous || {}).totalTokens),
+                            comparison.numberText((comparisonRow.modelData.current || {}).totalTokens),
+                            comparison.deltaText((comparisonRow.modelData.deltas || {}).totalTokens))
+                            + comparison.rowMetricsSuffix(comparisonRow.modelData)
+                        wrapMode: Text.Wrap
+                    }
+                    QQC2.Label {
+                        id: comparisonRowCoverage
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        text: comparison.rowCoverageText(comparisonRow.modelData)
+                        wrapMode: Text.Wrap
+                    }
                 }
                 Accessible.name: comparisonRowLabel.text
+                Accessible.description: comparisonRowCoverage.text
                 onClicked: {
                     if (comparison.breakdownIndex === 3 && modelData.toolId) {
                         comparison.toolScopeRequested(modelData.toolId);

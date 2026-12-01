@@ -38,7 +38,7 @@ PlasmaExtras.Representation {
     }
 
     Timer {
-        interval: 500
+        interval: 0
         running: !!popupRoot.monitor.popupExpanded
                  && popupContent.status === Loader.Null
         onTriggered: {

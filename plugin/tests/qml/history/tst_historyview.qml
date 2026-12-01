@@ -101,12 +101,29 @@ TestCase {
     }
 
     QtObject {
+        id: fullDailyState
+        function source(stableId) {
+            return stableId === "openai"
+                ? {stableId: stableId, displayName: "OpenAI"} : ({});
+        }
+    }
+
+    QtObject {
         id: fullMonitor
         property var usageDb: fakeDb
-        property var presentationDailyState: null
+        property var presentationDailyState: fullDailyState
         property var allProviders: fakeMonitor.allProviders
         property var allSubscriptionTools: fakeMonitor.allSubscriptionTools
         property var localSessions: fakeDb
+        property var sessionActivity: null
+        property var guardrails: null
+        property var favoriteSourceIds: []
+        property string modelMigrationNotice: ""
+        property string notificationNavigationNotice: ""
+        property string pendingNotificationSourceId: ""
+
+        signal notificationSourceRequested(string stableId)
+        function isFavorite(stableId) { return false; }
         function refreshAll() {}
     }
 
@@ -139,6 +156,8 @@ TestCase {
         fakeDb.exportRequestCount = 0;
         fakeDb.lastExportFormat = "";
         fakeDb.sessionRanges = ({});
+        fullMonitor.notificationNavigationNotice = "";
+        fullMonitor.pendingNotificationSourceId = "";
     }
 
     function storedSources() {
@@ -410,9 +429,40 @@ TestCase {
         compare(sessionsPanel.selectedSessionId, "session-42");
     }
 
-    function test_fullRepresentationRoutesDayAndRestoresHistoryStateInLoadedView() {
+    function test_fullRepresentationRoutesDayAndRestoresHistoryStateInLoadedView_data() {
+        return [{tag: "single tool", toolId: "claude-code"}, {tag: "all tools", toolId: "all"}];
+    }
+
+    function test_notificationSourceNavigationReturnsToHistoryAndExplainsMissingSource() {
+        var full = createTemporaryObject(fullRepresentationComponent, testCase, {
+            monitor: fullMonitor,
+            destination: 1
+        });
+        verify(full);
+        var loader = findChild(full, "destinationLoader");
+        verify(loader);
+        tryCompare(loader, "status", Loader.Ready);
+
+        fullMonitor.notificationSourceRequested("openai");
+        compare(full.sourceDetailVisible, true);
+        compare(full.detailSourceId, "openai");
+        full.closeSourceDetail();
+        compare(full.destination, 1);
+        compare(full.sourceDetailVisible, false);
+        tryCompare(loader, "status", Loader.Ready);
+
+        fullMonitor.notificationSourceRequested("removed-source");
+        compare(full.destination, 0);
+        compare(full.sourceDetailVisible, false);
+        tryCompare(loader, "status", Loader.Ready);
+        var notice = findChild(loader.item, "overviewNotificationNavigationNotice");
+        verify(notice);
+        verify(notice.text.indexOf("no longer enabled or available") >= 0);
+    }
+
+    function test_fullRepresentationRoutesDayAndRestoresHistoryStateInLoadedView(data) {
         var originalSessionState = {
-            toolId: "claude-code",
+            toolId: data.toolId,
             projectId: "project-42",
             modelFilter: {modelId: "sonnet"},
             rangeIndex: 3,
@@ -427,7 +477,7 @@ TestCase {
             monitor: fullMonitor,
             destination: 1,
             historySessionsMode: true,
-            historySessionToolId: "claude-code",
+            historySessionToolId: data.toolId,
             historySessionProjectId: "project-42",
             localSessionViewState: {
                 sourceDetail: ({}), history: originalSessionState,
@@ -443,13 +493,15 @@ TestCase {
         compare(view.sessionsMode, true);
         var panel = findChild(view, "historySessionsPanel");
         verify(panel !== null);
-        compare(panel.selectedToolId, "claude-code");
+        compare(panel.selectedToolId, data.toolId);
+        compare(findChild(panel, "sessionToolPicker").currentValue, data.toolId);
         compare(panel.selectedProjectId, "project-42");
         compare(panel.selectedModelFilter.modelId, "sonnet");
         compare(panel.selectedRangeIndex, 3);
+        panel.presentationTime = new Date(2026, 9, 24, 12);
 
         view.sessionHistoryRangeRequested({
-            toolId: "claude-code", projectId: "project-42",
+            toolId: data.toolId, projectId: "project-42",
             modelFilter: {modelId: "sonnet"},
             startDate: "2026-10-20", endDate: "2026-10-20",
             dayDrilldown: true
@@ -458,7 +510,8 @@ TestCase {
         compare(loader.item, view);
         tryCompare(panel, "customStartDate", "2026-10-20");
         compare(panel.customEndDate, "2026-10-20");
-        compare(panel.selectedToolId, "claude-code");
+        compare(panel.selectedToolId, data.toolId);
+        compare(findChild(panel, "sessionToolPicker").currentValue, data.toolId);
         compare(panel.selectedProjectId, "project-42");
         compare(panel.selectedModelFilter.modelId, "sonnet");
         verify(panel.sessionState.dayDrilldown);
@@ -476,7 +529,8 @@ TestCase {
         tryCompare(panel, "customStartDate", "2026-10-01");
         compare(loader.item, view);
         compare(panel.customEndDate, "2026-10-20");
-        compare(panel.selectedToolId, "claude-code");
+        compare(panel.selectedToolId, data.toolId);
+        compare(findChild(panel, "sessionToolPicker").currentValue, data.toolId);
         compare(panel.selectedProjectId, "project-42");
         compare(panel.selectedModelFilter.modelId, "sonnet");
         compare(panel.sessionState.dayDrilldown, false);

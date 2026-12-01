@@ -241,22 +241,24 @@ void DescriptorProvider::handleReply(QNetworkReply *reply)
                             {QStringLiteral("amount"), spend.toDouble()}});
                     }
                 }
-                for (const QJsonValue &entry : totals) {
-                    const QJsonObject total = entry.toObject();
-                    setProviderMetric(MetricKind::Cost, total.value(QStringLiteral("amount")).toDouble(),
-                                      total.value(QStringLiteral("currency")).toString(),
-                                      total.value(QStringLiteral("currency")).toString(),
-                                      QStringLiteral("gateway"), QStringLiteral("current"),
-                                      MetricSource::UsageApi, QStringLiteral("actual"));
-                }
                 if (totals.size() == 1) {
                     const QJsonObject total = totals.first().toObject();
-                    setCurrency(total.value(QStringLiteral("currency")).toString(QStringLiteral("USD")));
-                    setCost(total.value(QStringLiteral("amount")).toDouble());
-                    setDailyCost(total.value(QStringLiteral("amount")).toDouble());
-                    setMonthlyCost(total.value(QStringLiteral("amount")).toDouble());
+                    const QString currency = total.value(QStringLiteral("currency")).toString(QStringLiteral("USD"));
+                    const double amount = total.value(QStringLiteral("amount")).toDouble();
+                    setCurrency(currency);
+                    setCost(amount, QStringLiteral("gateway"));
+                    setDailyCost(amount);
+                    setMonthlyCost(amount);
                     setDataQuality(QStringLiteral("actual"));
                 } else {
+                    for (const QJsonValue &entry : totals) {
+                        const QJsonObject total = entry.toObject();
+                        setProviderMetric(MetricKind::Cost, total.value(QStringLiteral("amount")).toDouble(),
+                                          total.value(QStringLiteral("currency")).toString(),
+                                          total.value(QStringLiteral("currency")).toString(),
+                                          QStringLiteral("gateway"), QStringLiteral("current"),
+                                          MetricSource::UsageApi, QStringLiteral("actual"));
+                    }
                     setDataQuality(QStringLiteral("actual_mixed_currency"));
                 }
                 setCostSource(QStringLiteral("usage_api")); setUsageSource(QStringLiteral("usage_api"));

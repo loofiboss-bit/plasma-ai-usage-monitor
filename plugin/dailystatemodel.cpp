@@ -56,7 +56,12 @@ const QStringList kRoleNames{QStringLiteral("stableId"),
                              QStringLiteral("budgetPercentUsed"),
                              QStringLiteral("quotaWindows"),
                              QStringLiteral("detailMetrics"),
-                             QStringLiteral("historyDbName")};
+                             QStringLiteral("historyDbName"),
+                             QStringLiteral("lastUsableObservationAt")};
+constexpr int kExpectedRoleCount =
+    DailyStateModel::RoleCountSentinel - DailyStateModel::StableIdRole;
+static_assert(kExpectedRoleCount == 46,
+              "DailyStateModel::Role must stay aligned with kRoleNames");
 
 bool metricAvailable(const QVariantMap &metric) {
   const QVariant value = metric.value(QStringLiteral("value"));
@@ -583,6 +588,10 @@ DailyStateModel::DailyStateModel(QObject *parent)
     }
   });
   m_presentationTimer.start();
+
+  m_rebuildTimer.setSingleShot(true);
+  m_rebuildTimer.setInterval(0);
+  connect(&m_rebuildTimer, &QTimer::timeout, this, &DailyStateModel::rebuild);
 }
 QDateTime DailyStateModel::presentationTime() const {
   return m_presentationTime;
@@ -607,10 +616,12 @@ void DailyStateModel::resetPresentationTime() {
 }
 
 int DailyStateModel::rowCount(const QModelIndex &parent) const {
+  ensureCurrent();
   return parent.isValid() ? 0 : m_rows.size();
 }
 
 QVariant DailyStateModel::data(const QModelIndex &index, int role) const {
+  ensureCurrent();
   const int offset = role - StableIdRole;
   if (!index.isValid() || index.row() < 0 || index.row() >= m_rows.size() ||
       offset < 0 || offset >= kRoleNames.size())
@@ -625,9 +636,13 @@ QHash<int, QByteArray> DailyStateModel::roleNames() const {
   return result;
 }
 
-QVariantMap DailyStateModel::summary() const { return m_summary; }
+QVariantMap DailyStateModel::summary() const {
+  ensureCurrent();
+  return m_summary;
+}
 
 QVariantMap DailyStateModel::summaryForSources(const QStringList &stableIds) const {
+  ensureCurrent();
   // Select from normalized rows so scoped presentation uses the same freshness,
   // quota provenance and compatible-spend grouping as the global summary.
   QList<QVariantMap> selected;
@@ -671,12 +686,12 @@ void DailyStateModel::registerReadinessModel(QObject *modelObject) {
   m_readinessModel = model;
   if (model != nullptr) {
     connect(model, &SourceReadinessModel::sourceChanged, this,
-            [this](const QString &) { rebuild(); });
+            [this](const QString &stableId) { scheduleRebuild(stableId); });
     connect(model, &QAbstractItemModel::modelReset, this,
-            &DailyStateModel::rebuild);
+            [this]() { scheduleRebuild(); });
     connect(model, &QObject::destroyed, this, [this]() {
       m_readinessModel = nullptr;
-      rebuild();
+      scheduleRebuild();
     });
   }
   rebuild();
@@ -719,6 +734,7 @@ void DailyStateModel::setHistoryIdentity(const QString &stableId,
 }
 
 QVariantMap DailyStateModel::source(const QString &stableId) const {
+  ensureCurrent();
   for (const QVariantMap &row : m_rows) {
     if (row.value(QStringLiteral("stableId")) == stableId)
       return publicRow(row);
@@ -727,6 +743,7 @@ QVariantMap DailyStateModel::source(const QString &stableId) const {
 }
 
 QStringList DailyStateModel::prioritizedSourceIds() const {
+  ensureCurrent();
   QStringList ids;
   for (const QVariantMap &row : m_rows)
     ids.append(row.value(QStringLiteral("stableId")).toString());
@@ -828,8 +845,16 @@ QVariantMap DailyStateModel::buildProviderRow(QVariantMap row,
              backend->nextScheduledRefresh());
   bool hasFreshMetric = false;
   bool hasStaleMetric = false;
+  QDateTime lastObservation;
   for (const QVariant &entry : liveMetrics) {
     const QVariantMap metric = entry.toMap();
+    const QDateTime observed =
+        asDateTime(metric.value(QStringLiteral("observedAt")));
+    if ((metricAvailable(metric) ||
+         metric.value(QStringLiteral("lastKnownAvailable")).toBool()) &&
+        observed.isValid() && observed <= m_presentationTime &&
+        (!lastObservation.isValid() || observed > lastObservation))
+      lastObservation = observed;
     hasFreshMetric = hasFreshMetric ||
                      (metricAvailable(metric) &&
                       metric.value(QStringLiteral("freshnessState")) ==
@@ -855,6 +880,7 @@ QVariantMap DailyStateModel::buildProviderRow(QVariantMap row,
           : hasStaleMetric ? QStringLiteral("stale")
                            : QStringLiteral("never");
   row.insert(QStringLiteral("freshnessState"), freshness);
+  row.insert(QStringLiteral("lastUsableObservationAt"), lastObservation);
   row.insert(QStringLiteral("_remainingRequests"),
              providerRemainingRequests(liveMetrics));
   row.insert(QStringLiteral("quotaWindows"), providerQuotas(liveMetrics));
@@ -1071,6 +1097,14 @@ QVariantMap DailyStateModel::buildToolRow(QVariantMap row,
     row.insert(QStringLiteral("lastAttempt"), tool->lastSyncTime());
   const bool actual = tool->hasFreshQuota(m_presentationTime);
   const QDateTime activityAt = tool->lastActivity();
+  QDateTime lastObservation =
+      (lastSuccess.isValid() && lastSuccess <= m_presentationTime)
+          ? lastSuccess
+          : QDateTime{};
+  if (activityAt.isValid() && activityAt <= m_presentationTime &&
+      (!lastObservation.isValid() || activityAt > lastObservation))
+    lastObservation = activityAt;
+  row.insert(QStringLiteral("lastUsableObservationAt"), lastObservation);
   const bool activityFresh = freshObservation(activityAt, m_presentationTime);
   row.insert(QStringLiteral("freshnessState"),
              actual || activityFresh ? QStringLiteral("fresh")
@@ -1215,7 +1249,13 @@ QVariantMap DailyStateModel::finalizeRow(QVariantMap row,
   const bool hasBudget = row.value(QStringLiteral("budgetAvailable")).toBool();
   const double budget =
       row.value(QStringLiteral("budgetPercentUsed")).toDouble();
-  if (!stale && (readiness == QLatin1String("failed") ||
+  const QString action = row.value(QStringLiteral("nextActionKey")).toString();
+  const bool needsInput = action == QLatin1String("sign_in") ||
+                          action == QLatin1String("add_credentials") ||
+                          action == QLatin1String("replace_credentials") ||
+                          action == QLatin1String("grant_read_only_permission") ||
+                          action == QLatin1String("complete_configuration");
+  if ((!stale || needsInput) && (readiness == QLatin1String("failed") ||
                  readiness == QLatin1String("needs_configuration") ||
                  readiness == QLatin1String("unavailable_locally") ||
                  readiness == QLatin1String("degraded"))) {
@@ -1262,7 +1302,9 @@ QVariantMap DailyStateModel::finalizeRow(QVariantMap row,
                QStringLiteral("open_source_settings"));
     row.insert(QStringLiteral("nextActionText"),
                i18n("Review the source settings and budget."));
-  } else if (reason == QLatin1String("stale_data")) {
+  } else if (reason == QLatin1String("stale_data") &&
+             (action.isEmpty() || action == QLatin1String("none") ||
+              action == QLatin1String("refresh_stale_data"))) {
     row.insert(QStringLiteral("nextActionKey"),
                QStringLiteral("refresh_stale_data"));
     row.insert(QStringLiteral("nextActionText"),
@@ -1430,10 +1472,7 @@ DailyStateModel::buildSummary(const QList<QVariantMap> &rows) const {
 
 void DailyStateModel::connectProvider(const QString &stableId,
                                       ProviderBackend *backend) {
-  const auto update = [this, stableId]() {
-    rebuild();
-    Q_EMIT sourceChanged(stableId);
-  };
+  const auto update = [this, stableId]() { scheduleRebuild(stableId); };
   connect(backend, &ProviderBackend::connectedChanged, this, update);
   connect(backend, &ProviderBackend::loadingChanged, this, update);
   connect(backend, &ProviderBackend::errorChanged, this, update);
@@ -1443,16 +1482,13 @@ void DailyStateModel::connectProvider(const QString &stableId,
   connect(backend, &ProviderBackend::budgetChanged, this, update);
   connect(backend, &QObject::destroyed, this, [this, stableId]() {
     m_providerBackends.remove(stableId);
-    rebuild();
+    scheduleRebuild(stableId);
   });
 }
 
 void DailyStateModel::connectTool(const QString &stableId,
                                   SubscriptionToolBackend *backend) {
-  const auto update = [this, stableId]() {
-    rebuild();
-    Q_EMIT sourceChanged(stableId);
-  };
+  const auto update = [this, stableId]() { scheduleRebuild(stableId); };
   connect(backend, &SubscriptionToolBackend::enabledChanged, this, update);
   connect(backend, &SubscriptionToolBackend::installedChanged, this, update);
   connect(backend, &SubscriptionToolBackend::usageUpdated, this, update);
@@ -1462,11 +1498,29 @@ void DailyStateModel::connectTool(const QString &stableId,
   connect(backend, &SubscriptionToolBackend::planTierChanged, this, update);
   connect(backend, &QObject::destroyed, this, [this, stableId]() {
     m_toolBackends.remove(stableId);
-    rebuild();
+    scheduleRebuild(stableId);
   });
 }
 
+void DailyStateModel::scheduleRebuild(const QString &changedSourceId) {
+  m_rebuildPending = true;
+  if (!changedSourceId.isEmpty())
+    m_pendingChangedSources.insert(changedSourceId);
+  if (!m_rebuildTimer.isActive())
+    m_rebuildTimer.start();
+}
+
+void DailyStateModel::ensureCurrent() const {
+  if (m_rebuildPending)
+    const_cast<DailyStateModel *>(this)->rebuild();
+}
+
 void DailyStateModel::rebuild() {
+  if (m_rebuildTimer.isActive())
+    m_rebuildTimer.stop();
+  m_rebuildPending = false;
+  QSet<QString> changedSources;
+  changedSources.swap(m_pendingChangedSources);
   if (!m_clockInjected)
     m_presentationTime = QDateTime::currentDateTimeUtc();
   QList<QVariantMap> rows;
@@ -1531,4 +1585,6 @@ void DailyStateModel::rebuild() {
   if (changedCount)
     Q_EMIT countChanged();
   Q_EMIT summaryChanged();
+  for (const QString &stableId : std::as_const(changedSources))
+    Q_EMIT sourceChanged(stableId);
 }

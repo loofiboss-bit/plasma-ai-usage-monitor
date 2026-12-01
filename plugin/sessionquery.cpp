@@ -137,17 +137,20 @@ bool aggregateSessions(QSqlDatabase &db, const QString &tool,
                            bool normalizeToolKey = false) {
     if (!out)
       return true;
+    const QString groupExpr =
+        normalizeToolKey
+            ? QStringLiteral(
+                  "CASE WHEN s.tool_id='codex' THEN 'codex-cli' ELSE s.tool_id END")
+            : column;
     QSqlQuery rows(db);
-    rows.prepare(QStringLiteral("SELECT ") + column + QLatin1Char(',') +
+    rows.prepare(QStringLiteral("SELECT ") + groupExpr + QLatin1Char(',') +
                  aggregateProjection() + base + QStringLiteral(" GROUP BY ") +
-                 column + QStringLiteral(" ORDER BY ") + column);
+                 groupExpr + QStringLiteral(" ORDER BY ") + groupExpr);
     bindEventFilter(rows, tool, from, to, project, filter);
     if (!rows.exec())
       return false;
     while (rows.next()) {
-      QString key = rows.value(0).toString();
-      if (normalizeToolKey && key == QLatin1String("codex"))
-        key = QStringLiteral("codex-cli");
+      const QString key = rows.value(0).toString();
       out->insert(key, aggregateRow(rows, 1, from, to, partial));
     }
     return !rows.lastError().isValid();
@@ -200,6 +203,16 @@ QVariantMap sessionDeltas(const QVariantMap &current,
   }
   return result;
 }
+static bool hasCompleteCategory(const QVariantMap &totals,
+                                const QString &metric) {
+  return totals.value("coverage") == QStringLiteral("reported") &&
+         totals.value("categoryCoverage")
+                 .toMap()
+                 .value(metric)
+                 .toMap()
+                 .value("coverage") == QStringLiteral("reported");
+}
+
 QVariantList comparisonRows(const QMap<QString, QVariantMap> &current,
                             const QMap<QString, QVariantMap> &previous,
                             const QString &idKey,
@@ -233,7 +246,7 @@ QVariantList comparisonRows(const QMap<QString, QVariantMap> &current,
   QVariantList rows;
   const qlonglong grandTotal = currentTotals.value("totalTokens").toLongLong();
   const bool grandTotalComplete =
-      currentTotals.value("coverage") == QStringLiteral("reported") &&
+      hasCompleteCategory(currentTotals, QStringLiteral("totalTokens")) &&
       grandTotal > 0;
   for (auto it = ids.cbegin(); it != ids.cend(); ++it) {
     if (rows.size() >= 100)
@@ -245,21 +258,13 @@ QVariantList comparisonRows(const QMap<QString, QVariantMap> &current,
                     {"previous", before},
                     {"deltas", sessionDeltas(now, before)}};
     if (grandTotalComplete &&
-        now.value("coverage") == QStringLiteral("reported") &&
-        now.value("categoryCoverage")
-                .toMap()
-                .value("totalTokens")
-                .toMap()
-                .value("coverage") == QStringLiteral("reported")) {
+        hasCompleteCategory(now, QStringLiteral("totalTokens"))) {
       row.insert("sharePercent",
                  100.0 * now.value("totalTokens").toDouble() /
                      double(grandTotal));
     }
-    const QVariantMap nowCats = now.value("categoryCoverage").toMap();
-    if (nowCats.value("cacheReadTokens").toMap().value("coverage") ==
-            QStringLiteral("reported") &&
-        nowCats.value("inputTokens").toMap().value("coverage") ==
-            QStringLiteral("reported") &&
+    if (hasCompleteCategory(now, QStringLiteral("cacheReadTokens")) &&
+        hasCompleteCategory(now, QStringLiteral("inputTokens")) &&
         now.value("inputTokens").toLongLong() > 0) {
       row.insert("cacheHitPercent",
                  100.0 * now.value("cacheReadTokens").toDouble() /
@@ -275,14 +280,6 @@ QVariantList insights(const QVariantMap &current, const QVariantMap &previous,
                       const QMap<QString, QVariantMap> &projects,
                       const QMap<QString, QVariantMap> &tools) {
   QVariantList result;
-  const auto complete = [](const QVariantMap &totals, const QString &metric) {
-    return totals.value("coverage") == QStringLiteral("reported") &&
-           totals.value("categoryCoverage")
-                   .toMap()
-                   .value(metric)
-                   .toMap()
-                   .value("coverage") == QStringLiteral("reported");
-  };
   const auto append = [&](const QString &key, const QString &metric,
                           const QVariant &value, const QString &reason,
                           QVariantMap extra = {}) {
@@ -306,11 +303,11 @@ QVariantList insights(const QVariantMap &current, const QVariantMap &previous,
             {"percent", totalDelta.value("percent")}});
   const auto rank = [&](const QMap<QString, QVariantMap> &groups,
                         const QString &key, const QString &idKey) {
-    if (!complete(current, QStringLiteral("totalTokens")))
+    if (!hasCompleteCategory(current, QStringLiteral("totalTokens")))
       return;
     QStringList ids;
     for (auto it = groups.cbegin(); it != groups.cend(); ++it)
-      if (complete(it.value(), QStringLiteral("totalTokens")))
+      if (hasCompleteCategory(it.value(), QStringLiteral("totalTokens")))
         ids.append(it.key());
     std::sort(ids.begin(), ids.end(), [&](const QString &a, const QString &b) {
       const auto left = groups.value(a).value("totalTokens").toLongLong();
@@ -332,7 +329,8 @@ QVariantList insights(const QVariantMap &current, const QVariantMap &previous,
   rank(projects, QStringLiteral("top-project"), QStringLiteral("projectId"));
   const auto share = [&](const QString &key, const QString &numerator,
                          const QString &denominator) {
-    if (!complete(current, numerator) || !complete(current, denominator) ||
+    if (!hasCompleteCategory(current, numerator) ||
+        !hasCompleteCategory(current, denominator) ||
         current.value(denominator).toLongLong() <= 0)
       return;
     append(key, numerator,

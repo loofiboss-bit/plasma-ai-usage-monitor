@@ -91,6 +91,22 @@ ColumnLayout {
     property int pageOffset: 0
     property string selectedSessionId: ""
     property var projectRows: []
+    readonly property var scopedProjectOptions: {
+        var options = [];
+        var seenIds = new Set();
+        for (var i = 0; i < projectRows.length; ++i) {
+            var row = projectRows[i] || {};
+            if (activeToolId !== "all" && row.toolId !== activeToolId) continue;
+            var id = String(row.projectId || "");
+            if (!id || seenIds.has(id)) continue;
+            seenIds.add(id);
+            var anonymous = i18n("Unnamed project %1", options.length + 1);
+            var alias = String(row.alias || "").trim();
+            options.push({ projectId: id, label: alias || anonymous,
+                           alias: alias, anonymous: anonymous });
+        }
+        return options;
+    }
     property var sessionRows: []
     property var dailyRows: []
     property var summary: ({})
@@ -296,7 +312,7 @@ ColumnLayout {
             { label: i18n("Codex"), value: "codex-cli" },
             { label: i18n("Claude Code"), value: "claude-code" }
         ];
-        if (presentationMode === "analysis")
+        if (presentationMode === "analysis" || activeToolId === "all")
             options.push({ label: i18n("All tools"), value: "all" });
         return options;
     }
@@ -315,30 +331,17 @@ ColumnLayout {
     }
 
     function matchingProjectCount() {
-        var count = 0;
-        var ordinal = 0;
-        for (var i = 0; i < projectRows.length; ++i) {
-            var row = projectRows[i] || {};
-            if (activeToolId !== "all" && row.toolId !== activeToolId) continue;
-            if (projectMatchesSearch(String(row.alias || "").trim(),
-                    i18n("Unnamed project %1", ++ordinal))) ++count;
-        }
-        return count;
+        return scopedProjectOptions.filter(function(option) {
+            return projectMatchesSearch(option.alias, option.anonymous);
+        }).length;
     }
 
     function displayedProjects() {
-        var rows = [{ label: i18n("All projects"), projectId: "" }];
-        var ordinal = 0;
-        for (var i = 0; i < projectRows.length; ++i) {
-            var row = projectRows[i] || {};
-            if (activeToolId !== "all" && row.toolId !== activeToolId) continue;
-            var anonymous = i18n("Unnamed project %1", ++ordinal);
-            var alias = String(row.alias || "").trim();
-            if (!projectMatchesSearch(alias, anonymous)
-                    && String(row.projectId || "") !== selectedProjectId) continue;
-            rows.push({ label: alias || anonymous, projectId: String(row.projectId || "") });
-        }
-        return rows;
+        return [{ label: i18n("All projects"), projectId: "" }].concat(
+            scopedProjectOptions.filter(function(option) {
+                return option.projectId === selectedProjectId
+                    || projectMatchesSearch(option.alias, option.anonymous);
+            }));
     }
 
     function modelMatchesSearch(name) {
@@ -546,16 +549,10 @@ ColumnLayout {
     }
 
     function projectLabel(projectId) {
-        var ordinal = 0;
-        for (var i = 0; i < projectRows.length; ++i) {
-            if (projectRows[i].toolId !== activeToolId) continue;
-            ++ordinal;
-            if (projectRows[i].projectId === projectId) {
-                var alias = String(projectRows[i].alias || "").trim();
-                return alias || i18n("Unnamed project %1", ordinal);
-            }
-        }
-        return i18n("Project unavailable");
+        var option = scopedProjectOptions.find(function(row) {
+            return row.projectId === projectId;
+        });
+        return option ? option.label : i18n("Project unavailable");
     }
 
     function modelNames(rows) {
@@ -642,7 +639,7 @@ ColumnLayout {
     }
 
     function prepareExport(format) {
-        if (exportBusy || !selectedToolEnabled()) return false;
+        if (exportBusy || activeToolId === "all" || !selectedToolEnabled()) return false;
         if (selectedRangeIndex === 3 && customRangeProblem() !== "") return false;
         var range = localRange();
         pendingExportSelection = {
@@ -745,7 +742,9 @@ ColumnLayout {
             panel.projectRows = rows || [];
             panel.projectErrorKey = "";
             if (panel.selectedProjectId !== ""
-                    && !panel.projectRows.some(function(row) { return row.projectId === panel.selectedProjectId && row.toolId === panel.activeToolId; })) {
+                    && !panel.scopedProjectOptions.some(function(row) {
+                        return row.projectId === panel.selectedProjectId;
+                    })) {
                 panel.selectedProjectId = "";
                 panel.filtersUpdated();
             }
@@ -799,7 +798,9 @@ ColumnLayout {
     PlasmaComponents.Label {
         Layout.fillWidth: true
         visible: !panel.selectedToolEnabled()
-        text: i18n("Enable %1 session history in Settings → History and press Apply to import local sessions.",
+        text: panel.activeToolId === "all"
+            ? i18n("Enable Codex or Claude Code session history in Settings → History and press Apply to import local sessions.")
+            : i18n("Enable %1 session history in Settings → History and press Apply to import local sessions.",
                    panel.activeToolId === "codex-cli" ? i18n("Codex") : i18n("Claude Code"))
         color: Kirigami.Theme.disabledTextColor
         wrapMode: Text.WordWrap
@@ -1004,11 +1005,14 @@ ColumnLayout {
 
             PlasmaComponents.Button {
                 Layout.fillWidth: true
-                text: i18n("Export")
+                text: panel.activeToolId === "all"
+                    ? i18n("Choose one tool to export") : i18n("Export")
                 icon.name: "document-export"
                 activeFocusOnTab: true
-                enabled: !panel.loading && panel.selectedToolEnabled() && !panel.exportBusy && panel.queryErrorText === ""
-                Accessible.name: i18n("Export filtered session history")
+                enabled: !panel.loading && panel.activeToolId !== "all" && panel.selectedToolEnabled()
+                    && !panel.exportBusy && panel.queryErrorText === ""
+                Accessible.name: panel.activeToolId === "all"
+                    ? text : i18n("Export filtered session history")
                 onClicked: exportMenu.open()
 
                 QQC2.Menu {
@@ -1145,7 +1149,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.min(
                     panel.dailyRows.length * Kirigami.Units.gridUnit * 3,
-                    Kirigami.Units.gridUnit * 7)
+                    Kirigami.Units.gridUnit * 12)
                 Layout.minimumHeight: Kirigami.Units.gridUnit * 3
                 clip: true
                 model: panel.dailyRows
@@ -1247,7 +1251,7 @@ ColumnLayout {
                 Layout.preferredHeight: Math.min(
                     (panel.summary.modelBreakdown || []).length
                         * Kirigami.Units.gridUnit * 3,
-                    Kirigami.Units.gridUnit * 7)
+                    Kirigami.Units.gridUnit * 12)
                 clip: true
                 model: panel.summary.modelBreakdown || []
                 spacing: Kirigami.Units.smallSpacing
@@ -1321,7 +1325,7 @@ ColumnLayout {
                 Layout.preferredHeight: Math.min(
                     (panel.summary.projectBreakdown || []).length
                         * Kirigami.Units.gridUnit * 3,
-                    Kirigami.Units.gridUnit * 7)
+                    Kirigami.Units.gridUnit * 12)
                 clip: true
                 model: panel.summary.projectBreakdown || []
                 spacing: Kirigami.Units.smallSpacing

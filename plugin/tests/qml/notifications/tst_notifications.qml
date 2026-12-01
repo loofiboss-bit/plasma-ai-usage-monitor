@@ -51,6 +51,7 @@ TestCase {
 
     QtObject {
         id: fakeDailyState
+        property date presentationTime: new Date(0)
         signal sourceChanged(string stableId)
         signal countChanged()
         function prioritizedSourceIds() { return []; }
@@ -165,6 +166,18 @@ TestCase {
         signalName: "notificationPrepared"
     }
 
+    SignalSpy {
+        id: sourceSpy
+        target: controller
+        signalName: "sourceRequested"
+    }
+
+    SignalSpy {
+        id: policySpy
+        target: controller
+        signalName: "policyRequested"
+    }
+
     function sourceRow(options) {
         var values = options || {};
         return {
@@ -201,13 +214,42 @@ TestCase {
         return result;
     }
 
+    function timeAt(minute) {
+        return new Date(Date.UTC(2026, 5, 1, 12, minute));
+    }
+
+    function observedQuota(name, remaining, observed, reset, options) {
+        var values = options || {};
+        var result = quota(name, remaining, values.sourceClass || "actual",
+                           reset === undefined ? undefined : timeAt(reset));
+        if (observed !== undefined)
+            result.observedAt = timeAt(observed);
+        result.freshnessState = values.freshnessState || "fresh";
+        return result;
+    }
+
+    function reportQuota(minute, windows, options) {
+        fakeDailyState.presentationTime = timeAt(minute);
+        return controller.processSourceRow(sourceRow(Object.assign({
+            stableId: "codex-cli",
+            displayName: "Codex CLI",
+            sourceKind: "local_tool",
+            quotaWindows: windows
+        }, options || {})));
+    }
+
+    function resetPayloads() {
+        return notificationSpy.signalArguments.map(function(args) { return args[0]; })
+            .filter(function(event) { return event.type === "quota_reset"; });
+    }
+
     function forecast(state, options) {
         var values = options || {};
         return {
             stableId: values.stableId || "forecast-contract-stable-id",
             kind: values.kind || "quota_exhaustion",
             state: state,
-            sourceId: "openai",
+            sourceId: values.sourceId || "openai",
             sourceKind: "provider",
             window: values.window || "requests_24h",
             scope: values.scope || "organization",
@@ -240,7 +282,7 @@ TestCase {
             policyId: values.policyId || "11111111-1111-4111-8111-111111111111",
             kind: "budget_overrun",
             state: state,
-            sourceId: "openai",
+            sourceId: values.sourceId || "openai",
             sourceKind: "provider",
             window: values.window || "calendar_month",
             periodStart: start,
@@ -284,6 +326,8 @@ TestCase {
         verify(controller);
         notificationSpy.target = controller;
         notificationSpy.clear();
+        sourceSpy.clear();
+        policySpy.clear();
     }
 
     function cleanup() {
@@ -560,35 +604,106 @@ TestCase {
         compare(notificationSpy.count, 1);
     }
 
-    function test_quotaResetTransitionNotifiesWhenConstrainedWindowResets() {
-        var reset = new Date(Date.now() + 60 * 60 * 1000);
-        controller.processSourceRow(sourceRow({
-            stableId: "codex-cli",
-            displayName: "Codex CLI",
-            sourceKind: "local_tool",
+    function test_actionsKeepTheirOwnDestinationAcrossDeliveries() {
+        function sourceEvent(stableId) {
+            return controller.createDesktopNotification(controller.recoveryPayload(
+                sourceRow({stableId: stableId})));
+        }
+        function budgetEvent(policyId) {
+            var forecast = budgetPolicyForecast("warning", {policyId: policyId});
+            var payload = controller.budgetPolicyPayload(forecast, {
+                policyId: policyId,
+                transition: "warning",
+                periodStart: forecast.periodStart,
+                periodEnd: forecast.periodEnd
+            });
+            return controller.createDesktopNotification(payload);
+        }
+
+        var firstSource = sourceEvent("codex-cli");
+        var firstPolicy = budgetEvent("policy-a");
+        var secondSource = sourceEvent("claude-code");
+        var secondPolicy = budgetEvent("policy-b");
+        verify(firstSource && secondSource && firstPolicy && secondPolicy);
+        compare(firstSource.eventId, "providerReconnected");
+        compare(firstPolicy.eventId, "guardrailTransition");
+        compare(firstSource.autoDelete, true);
+        compare(firstSource.actions.length, 1);
+        compare(firstPolicy.actions.length, 1);
+        secondPolicy.actions[0].activated();
+        firstPolicy.actions[0].activated();
+        secondSource.actions[0].activated();
+        firstSource.actions[0].activated();
+        compare(policySpy.count, 2);
+        compare(policySpy.signalArguments[0][0], "policy-b");
+        compare(policySpy.signalArguments[1][0], "policy-a");
+        compare(sourceSpy.count, 2);
+        compare(sourceSpy.signalArguments[0][0], "claude-code");
+        compare(sourceSpy.signalArguments[1][0], "codex-cli");
+    }
+
+    function test_quotaReset_data() {
+        return [
+            {tag: "same reset timestamp", initial: [0, 5], current: [1, 5], minute: 1},
+            {tag: "premature rollover", initial: [0, 5], current: [1, 20], minute: 1},
+            {tag: "different window", initial: [0, 5], current: [6, 20], minute: 6, name: "Weekly"},
+            {tag: "missing observation", initial: [0, 5], current: [undefined, 20], minute: 6},
+            {tag: "missing reset", initial: [0, 5], current: [6, undefined], minute: 6},
+            {tag: "stale window", initial: [0, 5], current: [6, 20], minute: 6, freshnessState: "stale"},
+            {tag: "estimated window", initial: [0, 5], current: [6, 20], minute: 6, sourceClass: "local_estimate"},
+            {tag: "future observation", initial: [0, 5], current: [7, 20], minute: 6},
+            {tag: "confirmed reset", initial: [0, 5], current: [6, 20], minute: 6, expected: 1}
+        ];
+    }
+
+    function test_quotaReset(testData) {
+        reportQuota(0, [observedQuota("5h rolling", 12, testData.initial[0], testData.initial[1])]);
+        reportQuota(testData.minute, [observedQuota(testData.name || "5h rolling", 95,
+            testData.current[0], testData.current[1], {
+                sourceClass: testData.sourceClass,
+                freshnessState: testData.freshnessState
+            })]);
+        var resets = resetPayloads();
+        compare(resets.length, testData.expected || 0);
+        if (resets.length > 0) {
+            compare(resets[0].sourceId, "codex-cli");
+            compare(resets[0].linkText, "Open Source Details");
+            verify(resets[0].message.indexOf("5h rolling") >= 0);
+        }
+    }
+
+    function test_quotaResetTracksWindowsIndependentlyAcrossExpiry() {
+        var warn = {
             attentionSeverity: "warning",
             attentionReasonKey: "quota_warning",
             percentUsedAvailable: true,
-            percentUsed: 88,
-            quotaWindows: [quota("5h rolling", 12, "actual", reset)]
-        }));
-        compare(notificationSpy.count, 0);
+            percentUsed: 90
+        };
+        var week = observedQuota("Weekly", 10, 0, 10);
+        reportQuota(0, [observedQuota("5h rolling", 12, 0, 5), week], warn);
+        reportQuota(5, [week], warn);
+        compare(resetPayloads().length, 0);
+        var afterReset = observedQuota("5h rolling", 95, 6, 20);
+        reportQuota(6, [afterReset, week], warn);
+        reportQuota(7, [afterReset, week], warn);
+        var resets = resetPayloads();
+        compare(resets.length, 1);
+        verify(resets[0].message.indexOf("5h rolling") >= 0);
+        verify(resets[0].message.indexOf("Weekly") < 0);
 
-        controller.processSourceRow(sourceRow({
-            stableId: "codex-cli",
-            displayName: "Codex CLI",
-            sourceKind: "local_tool",
-            attentionSeverity: "none",
-            attentionReasonKey: "none",
-            percentUsedAvailable: true,
-            percentUsed: 5,
-            quotaWindows: [quota("5h rolling", 95, "actual", reset)]
-        }));
-        compare(notificationSpy.count, 1);
-        compare(payload(0).type, "quota_reset");
-        compare(payload(0).sourceId, "codex-cli");
-        compare(payload(0).linkText, "Open Source Details");
-        verify(payload(0).message.indexOf("5h rolling") >= 0);
+        reportQuota(11, [afterReset, observedQuota("Weekly", 99, 11, 40)]);
+        resets = resetPayloads();
+        compare(resets.length, 2);
+        verify(resets[1].message.indexOf("Weekly") >= 0);
+    }
+
+    function test_quotaResetRespectsDisabledSetting() {
+        reportQuota(0, [observedQuota("5h rolling", 12, 0, 5)]);
+        fakeConfiguration.notifyOnQuotaReset = false;
+        reportQuota(6, [observedQuota("5h rolling", 95, 6, 20)]);
+        fakeConfiguration.notifyOnQuotaReset = true;
+        reportQuota(7, [observedQuota("5h rolling", 94, 7, 20)]);
+        compare(resetPayloads().length, 0);
     }
 
     function test_favoriteOnlyWarningsSuppressesNonFavoritesButNeverSuppressesCritical() {
@@ -619,5 +734,57 @@ TestCase {
         compare(notificationSpy.count, 1);
         compare(payload(0).severity, "critical");
         compare(payload(0).sourceId, "openai");
+    }
+
+    function test_budgetRunwayAndStaleNotificationsBindCorrectActionsAndIcons() {
+        var budgetEvent = controller.createDesktopNotification(
+            controller.budgetPayload(sourceRow({
+                stableId: "openai",
+                attentionSeverity: "warning",
+                attentionReasonKey: "budget_warning",
+                budgetAvailable: true,
+                budgetPercentUsed: 85
+            })));
+        verify(budgetEvent);
+        compare(budgetEvent.eventId, "budgetWarning");
+        compare(budgetEvent.actions.length, 1);
+        budgetEvent.actions[0].activated();
+        compare(sourceSpy.count, 1);
+        compare(sourceSpy.signalArguments[0][0], "openai");
+
+        var runwayEvent = controller.createDesktopNotification(
+            controller.guardrailPayload(forecast("warning", {sourceId: "anthropic"}), "warning"));
+        verify(runwayEvent);
+        compare(runwayEvent.eventId, "guardrailTransition");
+        compare(runwayEvent.actions.length, 1);
+        runwayEvent.actions[0].activated();
+        compare(sourceSpy.count, 2);
+        compare(sourceSpy.signalArguments[1][0], "anthropic");
+
+        var staleEvent = controller.createDesktopNotification(
+            controller.stalePayload(sourceRow({stableId: "codex-cli", freshnessState: "stale"})));
+        verify(staleEvent);
+        compare(staleEvent.eventId, "quotaWarning");
+        compare(staleEvent.iconName, controller.warningNotificationIcon);
+        compare(staleEvent.actions.length, 1);
+        staleEvent.actions[0].activated();
+        compare(sourceSpy.count, 3);
+        compare(sourceSpy.signalArguments[2][0], "codex-cli");
+    }
+
+    function test_quotaResetSurvivesTemporaryDndSuppressionWithoutDuplication() {
+        reportQuota(0, [observedQuota("5h rolling", 12, 0, 5)]);
+        var hour = new Date().getHours();
+        fakeConfiguration.dndStartHour = hour;
+        fakeConfiguration.dndEndHour = (hour + 1) % 24;
+        reportQuota(6, [observedQuota("5h rolling", 95, 6, 20)]);
+        compare(resetPayloads().length, 0);
+
+        fakeConfiguration.dndStartHour = -1;
+        fakeConfiguration.dndEndHour = -1;
+        reportQuota(7, [observedQuota("5h rolling", 94, 7, 20)]);
+        compare(resetPayloads().length, 1);
+        reportQuota(8, [observedQuota("5h rolling", 93, 8, 20)]);
+        compare(resetPayloads().length, 1);
     }
 }

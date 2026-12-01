@@ -63,6 +63,26 @@ TestCase {
         verify(findChild(comparison, "sessionComparisonPeriods").text.indexOf("Invalid") < 0);
         verify(comparison.implicitWidth <= testCase.width);
     }
+    function test_breakdown_exposes_observations_when_ratios_are_unavailable() {
+        comparison.result = {
+            current: {categoryCoverage: {totalTokens: {
+                coverage: "partial", reportedEventCount: 1, missingEventCount: 1
+            }}}
+        };
+        var row = {current: {
+            eventCount: 1, coverage: "partial", inputTokens: 120, cacheReadTokens: 18,
+            categoryCoverage: {totalTokens: {
+                coverage: "reported", reportedEventCount: 1, missingEventCount: 0
+            }}
+        }};
+        compare(comparison.rowMetricsSuffix(row), "");
+        var coverage = comparison.rowCoverageText(row);
+        verify(coverage.indexOf("Partial period coverage") >= 0);
+        verify(coverage.indexOf("1 missing") >= 0);
+        verify(coverage.indexOf("120") >= 0);
+        verify(coverage.indexOf("18") >= 0);
+    }
+
     function test_retry_disable_and_missing_categories() {
         comparison.active = true;
         tryVerify(function() { return comparison.requestId !== ""; });

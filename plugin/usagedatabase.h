@@ -317,6 +317,7 @@ Q_SIGNALS:
 
 private:
     void initDatabase();
+    void initReadOnly();
     void beginWorker();
     void finishWorker();
     bool createTables();

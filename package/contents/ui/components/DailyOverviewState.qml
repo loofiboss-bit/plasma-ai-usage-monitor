@@ -356,17 +356,7 @@ QtObject {
     }
 
     function actionLabel(row) {
-        var action = row?.nextActionKey || "";
-        var reason = row?.attentionReasonKey || "";
-        if (action === "add_credentials" || action === "replace_credentials")
-            return i18n("Add credential");
-        if (action === "refresh_stale_data" || action === "verify_source"
-                || action === "check_network" || action === "retry_later")
-            return i18n("Refresh");
-        if (action === "review_quota" || reason.indexOf("quota_") === 0)
-            return i18n("Review quota");
-        if (!row?.stableId || action === "none") return "";
-        return i18n("Open source settings");
+        return Utils.sourceActionLabel(row || {});
     }
 
     function actionIcon(row) {
@@ -377,20 +367,7 @@ QtObject {
     }
 
     function actionText(row) {
-        var reason = row?.attentionReasonKey || "none";
-        var labels = {
-            authentication: i18n("Authentication failed. Review the credentials."),
-            needs_configuration: i18n("Complete this source's configuration."),
-            unavailable_locally: i18n("Install the local tool, then check again."),
-            quota_exhausted: i18n("The current quota is exhausted."),
-            quota_critical: i18n("The current quota is nearly exhausted."),
-            budget_critical: i18n("The configured budget has been reached."),
-            stale_data: i18n("Refresh this source to replace stale data."),
-            quota_warning: i18n("The current quota is running low."),
-            budget_warning: i18n("Spend is approaching the configured budget."),
-            ready_to_verify: i18n("Run the safe read-only verification.")
-        };
-        return labels[reason] || i18n("Review this source and try again.");
+        return Utils.sourceAttentionText(row || {}) || i18n("Review this source and try again.");
     }
 
     function relativeReset(value, nowValue) {

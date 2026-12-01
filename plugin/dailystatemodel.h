@@ -4,6 +4,7 @@
 #include <QAbstractListModel>
 #include <QDateTime>
 #include <QPointer>
+#include <QSet>
 #include <QTimer>
 #include <QVariantMap>
 #include <QtQmlIntegration/qqmlintegration.h>
@@ -48,9 +49,14 @@ public:
     AttentionSeverityRole,
     AttentionReasonKeyRole,
     PrimaryMetricKindRole,
+    PrimaryMetricQualityRole,
     PrimaryMetricAvailableRole,
     PrimaryMetricValueRole,
     PrimaryMetricUnitRole,
+    PrimaryMetricCurrencyRole,
+    PrimaryMetricWindowRole,
+    PrimaryMetricPeriodStartRole,
+    PrimaryMetricPeriodEndRole,
     PercentUsedAvailableRole,
     PercentUsedRole,
     PercentRemainingAvailableRole,
@@ -65,7 +71,9 @@ public:
     BudgetPercentUsedRole,
     QuotaWindowsRole,
     DetailMetricsRole,
-    HistoryDbNameRole
+    HistoryDbNameRole,
+    LastUsableObservationAtRole,
+    RoleCountSentinel
   };
   Q_ENUM(Role)
 
@@ -111,6 +119,8 @@ private:
   QVariantMap buildSummary(const QList<QVariantMap> &rows) const;
   void connectProvider(const QString &stableId, ProviderBackend *backend);
   void connectTool(const QString &stableId, SubscriptionToolBackend *backend);
+  void scheduleRebuild(const QString &changedSourceId = QString());
+  void ensureCurrent() const;
   void rebuild();
 
   QPointer<SourceReadinessModel> m_readinessModel;
@@ -121,7 +131,10 @@ private:
   QVariantMap m_summary;
   QDateTime m_presentationTime = QDateTime::currentDateTimeUtc();
   QTimer m_presentationTimer;
+  QTimer m_rebuildTimer;
   bool m_clockInjected = false;
+  bool m_rebuildPending = false;
+  QSet<QString> m_pendingChangedSources;
   int m_warningThreshold = 80;
   int m_criticalThreshold = 95;
 };

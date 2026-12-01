@@ -29,17 +29,8 @@ MouseArea {
     readonly property url brandedIconSource: Qt.resolvedUrl("../icons/logo.png")
     readonly property var providers: compactRoot.monitor.allProviders ?? []
     readonly property var subscriptionTools: compactRoot.monitor.allSubscriptionTools ?? []
-    property int favoriteCycleIndex: -1
+    readonly property var panelSourceIds: monitor.panelFavorites.sourceIds
 
-    readonly property var panelSourceIds: {
-        var scope = Plasmoid.configuration.panelSourceScope || "automatic";
-        if (scope === "all") return null;
-        if (scope === "source") return [Plasmoid.configuration.panelSourceId || ""];
-        var favorites = compactRoot.monitor.favoriteSourceIds || [];
-        if (favoriteCycleIndex >= 0 && favoriteCycleIndex < favorites.length)
-            return [favorites[favoriteCycleIndex]];
-        return favorites.length ? favorites : null;
-    }
     readonly property var scopedSummary: {
         var daily = monitor.presentationDailyState;
         var revision = daily ? daily.summary : ({});
@@ -78,15 +69,9 @@ MouseArea {
     hoverEnabled: true
     onClicked: Plasmoid.activated()
     onWheel: function(wheel) {
-        var scope = Plasmoid.configuration.panelSourceScope || "automatic";
-        var favorites = compactRoot.monitor.favoriteSourceIds || [];
-        if (scope !== "automatic" || favorites.length < 2) return;
-        var step = wheel.angleDelta.y < 0 ? 1 : -1;
-        var next = compactRoot.favoriteCycleIndex + step;
-        if (next >= favorites.length) next = -1;
-        else if (next < -1) next = favorites.length - 1;
-        compactRoot.favoriteCycleIndex = next;
-        wheel.accepted = true;
+        if (wheel.angleDelta.y !== 0 && compactRoot.monitor.panelFavorites.cycle(
+                    wheel.angleDelta.y < 0 ? 1 : -1))
+            wheel.accepted = true;
     }
     activeFocusOnTab: true
     Keys.onSpacePressed: Plasmoid.activated()
@@ -190,18 +175,8 @@ MouseArea {
         return compactState.displayText(displayMode);
     }
 
-    function selectedSourceName() {
-        var daily = monitor.presentationDailyState;
-        var row = daily && typeof daily.source === "function"
-            ? daily.source(Plasmoid.configuration.panelSourceId) : ({});
-        return row.displayName || i18n("Selected source unavailable");
-    }
-
     function accessibleText() {
-        if (displayMode === "icon") return compactState.summaryText();
-        return displayText() + ". " + compactState.summaryText()
-            + ". " + (Plasmoid.configuration.panelSourceScope === "source"
-                ? i18n("Source: %1", selectedSourceName())
-                : panelSourceIds !== null ? i18n("Favorites") : i18n("All sources"));
+        var value = displayMode === "icon" ? "" : displayText() + ". ";
+        return value + compactState.summaryText() + ". " + monitor.panelFavorites.scopeText;
     }
 }

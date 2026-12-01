@@ -63,11 +63,43 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(actionable_expired)
         self.assertIn('evidence not current', text_expired)
 
+    def test_advance_warning_includes_active_evidence_only(self):
+        evidence = self.evidence()
+        fixture = {'tools': [{'key': 'example', 'plans': [
+            {'id': 'pro', 'price': {'amount': 10, 'evidence': evidence}},
+            {'id': 'old', 'price': {'amount': 10, 'evidence': dict(
+                evidence, archived=True, needsManualReview=True)}},
+        ]}]}
+        self.assertFalse(report(fixture, date(2026, 9, 22), 14)[1])
+        text, actionable = report(fixture, date(2026, 9, 23), 14)
+        self.assertTrue(actionable)
+        self.assertIn('Subscription evidence expires on 2026-10-05', text)
+        self.assertNotIn('example / old', text)
+        self.assertFalse(report(fixture, date(2026, 9, 29), 7)[1])
+        self.assertTrue(report(fixture, date(2026, 9, 30), 7)[1])
+
     def test_source_review_cannot_be_renewed_by_entry(self):
         evidence = self.evidence()
         evidence['sourceRefs'][0]['reviewedAt'] = '2026-07-01'
         with self.assertRaises(SystemExit):
             catalog.check_evidence(evidence, 'test', date(2026, 9, 7))
+
+    def test_ninety_day_hard_expiry_keeps_thirty_day_review_slo(self):
+        evidence = {
+            'reviewedAt': '2026-11-28',
+            'effectiveFrom': '2026-11-28',
+            'expiresAt': '2027-02-26',
+            'sourceRefs': [{'label': 'Official', 'url': 'https://example.com/pricing', 'reviewedAt': '2026-11-28'}],
+        }
+        catalog.check_evidence(evidence, 'test', date(2027, 1, 15))
+        fixture = {'tools': [{'key': 'example', 'plans': [{'id': 'pro', 'price': {'amount': 10, 'evidence': evidence}}]}]}
+        self.assertFalse(report(fixture, date(2026, 12, 10), 14)[1])
+        warn_text, warn_actionable = report(fixture, date(2026, 12, 20), 14)
+        self.assertTrue(warn_actionable)
+        self.assertIn('Subscription evidence expires on 2026-12-28', warn_text)
+        stale_text, stale_actionable = report(fixture, date(2026, 12, 29))
+        self.assertTrue(stale_actionable)
+        self.assertIn('review SLO expired on 2026-12-28', stale_text)
 
 if __name__ == '__main__':
     unittest.main()

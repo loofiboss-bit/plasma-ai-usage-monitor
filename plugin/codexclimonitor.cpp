@@ -69,7 +69,11 @@ CodexCliMonitor::CodexCliMonitor(QObject *parent)
 
 QString CodexCliMonitor::codexConfigDir() const
 {
-    // Codex CLI stores config in ~/.codex/
+    const QString envHome = qEnvironmentVariable("CODEX_HOME").trimmed();
+    if (!envHome.isEmpty()) {
+        return QDir::cleanPath(envHome);
+    }
+    // Codex CLI stores config in ~/.codex/ by default
     return QDir::homePath() + QStringLiteral("/.codex");
 }
 

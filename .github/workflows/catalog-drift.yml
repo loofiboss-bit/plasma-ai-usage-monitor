@@ -26,15 +26,13 @@ jobs:
         name: Audit catalog and official sources
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
+          status=0
           python3 scripts/check_catalog_drift.py --network --strict-actionable-review \
-            --format markdown --output catalog-drift-report.md
-          status=$?
+            --review-within-days 14 --format markdown --output catalog-drift-report.md || status=$?
           python3 scripts/check_subscription_drift.py --strict-actionable-review \
-            --output subscription-drift-report.md
-          subscription_status=$?
+            --review-within-days 14 --output subscription-drift-report.md || status=$?
           cat subscription-drift-report.md >> catalog-drift-report.md
-          if [[ "$subscription_status" != "0" ]]; then status=1; fi
           echo "status=${status}" >> "$GITHUB_OUTPUT"
           exit 0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

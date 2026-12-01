@@ -4,12 +4,12 @@ import argparse
 import contextlib
 import io
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from check_subscription_catalog import CATALOG, check_evidence, check_numbers
 
 
-def report(catalog, today):
+def report(catalog, today, review_within_days=0):
     rows = []
     for tool in catalog.get('tools', []):
         for group in ('plans', 'billingModes'):
@@ -27,6 +27,14 @@ def report(catalog, today):
                             check_numbers(entry, f"{tool['key']}/{plan['id']}")
                         except SystemExit:
                             actionable_reason = error.getvalue().strip()
+                    if not actionable_reason and not evidence.get('archived'):
+                        reviewed = date.fromisoformat(evidence['reviewedAt'])
+                        expiry = date.fromisoformat(evidence['expiresAt'])
+                        slo_deadline = min(expiry, reviewed + timedelta(days=30))
+                        if today > slo_deadline:
+                            actionable_reason = f'Subscription evidence review SLO expired on {slo_deadline}'
+                        elif review_within_days and (slo_deadline + timedelta(days=1) - today).days < review_within_days:
+                            actionable_reason = f'Subscription evidence expires on {slo_deadline}'
                     is_actionable = bool(actionable_reason)
                     reason = actionable_reason
                     if not reason and (evidence.get('needsManualReview') or entry.get('precision') == 'needs_manual_review'):
@@ -34,6 +42,10 @@ def report(catalog, today):
                     if reason:
                         refs = evidence.get('sourceRefs') or tool.get('sourceRefs', [])
                         rows.append((tool['key'], plan['id'], entry.get('label', 'Allowance'), reason, refs, is_actionable))
+    if review_within_days and catalog.get('lastReviewed'):
+        expiry = date.fromisoformat(catalog['lastReviewed']) + timedelta(days=30)
+        if (expiry + timedelta(days=1) - today).days < review_within_days:
+            rows.insert(0, ('catalog', 'all tools', 'Evidence', f'Catalog review expires on {expiry}', [], True))
     has_actionable = any(item[5] for item in rows)
     lines = [f'# Subscription evidence review — {today}', '']
     if has_actionable:
@@ -53,12 +65,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path)
     parser.add_argument('--as-of', type=date.fromisoformat, default=date.today())
+    parser.add_argument('--review-within-days', type=int, default=0,
+                        help='flag evidence with fewer complete calendar days remaining')
     parser.add_argument('--strict-review', action='store_true',
                         help='return 1 when any maintainer review is needed')
     parser.add_argument('--strict-actionable-review', action='store_true',
                         help='return 1 only when an actionable maintainer review is needed')
     args = parser.parse_args()
-    content, actionable = report(json.loads(CATALOG.read_text()), args.as_of)
+    if args.review_within_days < 0:
+        parser.error('--review-within-days must be non-negative')
+    content, actionable = report(json.loads(CATALOG.read_text()), args.as_of, args.review_within_days)
     if args.output:
         args.output.write_text(content)
     else:

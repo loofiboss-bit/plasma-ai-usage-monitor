@@ -68,6 +68,8 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: bash scripts/verify_exact_tag.sh "$GITHUB_REF_NAME"
+      - run: python3 scripts/check_catalog_drift.py --strict-actionable-review --review-within-days 7
+      - run: python3 scripts/check_subscription_drift.py --strict-actionable-review --review-within-days 7
       - run: python3 scripts/check_release_media.py
       - run: mkdir -p dist && SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) bash scripts/package_source_tarball.sh --output-dir dist
       - run: SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) bash scripts/package_plasmoid.sh --output-dir dist

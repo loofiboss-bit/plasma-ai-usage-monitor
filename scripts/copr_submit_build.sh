@@ -35,7 +35,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#CHROOTS[@]} -eq 0 ]]; then
-  CHROOTS=("fedora-43-x86_64" "fedora-44-x86_64" "fedora-45-x86_64")
+  CHROOTS=("fedora-44-x86_64" "fedora-45-x86_64")
 fi
 
 if [[ -z "$PROJECT" ]]; then

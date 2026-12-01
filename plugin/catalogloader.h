@@ -67,6 +67,7 @@ protected:
 private:
     void countReviewFlags();
     bool hardExpired(const QDateTime &now) const;
+    bool isStaleAt(const QDateTime &now, int maxAgeDays) const;
 
     QString m_fileName;
     int m_expectedSchemaVersion = 0;

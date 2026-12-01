@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 7,
+  "catalogVersion": "synthetic-v7",
+  "lastReviewed": "@REVIEWED_DATE@",
+  "sequence": 1,
+  "hardExpiresAt": "@HARD_EXPIRY@",
+  "runtimeScraping": false,
+  "providers": [
+    {
+      "key": "fixture",
+      "models": [
+        {
+          "id": "tiered",
+          "pricing": {
+            "currency": "USD",
+            "unit": "1M_tokens",
+            "precision": "official_exact",
+            "input": 1.25,
+            "cachedInput": 0.125,
+            "output": 10,
+            "batchDiscountPercent": 50,
+            "contextTiers": [
+              {"maxInputTokens": 200000, "input": 1.25, "cachedInput": 0.125, "output": 10},
+              {"minInputTokens": 200001, "input": 2.5, "cachedInput": 0.25, "output": 15}
+            ],
+            "additiveFees": [
+              {"kind": "search", "unit": "request", "amount": 0.035, "freeAllowance": 1500, "allowanceWindow": "day"}
+            ]
+          }
+        },
+        {
+          "id": "metered",
+          "aliases": ["metered-alias"],
+          "pricing": {
+            "currency": "USD", "unit": "1M_tokens", "precision": "official_exact",
+            "input": 2, "cachedInput": 0.2, "cacheWrite": 2.5, "output": 12
+          }
+        },
+        {
+          "id": "missing-cache",
+          "pricing": {
+            "currency": "USD", "unit": "1M_tokens", "precision": "official_exact",
+            "input": 0.25, "cachedInput": null, "output": 1.5
+          }
+        },
+        {
+          "id": "missing-modality",
+          "pricing": {
+            "currency": "USD", "unit": "1M_tokens", "precision": "official_exact",
+            "input": 0.3, "output": 2.5,
+            "modalityRates": {
+              "text": {"input": 0.3, "output": 2.5},
+              "audio": {"input": 1, "output": 2.5}
+            }
+          }
+        },
+        {
+          "id": "retired",
+          "pricing": {"currency": "USD", "unit": "1M_tokens", "input": 0.1, "output": 0.4},
+          "lifecycle": {"status": "retired", "replacementId": "metered"}
+        },
+        {
+          "id": "deprecated",
+          "lifecycle": {"status": "deprecated", "deprecationDate": "2026-07-24", "replacementId": "metered"}
+        },
+        {
+          "id": "video",
+          "pricing": {"currency": "USD", "unit": "video_second", "amount": 0.4}
+        }
+      ]
+    }
+  ]
+}

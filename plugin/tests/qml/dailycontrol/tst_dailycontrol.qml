@@ -60,6 +60,16 @@ TestCase {
     }
 
     Component {
+        id: panelFavoritesComponent
+        Components.PanelFavoriteState { favoriteIds: []; enabledSources: [] }
+    }
+
+    Component {
+        id: dailyFocusComponent
+        Components.DailyFocus { width: 600; presentation: dailyPresentation }
+    }
+
+    Component {
         id: sourceComponent
         Monitor.DailySourceCard { width: 800; row: ({}) }
     }
@@ -112,6 +122,95 @@ TestCase {
     }
 
     function init() { load({}, summary({})); }
+
+    function test_panelFavoritesKeepStableSelectionAndSkipUnavailableIds() {
+        var state = createTemporaryObject(panelFavoritesComponent, testCase, {
+            favoriteIds: ["unknown", "openai", "codex-cli", "openai"],
+            enabledSources: [
+                {stableId: "openai", displayName: "OpenAI"},
+                {stableId: "codex-cli", displayName: "Codex"}
+            ]
+        });
+        verify(state);
+        compare(state.sourceIds, ["openai", "codex-cli"]);
+        verify(state.cycle(1));
+        compare(state.sourceIds, ["openai"]);
+        compare(state.scopeText, "Source: OpenAI");
+
+        state.favoriteIds = ["codex-cli", "openai", "unknown"];
+        compare(state.sourceIds, ["openai"]);
+        verify(state.cycle(-1));
+        compare(state.sourceIds, ["codex-cli"]);
+
+        state.enabledSources = [{stableId: "openai", displayName: "OpenAI"}];
+        compare(state.selectedFavoriteId, "");
+        compare(state.scopeText, "Favorites");
+        verify(!state.cycle(1));
+        state.enabledSources = [];
+        compare(state.sourceIds, null);
+        compare(state.scopeText, "All sources");
+    }
+
+    function test_panelFavoritesRespectExplicitScope() {
+        var state = createTemporaryObject(panelFavoritesComponent, testCase, {
+            favoriteIds: ["openai", "codex-cli"],
+            enabledSources: [
+                {stableId: "openai", displayName: "OpenAI"},
+                {stableId: "codex-cli", displayName: "Codex"}
+            ]
+        });
+        verify(state.cycle(1));
+        state.scope = "source";
+        state.configuredSourceId = "codex-cli";
+        compare(state.sourceIds, ["codex-cli"]);
+        compare(state.scopeText, "Source: Codex");
+        verify(!state.cycle(1));
+        state.scope = "automatic";
+        compare(state.sourceIds, ["openai", "codex-cli"]);
+        compare(state.selectedFavoriteId, "");
+    }
+
+    function test_dailyRecoveryShowsObservationAndHonorsRetryDeadline() {
+        var now = new Date("2026-09-07T12:00:00Z");
+        fakeDailyState.presentationTime = now;
+        var pending = {
+            stableId: "openai", displayName: "OpenAI", sourceKind: "provider",
+            attentionSeverity: "warning", attentionReasonKey: "rate_limit",
+            nextActionKey: "retry_later",
+            nextActionText: "Retry the verification later",
+            lastUsableObservationAt: new Date("2026-09-07T11:59:00Z"),
+            nextScheduledRefresh: new Date("2026-09-07T12:01:00Z")
+        };
+        load({openai: pending}, summary({attentionSourceCount: 1}));
+        var focus = createTemporaryObject(dailyFocusComponent, testCase);
+        var card = createTemporaryObject(sourceComponent, testCase, {
+            row: pending, nowMs: now.getTime(), attentionReasonText: "Rate limited"
+        });
+        verify(focus);
+        verify(card);
+        compare(card.observationText, focus.observationText);
+        verify(card.observationText.indexOf("Last observation:") === 0);
+        verify(focus.explanationText().indexOf("OpenAI") >= 0);
+        compare(card.retryText, focus.retryText);
+
+        var cardAction = findChild(card, "sourceRecoveryAction");
+        var focusAction = findChild(focus, "dailyFocusAction");
+        verify(cardAction);
+        verify(focusAction);
+        verify(!cardAction.enabled);
+        verify(!focusAction.enabled);
+        fakeDailyState.presentationTime = pending.nextScheduledRefresh;
+        card.nowMs = pending.nextScheduledRefresh.getTime();
+        verify(cardAction.enabled);
+        verify(focusAction.enabled);
+        compare(cardAction.text, "Refresh");
+
+        card.row = Object.assign({}, pending, {
+            nextActionKey: "sign_in", retryAfter: new Date("2099-01-01T00:00:00Z")
+        });
+        verify(cardAction.enabled);
+        compare(cardAction.text, "Open sign-in settings");
+    }
 
     function test_tooltipUsesNormalizedLiveWindows() {
         load({ "codex-cli": {
@@ -291,7 +390,7 @@ TestCase {
         verify(attention);
         compare(attention.row.stableId, "openai");
         compare(findChild(attention, "topActionTitle").text, "openai");
-        compare(findChild(attention, "topActionButton").text, "Add credential");
+        compare(findChild(attention, "topActionButton").text, "Review credential");
     }
 
     function test_publishedLimitDoesNotRenderAsLiveQuota() {

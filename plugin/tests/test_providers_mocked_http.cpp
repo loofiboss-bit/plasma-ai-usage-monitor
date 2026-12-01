@@ -1,14 +1,17 @@
 #include <QtTest>
 
+#include <QFile>
 #include <QHash>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QScopeGuard>
 #include <QSet>
 #include <QSignalSpy>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
 #include <QUrlQuery>
@@ -25,6 +28,7 @@
 #include "openaiprovider.h"
 #include "openrouterprovider.h"
 #include "providerbackend.h"
+#include "providerpricingcatalog.h"
 #include "scopebreakdownquery.h"
 #include "togetherprovider.h"
 #include "xaiprovider.h"
@@ -1615,7 +1619,10 @@ void ProvidersMockedHttpTest::googleDiscoveryPaginatesDeduplicatesAndMergesFallb
     QCOMPARE(ids.size(), provider.discoveredModels().size());
     QVERIFY(ids.contains(QStringLiteral("live-a")));
     QVERIFY(ids.contains(QStringLiteral("live-preview")));
-    QVERIFY(ids.contains(QStringLiteral("gemini-2.5-pro")));
+    const QVariantList googleModels =
+        ProviderPricingCatalog::instance()->selectableModelsForProvider(QStringLiteral("google"));
+    QVERIFY(!googleModels.isEmpty());
+    QVERIFY(ids.contains(googleModels.first().toMap().value(QStringLiteral("id")).toString()));
     QVERIFY(provider.selectedModelAvailable());
     QVERIFY(!provider.selectedModelWarning().isEmpty());
 }
@@ -1807,6 +1814,76 @@ void ProvidersMockedHttpTest::googleVeoDurationSecondsEstimatedCost()
             {"x-ratelimit-limit-requests", "44"},
             {"x-ratelimit-remaining-requests", "40"},
         });
+
+    // Packaged catalog withholds Veo 3.1 estimates when resolution/tier are unavailable.
+    {
+        GoogleVeoProvider packagedProvider;
+        packagedProvider.setApiKey(QStringLiteral("test-key"));
+        packagedProvider.setCustomBaseUrl(server.baseUrl() + QStringLiteral("/v1beta"));
+        packagedProvider.setModel(QStringLiteral("veo-3.1-generate-preview"));
+        packagedProvider.setTier(QStringLiteral("paid"));
+        QSignalSpy packagedSpy(&packagedProvider, &ProviderBackend::dataUpdated);
+        packagedProvider.refresh();
+        QTRY_VERIFY_WITH_TIMEOUT(packagedSpy.count() >= 1, 3000);
+        QCOMPARE(packagedProvider.cost(), 0.0);
+        QVERIFY(packagedProvider.isConnected());
+    }
+
+    // Isolate priced Veo duration calculation against a fixture catalog.
+    QTemporaryDir catalogDir;
+    QVERIFY(catalogDir.isValid());
+    const QDate reviewed = QDate::currentDate();
+    const QDateTime hardExpiry = QDateTime::currentDateTimeUtc().addDays(30);
+    const QByteArray fixtureJson = QStringLiteral(R"JSON({
+        "schemaVersion": 7,
+        "catalogVersion": "test",
+        "release": "27.0.0",
+        "lastReviewed": "%1",
+        "runtimeScraping": false,
+        "sequence": 1,
+        "hardExpiresAt": "%2",
+        "freshnessSloDays": 30,
+        "verificationState": "packaged",
+        "estimatesAllowed": true,
+        "providers": [
+            {
+                "key": "googleveo",
+                "label": "Google Veo",
+                "dataQuality": "estimated",
+                "pricingFreshness": "reviewed",
+                "models": [
+                    {
+                        "id": "veo-3.1-generate-preview",
+                        "displayName": "Veo 3.1 Preview",
+                        "lifecycle": { "status": "active" },
+                        "pricing": {
+                            "currency": "USD",
+                            "unit": "video_second",
+                            "amount": 0.4,
+                            "precision": "official_exact"
+                        }
+                    }
+                ]
+            }
+        ]
+    })JSON").arg(reviewed.toString(Qt::ISODate), hardExpiry.toString(Qt::ISODateWithMs)).toUtf8();
+    QFile fixtureFile(catalogDir.filePath(QStringLiteral("providers-v4.json")));
+    QVERIFY(fixtureFile.open(QIODevice::WriteOnly));
+    QCOMPARE(fixtureFile.write(fixtureJson), qint64(fixtureJson.size()));
+    fixtureFile.close();
+
+    const QByteArray previousCatalogDir = qgetenv("AIUSAGE_MONITOR_CATALOG_DIR");
+    const bool hadCatalogDir = !previousCatalogDir.isNull();
+    auto restoreCatalog = qScopeGuard([&]() {
+        if (hadCatalogDir) {
+            qputenv("AIUSAGE_MONITOR_CATALOG_DIR", previousCatalogDir);
+        } else {
+            qunsetenv("AIUSAGE_MONITOR_CATALOG_DIR");
+        }
+        ProviderPricingCatalog::instance()->load();
+    });
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", catalogDir.path().toUtf8());
+    QVERIFY(ProviderPricingCatalog::instance()->load());
 
     GoogleVeoProvider provider;
     provider.setApiKey(QStringLiteral("test-key"));

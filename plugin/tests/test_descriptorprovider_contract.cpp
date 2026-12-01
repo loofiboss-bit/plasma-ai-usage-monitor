@@ -113,6 +113,7 @@ private Q_SLOTS:
     void demoModeUsesIsolatedMockEndpoint();
     void discoveryFailureKeepsFallbackAndRedactsSecret();
     void gatewayPreservesMixedCurrenciesAndZero();
+    void gatewaySingleCurrencyDoesNotDoubleCountCost();
     void staleGenerationIsDiscarded();
 };
 
@@ -348,6 +349,34 @@ void DescriptorProviderContractTest::gatewayPreservesMixedCurrenciesAndZero()
     QCOMPARE(costRows, 2);
     QVERIFY(sawAvailableZero);
     QCOMPARE(backend.dataQuality(), QStringLiteral("actual_mixed_currency"));
+}
+
+void DescriptorProviderContractTest::gatewaySingleCurrencyDoesNotDoubleCountCost()
+{
+    ContractHttpServer server;
+    QVERIFY(server.listen());
+    server.respond(QStringLiteral("/spend/logs"), 200,
+                   QByteArray(R"([{"spend":12.5,"currency":"USD"}])"));
+    DescriptorProvider backend(descriptor(QStringLiteral("litellm")));
+    backend.setCustomBaseUrl(server.baseUrl());
+    backend.setApiKey(QStringLiteral("secret"));
+    QSignalSpy updated(&backend, &ProviderBackend::dataUpdated);
+    backend.refresh();
+    QTRY_VERIFY_WITH_TIMEOUT(updated.count() > 0, 2000);
+    int costRows = 0;
+    double summedCost = 0.0;
+    QString scope;
+    for (const QVariant &entry : backend.metrics()) {
+        const QVariantMap metric = entry.toMap();
+        if (metric.value(QStringLiteral("kind")) != QLatin1String("cost")) continue;
+        ++costRows;
+        summedCost += metric.value(QStringLiteral("value")).toDouble();
+        scope = metric.value(QStringLiteral("scope")).toString();
+    }
+    QCOMPARE(costRows, 1);
+    QCOMPARE(summedCost, 12.5);
+    QCOMPARE(scope, QStringLiteral("gateway"));
+    QCOMPARE(backend.cost(), 12.5);
 }
 
 void DescriptorProviderContractTest::staleGenerationIsDiscarded()

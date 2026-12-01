@@ -5,6 +5,7 @@
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QPointer>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -102,6 +103,7 @@ private Q_SLOTS:
     void explicitBrowserHttpRejectionFallsBackWithOriginalCookie_data();
     void explicitBrowserHttpRejectionFallsBackWithOriginalCookie();
     void disablingMonitorDropsDelayedReplyWithoutFallback();
+    void localAuthHonorsCodexHomeEnvVar();
 };
 
 void CodexLocalAuthTest::localAuthIsInvokableAndReportsMissingLogin()
@@ -313,6 +315,34 @@ void CodexLocalAuthTest::explicitBrowserHttpRejectionFallsBackWithOriginalCookie
     QCOMPARE(monitor.browserFallbackCookie(), cookie);
     QCOMPARE(diagnosticSpy.count(), 0);
     QCOMPARE(completionSpy.count(), 0);
+}
+
+void CodexLocalAuthTest::localAuthHonorsCodexHomeEnvVar()
+{
+    QTemporaryDir home;
+    QTemporaryDir customCodexHome;
+    QVERIFY(home.isValid());
+    QVERIFY(customCodexHome.isValid());
+    HomeGuard homeGuard;
+    const QByteArray oldCodexHome = qgetenv("CODEX_HOME");
+    const bool hadCodexHome = !oldCodexHome.isNull();
+    auto restoreCodexHome = qScopeGuard([&]() {
+        if (hadCodexHome) qputenv("CODEX_HOME", oldCodexHome);
+        else qunsetenv("CODEX_HOME");
+    });
+
+    qputenv("HOME", home.path().toUtf8());
+    qputenv("CODEX_HOME", customCodexHome.path().toUtf8());
+
+    QFile authFile(customCodexHome.filePath(QStringLiteral("auth.json")));
+    QVERIFY(authFile.open(QIODevice::WriteOnly));
+    const QByteArray auth = QByteArrayLiteral("{\"tokens\":{\"access_token\":\"custom-home-token\"}}");
+    QCOMPARE(authFile.write(auth), auth.size());
+    authFile.close();
+
+    CodexCliMonitor monitor;
+    monitor.setEnabled(true);
+    QVERIFY(monitor.canAutoSyncFromLocalAuth());
 }
 
 QTEST_MAIN(CodexLocalAuthTest)

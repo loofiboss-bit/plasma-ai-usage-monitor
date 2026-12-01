@@ -22,6 +22,8 @@ KCM.SimpleKCM {
     readonly property bool unsavedChanges: policyDrafts.dirty
     property string saveMessage: ""
     property bool saveError: false
+    property string policySelectionMessage: ""
+    property string consumedPolicySelectionRequest: ""
 
     ProviderCatalog { id: providerCatalog }
     BudgetPolicyRepository {
@@ -70,10 +72,26 @@ KCM.SimpleKCM {
     function selectRequestedPolicy() {
         var requested = String(
             Plasmoid.configuration.budgetPolicySelectionRequest || "");
-        if (requested.length === 0) return;
-        policyDrafts.reload();
+        if (requested.length === 0 || requested === consumedPolicySelectionRequest) return;
+        consumedPolicySelectionRequest = requested;
+        policySelectionMessage = "";
+        if (!policyEditor.commitLimitText()) {
+            policySelectionMessage = i18n("Correct the current budget amount before opening another policy.");
+            return;
+        }
+        if (!policyDrafts.dirty)
+            policyDrafts.reload();
+        if (policyDrafts.indexForKey(requested) < 0) {
+            policyDrafts.selectedKey = "";
+            policySelectionMessage = i18n("This budget policy is no longer available. Choose a policy from the list.");
+            return;
+        }
         policyDrafts.select(requested);
-        Plasmoid.configuration.budgetPolicySelectionRequest = "";
+    }
+
+    Component.onDestruction: {
+        if (String(Plasmoid.configuration.budgetPolicySelectionRequest || "").length > 0)
+            Plasmoid.configuration.budgetPolicySelectionRequest = "";
     }
 
     function sourceLabel(sourceId) {
@@ -102,6 +120,13 @@ KCM.SimpleKCM {
     }
 
     Component.onDestruction: policyDrafts.discard()
+
+    Connections {
+        target: Plasmoid.configuration
+        function onBudgetPolicySelectionRequestChanged() {
+            budgetPage.selectRequestedPolicy();
+        }
+    }
 
     QQC2.Dialog {
         id: deleteDialog
@@ -167,6 +192,14 @@ KCM.SimpleKCM {
                 ? i18n("Snooze needs a stable period end. Verified provider reset data is not available in settings.")
                 : policyDrafts.errorDetail.length > 0
                   ? policyDrafts.errorDetail : budgetPage.saveMessage
+            Accessible.name: text
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            visible: budgetPage.policySelectionMessage.length > 0
+            type: Kirigami.MessageType.Information
+            text: budgetPage.policySelectionMessage
             Accessible.name: text
         }
 
@@ -287,7 +320,10 @@ KCM.SimpleKCM {
                         Accessible.name: budgetPage.sourceLabel(modelData.sourceId)
                             + ", " + budgetPage.periodLabel(modelData.periodType)
                             + ", " + budgetPage.scopeLabel(modelData)
-                        onClicked: policyDrafts.select(policyDrafts.policyKey(modelData))
+                        onClicked: {
+                            budgetPage.policySelectionMessage = "";
+                            policyDrafts.select(policyDrafts.policyKey(modelData));
+                        }
 
                         contentItem: RowLayout {
                             ColumnLayout {

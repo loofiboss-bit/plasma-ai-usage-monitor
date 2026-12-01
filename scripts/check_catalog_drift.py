@@ -9,7 +9,7 @@ never imports remote values into the catalog.
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timedelta, timezone
 import json
 from pathlib import Path
 import sys
@@ -93,7 +93,14 @@ def check_source(url: str) -> str:
         return type(error).__name__
 
 
-def audit(catalog_path: Path, network: bool) -> dict[str, Any]:
+def audit(
+    catalog_path: Path,
+    network: bool,
+    *,
+    review_within_days: int = 0,
+    now: datetime | None = None,
+    structural_only: bool = False,
+) -> dict[str, Any]:
     errors: list[str] = []
     reviews: list[dict[str, Any]] = []
     actionable_reviews: list[dict[str, Any]] = []
@@ -109,6 +116,22 @@ def audit(catalog_path: Path, network: bool) -> dict[str, Any]:
         item = add_review(reviews, label, reason, category=category, actionable=actionable)
         if item["actionable"]:
             actionable_reviews.append(item)
+
+    now = now or datetime.now(timezone.utc)
+    today = now.date()
+
+    def record_expiry(label: str, expiry: date | datetime) -> None:
+        if not review_within_days:
+            return
+        if not isinstance(expiry, datetime):
+            expiry = datetime.combine(expiry + timedelta(days=1), time(), timezone.utc)
+        if now < expiry < now + timedelta(days=review_within_days):
+            record_review(
+                label,
+                f"review expires on {expiry.isoformat()} (less than {review_within_days} days away)",
+                category="upcoming_expiry",
+                actionable=True,
+            )
 
     try:
         catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
@@ -139,15 +162,24 @@ def audit(catalog_path: Path, network: bool) -> dict[str, Any]:
         errors.append("freshnessSloDays must be a positive integer")
         slo = 30
 
-    today = date.today()
     reviewed = iso_date(catalog.get("lastReviewed"), "lastReviewed", errors)
-    if reviewed:
+    if reviewed and not structural_only:
         age = (today - reviewed).days
         if age > slo:
             errors.append(f"catalog lastReviewed is {age} days old; SLO is {slo} days")
     expiry = iso_timestamp(catalog.get("hardExpiresAt"), "hardExpiresAt", errors)
-    if expiry and expiry <= datetime.now(timezone.utc):
-        errors.append("hardExpiresAt is expired")
+    if expiry:
+        if reviewed:
+            hard_span = (expiry.date() - reviewed).days
+            if hard_span < 0 or hard_span > 90:
+                errors.append(f"hardExpiresAt must be within 0..90 days of lastReviewed (got {hard_span})")
+        if not structural_only:
+            if expiry <= now:
+                errors.append("hardExpiresAt is expired")
+            else:
+                record_expiry("catalog hard expiry", expiry)
+    if reviewed and not structural_only:
+        record_expiry("catalog evidence", reviewed + timedelta(days=slo))
     if catalog.get("verificationState") not in {"packaged", "remote_verified"}:
         errors.append("verificationState must be packaged or remote_verified")
     if catalog.get("estimatesAllowed") is not True:
@@ -182,9 +214,17 @@ def audit(catalog_path: Path, network: bool) -> dict[str, Any]:
         provider_keys.add(key)
         if not provider.get("label"):
             errors.append(f"{key} label is missing")
-        provider_expiry = iso_date(provider.get("reviewExpiresAt"), f"{key}.reviewExpiresAt", errors)
-        if provider_expiry and provider_expiry < today:
-            errors.append(f"{key}.reviewExpiresAt is expired")
+        expiry_fields = ["reviewExpiresAt"]
+        if "capabilityReviewExpiresAt" in provider:
+            expiry_fields.append("capabilityReviewExpiresAt")
+        for field in expiry_fields:
+            label = f"{key}.{field}"
+            provider_expiry = iso_date(provider.get(field), label, errors)
+            if provider_expiry and not structural_only:
+                if provider_expiry < today:
+                    errors.append(f"{label} is expired")
+                else:
+                    record_expiry(label, provider_expiry)
         models = provider.get("models")
         if not isinstance(models, list) or not models:
             errors.append(f"{key}.models must be a non-empty list")
@@ -241,7 +281,7 @@ def audit(catalog_path: Path, network: bool) -> dict[str, Any]:
                 if not url.startswith("https://"):
                     errors.append(f"{context} source URL must use HTTPS")
                 source_reviewed = iso_date(source.get("reviewedAt"), f"{context}.sourceRefs.reviewedAt", errors)
-                if source_reviewed:
+                if source_reviewed and not structural_only:
                     source_age = (today - source_reviewed).days
                     if source_age > slo:
                         stale_source_count += 1
@@ -251,6 +291,8 @@ def audit(catalog_path: Path, network: bool) -> dict[str, Any]:
                             category="stale_source",
                             actionable=True,
                         )
+                    else:
+                        record_expiry(context, source_reviewed + timedelta(days=slo))
                 if network and url and url not in seen_source_urls:
                     seen_source_urls.add(url)
                     network_results[url] = check_source(url)
@@ -371,11 +413,22 @@ def main() -> int:
         action="store_true",
         help="return 2 only when an actionable maintainer review is needed",
     )
+    parser.add_argument("--review-within-days", type=int, default=0,
+                        help="flag evidence expiring in less than this many days")
+    parser.add_argument("--structural-only", action="store_true",
+                        help="validate catalog schema and monotonic intervals without wall-clock freshness")
     parser.add_argument("--format", choices=("text", "json", "markdown"), default="text")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
-    report = audit(args.catalog.resolve(), args.network)
+    if args.review_within_days < 0:
+        parser.error("--review-within-days must be non-negative")
+    report = audit(
+        args.catalog.resolve(),
+        args.network,
+        review_within_days=args.review_within_days,
+        structural_only=args.structural_only,
+    )
     rendered = json.dumps(report, indent=2, sort_keys=True) + "\n" if args.format == "json" else markdown(report) if args.format == "markdown" else (
         f"Catalog drift {report['status']}: {report.get('stats', {})}; "
         f"errors={len(report.get('errors', []))}, reviews={len(report.get('reviewItems', []))}, "

@@ -297,7 +297,7 @@ add_executable(test_antigravitymonitor
 )
 target_include_directories(test_antigravitymonitor PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(test_antigravitymonitor
-    PRIVATE Qt6::Core Qt6::Test Qt6::Network KF6::I18n antigravityprotocol
+    PRIVATE Qt6::Core Qt6::Test Qt6::Network Qt6::Concurrent KF6::I18n antigravityprotocol
 )
 add_test(NAME antigravitymonitor COMMAND test_antigravitymonitor)
 
@@ -749,12 +749,12 @@ set_tests_properties(phase7_performance PROPERTIES TIMEOUT 60)
 # --- Script-based tests ---
 add_test(NAME version_consistency COMMAND ${CMAKE_SOURCE_DIR}/scripts/check_version_consistency.sh)
 add_test(NAME no_hardcoded_versions COMMAND ${CMAKE_SOURCE_DIR}/scripts/check_no_hardcoded_versions.sh)
-add_test(NAME provider_catalog COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_provider_catalog.py)
+add_test(NAME provider_catalog COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_provider_catalog.py --structural-only)
 add_test(NAME config_defaults_catalog COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_config_defaults_exist_in_catalog.py)
 add_test(NAME provider_ui_catalog_models COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_provider_ui_catalog_models.py)
 add_test(NAME budget_ui_contract COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_budget_ui_contract.py)
 add_test(NAME budget_alerts_contract COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_budget_alerts_contract.py)
-add_test(NAME subscription_catalog COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_subscription_catalog.py)
+add_test(NAME subscription_catalog COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_subscription_catalog.py --structural-only)
 add_test(NAME no_hardcoded_pricing COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_no_hardcoded_pricing.py)
 add_test(NAME non_invasive_monitoring COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_non_invasive_monitoring.py)
 add_test(NAME provider_capability_docs COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/check_provider_capability_docs.py)
@@ -764,3 +764,13 @@ add_executable(test_historymaintenance test_historymaintenance.cpp ${TEST_USAGE_
 target_include_directories(test_historymaintenance PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
 target_link_libraries(test_historymaintenance PRIVATE Qt6::Core Qt6::Test Qt6::Sql Qt6::Concurrent)
 add_test(NAME historymaintenance COMMAND test_historymaintenance)
+
+add_executable(test_browsercookieextractor
+    test_browsercookieextractor.cpp
+    ${CMAKE_SOURCE_DIR}/plugin/browsercookieextractor.cpp
+)
+target_include_directories(test_browsercookieextractor PRIVATE ${CMAKE_SOURCE_DIR}/plugin)
+target_link_libraries(test_browsercookieextractor PRIVATE
+    Qt6::Core Qt6::Test Qt6::Sql OpenSSL::Crypto KF6::Wallet KF6::I18n
+)
+add_test(NAME browsercookieextractor COMMAND test_browsercookieextractor)
