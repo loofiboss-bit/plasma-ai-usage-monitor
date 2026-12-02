@@ -133,8 +133,10 @@ KCM.SimpleKCM {
                 case "lowest-quota": return 2;
                 case "next-reset": return 3;
                 case "cost":
+                case "dailycost":
                 case "actual-spend": return 4;
                 case "count":
+                case "requests":
                 case "active-sources": return 5;
                 case "session-tokens": return 6;
                 case "session-count": return 7;

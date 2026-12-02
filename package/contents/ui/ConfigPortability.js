@@ -1,5 +1,5 @@
 .pragma library
-.import QtQuick 2.15 as QtQuick
+.import QtQuick as QtQuick
 
 function schemaV2Settings(configData, portableKeys) {
     var filtered = {};

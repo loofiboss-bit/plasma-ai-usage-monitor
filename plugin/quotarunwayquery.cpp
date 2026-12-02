@@ -12,19 +12,27 @@ constexpr double Epsilon = 1e-9;
 double median(QList<double> values) {
   if (values.isEmpty())
     return 0.0;
-  std::sort(values.begin(), values.end());
   const qsizetype middle = values.size() / 2;
-  return values.size() % 2 == 0
-             ? (values.at(middle - 1) + values.at(middle)) / 2.0
-             : values.at(middle);
+  std::nth_element(values.begin(), values.begin() + middle, values.end());
+  const double upper = values.at(middle);
+  if (values.size() % 2 != 0)
+    return upper;
+  const auto lowerIt = std::max_element(values.begin(), values.begin() + middle);
+  return (*lowerIt + upper) / 2.0;
 }
 
-bool supportedSource(const QString &source) {
-  static const QSet<QString> supported{
-      QStringLiteral("response_headers"), QStringLiteral("usage_api"),
-      QStringLiteral("metrics_api"), QStringLiteral("billing_api"),
-      QStringLiteral("browser_sync")};
-  return supported.contains(source.trimmed().toLower());
+bool supportedSource(QStringView source) {
+  const QStringView trimmed = source.trimmed();
+  return trimmed.compare(QLatin1String("response_headers"),
+                         Qt::CaseInsensitive) == 0 ||
+         trimmed.compare(QLatin1String("usage_api"), Qt::CaseInsensitive) ==
+             0 ||
+         trimmed.compare(QLatin1String("metrics_api"), Qt::CaseInsensitive) ==
+             0 ||
+         trimmed.compare(QLatin1String("billing_api"), Qt::CaseInsensitive) ==
+             0 ||
+         trimmed.compare(QLatin1String("browser_sync"), Qt::CaseInsensitive) ==
+             0;
 }
 
 double coverage(const QList<QuotaRunwayQuery::Sample> &samples) {
@@ -129,15 +137,19 @@ QuotaRunwayQuery::evaluate(const Request &request,
                            const QDateTime &generatedAt) {
   const QDateTime now = generatedAt.toUTC();
   QList<Sample> samples = request.samples;
-  std::sort(samples.begin(), samples.end(),
-            [](const Sample &left, const Sample &right) {
-              return left.observedAt < right.observedAt;
-            });
+  const auto byObservedAt = [](const Sample &left, const Sample &right) {
+    return left.observedAt < right.observedAt;
+  };
+  if (!std::is_sorted(samples.cbegin(), samples.cend(), byObservedAt)) {
+    std::sort(samples.begin(), samples.end(), byObservedAt);
+  }
 
   if (samples.isEmpty())
     return unavailable(request, now, QStringLiteral("missing_value"));
   const QDateTime periodEnd = samples.last().resetAt;
-  const QString quotaSource = samples.first().source.trimmed().toLower();
+  const QStringView quotaSource = QStringView(samples.first().source).trimmed();
+  const double firstLimit =
+      samples.first().limit ? *samples.first().limit : 0.0;
   for (const Sample &sample : std::as_const(samples)) {
     if (!sample.observedAt.isValid() || !sample.resetAt.isValid() ||
         !sample.remaining || !sample.limit ||
@@ -151,8 +163,10 @@ QuotaRunwayQuery::evaluate(const Request &request,
                          samples.size(), 0.0, periodEnd);
     if (sample.resetAt != periodEnd ||
         sample.unit.compare(request.unit, Qt::CaseInsensitive) != 0 ||
-        sample.source.trimmed().toLower() != quotaSource ||
-        std::abs(*sample.limit - *samples.first().limit) > Epsilon)
+        QStringView(sample.source)
+                .trimmed()
+                .compare(quotaSource, Qt::CaseInsensitive) != 0 ||
+        std::abs(*sample.limit - firstLimit) > Epsilon)
       return unavailable(request, now, QStringLiteral("reset_detected"),
                          samples.size(), 0.0, periodEnd);
   }

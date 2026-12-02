@@ -212,7 +212,7 @@
             <default>false</default>
         </entry>
         <entry name="mistralModel" type="String">
-            <default>mistral-medium-3-5</default>
+            <default>mistral-large</default>
         </entry>
         <entry name="mistralCustomBaseUrl" type="String">
             <default></default>

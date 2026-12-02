@@ -422,7 +422,7 @@ protected:
     void setUsageSource(const QString &source);
     void setCurrency(const QString &currency);
     void setDataQuality(const QString &quality);
-    void setCost(double cost);
+    void setCost(double cost, const QString &scope = QStringLiteral("api_key"));
     void setEstimatedCost(double cost, const QVariantMap &provenance = {});
     void setPricingModel(const QString &model);
     void setPricingDimensions(const QString &modality = QString(),

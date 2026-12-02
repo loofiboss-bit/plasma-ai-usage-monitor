@@ -44,6 +44,7 @@ QQC2.ScrollView {
     }
 
     function restoreSourceFocus(stableId) {
+        if (viewState.focusedDailyAction && dailyFocus.restoreActionFocus()) return true;
         for (var i = 0; i < sourceGroupRepeater.count; ++i) {
             // qmllint disable missing-property
             var group = sourceGroupRepeater.itemAt(i);
@@ -66,7 +67,8 @@ QQC2.ScrollView {
             searchText: sourceSearchText,
             filterIndex: sourceFilterIndex,
             costsExpanded: costsExpanded,
-            contentY: contentY
+            contentY: contentY,
+            focusedDailyAction: dailyFocus.actionHasFocus
         };
     }
 
@@ -108,6 +110,7 @@ QQC2.ScrollView {
         spacing: Kirigami.Units.mediumSpacing
 
         Components.DailyFocus {
+            id: dailyFocus
             Layout.fillWidth: true
             Layout.margins: Kirigami.Units.smallSpacing
             presentation: overviewState
@@ -145,6 +148,25 @@ QQC2.ScrollView {
             Layout.rightMargin: Kirigami.Units.smallSpacing
             summary: overviewState.summary
             visible: overview.costsExpanded && spendRows.length > 0
+        }
+
+        Kirigami.InlineMessage {
+            id: notificationNavigationBanner
+            objectName: "overviewNotificationNavigationNotice"
+            Layout.fillWidth: true
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.rightMargin: Kirigami.Units.smallSpacing
+            type: Kirigami.MessageType.Information
+            showCloseButton: true
+            text: overview.monitor.notificationNavigationNotice || ""
+            visible: text !== ""
+            onTextChanged: visible = text !== ""
+            onVisibleChanged: {
+                if (!visible && overview.monitor
+                        && (overview.monitor.notificationNavigationNotice || "") !== "") {
+                    overview.monitor.notificationNavigationNotice = "";
+                }
+            }
         }
 
         PlasmaComponents.Label {
@@ -218,7 +240,7 @@ QQC2.ScrollView {
             }
         }
 
-        RowLayout {
+        Flow {
             objectName: "overviewQuickFilterBar"
             Layout.fillWidth: true
             Layout.leftMargin: Kirigami.Units.smallSpacing
@@ -255,7 +277,6 @@ QQC2.ScrollView {
                 Accessible.name: text
                 onClicked: overview.sourceFilterIndex = 1
             }
-            Item { Layout.fillWidth: true }
         }
 
         PlasmaComponents.Label {
@@ -318,6 +339,10 @@ QQC2.ScrollView {
                         Layout.leftMargin: Kirigami.Units.smallSpacing
                         Layout.rightMargin: Kirigami.Units.smallSpacing
                         row: modelData
+                        nowMs: Utils.parseTimestamp(overviewState.presentationTime)
+                        attentionReasonText: modelData.attentionSeverity
+                            && modelData.attentionSeverity !== "none"
+                            ? overviewState.actionText(modelData) : ""
                         favorite: overviewState.favoriteSourceIds.indexOf(modelData.stableId) >= 0
                         onFavoriteToggled: function(stableId) { overview.monitor.toggleFavorite(stableId); }
                         sessionActivityText: overview.sessionActivityText(modelData.stableId)

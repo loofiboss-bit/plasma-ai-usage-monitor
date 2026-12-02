@@ -71,7 +71,7 @@ if(BUILD_TESTING)
     )
     add_test(
         NAME budget_catalog_contract
-        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_budget_catalog_contract.py"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_budget_catalog_contract.py" --structural-only
     )
     add_test(
         NAME wiki_docs

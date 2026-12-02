@@ -35,8 +35,9 @@ QQC2.ScrollView {
     readonly property bool hasSessionSummary: mediaMode
         ? AppInfo.smokeView === "media-coding-sessions"
         : sourceId === "codex-cli" || sourceId === "claude-code"
-    readonly property bool retryBlocked: SourceHealth.retryBlocked(
-        sourceData.retryAfter, healthClockMs)
+    readonly property string retryText: Utils.sourceRetryText(sourceData, healthClockMs)
+    readonly property bool retryBlocked: retryText !== ""
+    readonly property string observationText: Utils.sourceObservationText(sourceData, healthClockMs)
     readonly property var mediaSource: mediaMode && monitor
         ? monitor.presentationDailyState.source(sourceId) : ({})
     readonly property var sourceData: mediaMode ? mediaSource : detailModel.source
@@ -45,10 +46,15 @@ QQC2.ScrollView {
     readonly property var coverageData: mediaMode
         ? ({ availableMetricCount: 2, totalMetricCount: 3 })
         : detailModel.coverage
-    readonly property string actionLabelData: mediaMode
-        ? mediaSource.nextActionKey === "none"
-            ? "" : i18n("Open source settings")
-        : detailModel.actionLabel
+    readonly property string actionLabelData: sourceData.nextActionKey === "review_quota"
+        ? "" : Utils.sourceActionLabel(sourceData)
+    readonly property bool catalogEstimateExpired: {
+        if (ProviderPricingCatalog.verificationState !== "expired") return false;
+        var key = detail.catalogKey();
+        if (key === "") return false;
+        var provider = ProviderPricingCatalog.provider(key) || ({});
+        return (provider.expectedSources || []).indexOf("estimated_pricing") >= 0;
+    }
     readonly property var mediaMetrics: mediaMode
         ? (mediaSource.detailMetrics || []) : []
     readonly property var catalogModelData: catalogModel()
@@ -176,12 +182,9 @@ QQC2.ScrollView {
     }
 
     function healthActionText() {
-        if (retryBlocked)
-            return i18n("The provider has asked us to wait until %1 before trying again.",
-                        shortDate(sourceData.retryAfter));
         if (sourceData.readinessState === "waiting_for_activity")
-            return i18n("No action is needed yet. Use the app to create its first local activity observation.");
-        return sourceData.nextActionText || i18n("No action is required.");
+            return i18n("Use the app to record its first local activity.");
+        return Utils.sourceAttentionText(sourceData);
     }
 
     function metricFreshnessText(state, observedAt) {
@@ -466,16 +469,14 @@ QQC2.ScrollView {
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.margins: Kirigami.Units.smallSpacing
-            visible: (detail.actionLabelData !== "" && detail.healthActionText() !== i18n("No action is required."))
-                || detail.retryBlocked
-                || ["stale", "never"].indexOf(detail.sourceData.freshnessState) >= 0
-                || detail.sourceData.readinessState === "waiting_for_activity"
+            visible: detail.healthActionText() !== "" || detail.observationText !== ""
+                || detail.actionLabelData !== ""
             PlasmaComponents.Label {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 visible: Number(detail.coverageData.availableMetricCount || 0)
                     < Number(detail.coverageData.totalMetricCount || 0)
-                    && detail.healthActionText() !== i18n("No action is required.")
+                    && detail.healthActionText() !== ""
                 text: i18np("Partial data · %1 of %2 metric available",
                             "Partial data · %1 of %2 metrics available",
                             Number(detail.coverageData.availableMetricCount || 0),
@@ -486,9 +487,18 @@ QQC2.ScrollView {
             PlasmaComponents.Label {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                visible: text !== ""
                 text: detail.healthActionText()
                 wrapMode: Text.WordWrap
                 Accessible.name: detail.healthActionText()
+            }
+            PlasmaComponents.Label {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                visible: text !== ""
+                text: detail.observationText
+                color: Kirigami.Theme.disabledTextColor
+                wrapMode: Text.WordWrap
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -496,9 +506,7 @@ QQC2.ScrollView {
                 visible: detail.actionLabelData !== ""
                 PlasmaComponents.Button {
                     objectName: "sourceDetailPrimaryAction"
-                    text: detail.retryBlocked
-                        ? i18n("Retry at %1", detail.shortDate(detail.sourceData.retryAfter))
-                        : detail.actionLabelData
+                    text: detail.retryText || detail.actionLabelData
                     icon.name: detail.retryBlocked
                         ? "chronometer"
                         : text === i18n("Refresh")
@@ -508,9 +516,7 @@ QQC2.ScrollView {
                     Accessible.name: text
                     Accessible.description: detail.healthActionText()
                     onClicked: {
-                        if (!SourceHealth.canRequestAction(
-                                    detail.sourceData.retryAfter,
-                                    detail.healthClockMs)) return;
+                        if (detail.retryBlocked) return;
                         detail.actionRequested(
                             detail.sourceId,
                             detail.sourceData.nextActionKey || "open_source_settings",
@@ -519,6 +525,18 @@ QQC2.ScrollView {
                 }
                 Item { Layout.fillWidth: true }
             }
+        }
+
+        PlasmaComponents.Label {
+            objectName: "sourceDetailCatalogExpiry"
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.leftMargin: Kirigami.Units.smallSpacing
+            Layout.rightMargin: Kirigami.Units.smallSpacing
+            visible: detail.catalogEstimateExpired
+            text: i18n("The price catalog has expired. New local cost estimates are unavailable. Update the widget to get reviewed pricing.")
+            color: Kirigami.Theme.neutralTextColor
+            wrapMode: Text.WordWrap
         }
 
         Repeater {

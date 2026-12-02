@@ -8,6 +8,7 @@ AI Usage Monitor needs a Plasma frontend and a matching compiled Qt plugin. The 
 | Your system | Recommended route | Included |
 | --- | --- | --- |
 | Fedora with KDE Plasma 6 | [COPR package](#fedora-copr-fedora-only) | Widget and native plugin |
+| Arch Linux / derivatives with Plasma 6 | [Arch Linux PKGBUILD](#arch-linux-pkgbuild) | Widget and native plugin |
 | Another KDE Plasma 6 distribution | [Source installation](#guided-source-install) | Widget and native plugin |
 | KDE Store / Get New Widgets | [Store frontend](#kde-store-package), after the matching native plugin is installed | Widget only |
 
@@ -37,7 +38,7 @@ sudo dnf upgrade --refresh plasma-ai-usage-monitor
 
 Log out and back in after updating so Plasma loads the new native plugin. In
 **Settings → Diagnostics**, confirm that the frontend and native-plugin
-versions match. V26.0.0 retains V24.x and V25.x settings, aliases, session opt-ins and history;
+versions match. V27.0.0 retains V24.x, V25.x and V26.x settings, aliases, session opt-ins and history;
 you do not need to delete data or reimport sessions.
 
 Check the installed version:
@@ -65,17 +66,33 @@ Install the matching native plugin before installing the KDE Store plasmoid. On 
 
 If the plugin is missing or mismatched, the widget opens a recovery screen instead of a blank popup. It shows both detected versions, a source-install link, and a redacted bootstrap report. Because the native plugin may be unavailable, this screen does not assume a distribution or package manager. Follow the source installation guide for the current platform, then restart Plasma or log out and back in.
 
+## Arch Linux PKGBUILD
+
+Arch Linux and Plasma 6 derivative users can build and install both the widget
+and compiled native plugin using the [release PKGBUILD](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.0/PKGBUILD).
+The recipe verifies the matching release source archive before building.
+Run these commands as a regular user with Arch's `base-devel` installed:
+
+~~~bash
+mkdir -p plasma-ai-usage-monitor-build
+cd plasma-ai-usage-monitor-build
+curl -fLO https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.0/PKGBUILD
+makepkg -si
+~~~
+
+Log out and back in after installing or updating so Plasma loads the compiled plugin.
+
 ## Guided source install
 
 Use this route on supported Plasma 6 systems when you are not installing the Fedora COPR package:
 
 ~~~bash
-git clone --branch v26.0.0 --depth 1 https://github.com/loofiboss-bit/plasma-ai-usage-monitor.git
+git clone --branch v27.0.0 --depth 1 https://github.com/loofiboss-bit/plasma-ai-usage-monitor.git
 cd plasma-ai-usage-monitor
 ./scripts/install_bootstrap.sh --method source
 ~~~
 
-The tag selects the V26.0.0 release rather than an in-progress development branch.
+The tag selects the V27.0.0 release rather than an in-progress development branch.
 The installer checks dependencies, builds both parts and asks before installing
 system-wide to `/usr` with `sudo`. It also offers to reload Plasma.
 

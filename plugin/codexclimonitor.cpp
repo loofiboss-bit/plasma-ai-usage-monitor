@@ -63,13 +63,21 @@ CodexCliMonitor::CodexCliMonitor(QObject *parent)
     const QString configDir = codexConfigDir();
     setInstallExecutableNames({QStringLiteral("codex")});
     setInstallPaths({configDir});
-    setWatchedPaths({configDir});
+    setWatchedPaths({
+        configDir + QStringLiteral("/sessions"),
+        configDir + QStringLiteral("/history.jsonl"),
+        configDir + QStringLiteral("/auth.json"),
+    });
     m_localAuthRevision = localAuthRevision();
 }
 
 QString CodexCliMonitor::codexConfigDir() const
 {
-    // Codex CLI stores config in ~/.codex/
+    const QString envHome = qEnvironmentVariable("CODEX_HOME").trimmed();
+    if (!envHome.isEmpty()) {
+        return QDir::cleanPath(envHome);
+    }
+    // Codex CLI stores config in ~/.codex/ by default
     return QDir::homePath() + QStringLiteral("/.codex");
 }
 

@@ -17,6 +17,7 @@
 #include "claudecodemonitor.h"
 #include "codexclimonitor.h"
 #include "copilotmonitor.h"
+#include "subscriptionplancatalog.h"
 
 class EnvVarGuard
 {
@@ -79,6 +80,84 @@ private Q_SLOTS:
 
 void SubscriptionToolsTest::planDefaults()
 {
+    // Packaged catalog marks Claude Max 20x for account review rather than fabricating a price.
+    {
+        ClaudeCodeMonitor packagedClaude;
+        QCOMPARE(packagedClaude.defaultLimitForPlan(QStringLiteral("Pro")), 0);
+        QCOMPARE(packagedClaude.defaultLimitForPlan(QStringLiteral("Max 5x")), 0);
+        QCOMPARE(packagedClaude.defaultSecondaryLimitForPlan(QStringLiteral("Max 5x")), 0);
+        QCOMPARE(packagedClaude.defaultCostForPlan(QStringLiteral("Max 20x")), 0.0);
+        packagedClaude.setPlanTier(QStringLiteral("max_20x"));
+        QVERIFY(!packagedClaude.quotaWindows().isEmpty());
+    }
+
+    // Isolate exact numeric defaultCostForPlan() assertions against a fixture catalog.
+    QTemporaryDir catalogDir;
+    QVERIFY(catalogDir.isValid());
+    const QString reviewed = QDate::currentDate().toString(Qt::ISODate);
+    const QString expires = QDate::currentDate().addDays(30).toString(Qt::ISODate);
+    const QString evidenceBlock = QStringLiteral(
+        R"JSON("evidence":{"reviewedAt":"%1","effectiveFrom":"%1","expiresAt":"%2","sourceRefs":[{"label":"Official","url":"https://example.com/plans","reviewedAt":"%1"}]})JSON")
+        .arg(reviewed, expires);
+    const QByteArray fixtureJson = QStringLiteral(R"JSON({
+        "schemaVersion": 1,
+        "catalogVersion": "test",
+        "release": "27.0.0",
+        "lastReviewed": "%1",
+        "runtimeScraping": false,
+        "tools": [
+            {
+                "key": "claude-code",
+                "label": "Claude Code",
+                "vendor": "Anthropic",
+                "sourceRefs": [{"label": "Official", "url": "https://example.com/plans", "reviewedAt": "%1"}],
+                "plans": [
+                    {"id": "pro", "label": "Pro", "price": {"amount": 20, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "max_5x", "label": "Max 5x", "price": {"amount": 100, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "max_20x", "label": "Max 20x", "price": {"amount": 200, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": [{"kind": "session", "label": "5-hour window", "precision": "official_qualitative", "source": "official_docs", "visibleByDefault": true, %2}]}
+                ]
+            },
+            {
+                "key": "codex-cli",
+                "label": "Codex CLI",
+                "vendor": "OpenAI",
+                "sourceRefs": [{"label": "Official", "url": "https://example.com/plans", "reviewedAt": "%1"}],
+                "plans": [
+                    {"id": "free", "label": "Free", "quotaWindows": []},
+                    {"id": "plus", "label": "Plus", "price": {"amount": 20, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "pro", "label": "Pro", "price": {"amount": 200, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": [{"kind": "session", "label": "5-hour window", "precision": "official_qualitative", "source": "official_docs", "visibleByDefault": true, %2}]},
+                    {"id": "pro_100", "label": "Pro 100", "price": {"amount": 100, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "pro_200", "label": "Pro 200", "price": {"amount": 200, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "pro_500", "label": "Pro 500", "price": {"amount": 500, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []}
+                ]
+            },
+            {
+                "key": "github-copilot",
+                "label": "GitHub Copilot",
+                "vendor": "GitHub",
+                "sourceRefs": [{"label": "Official", "url": "https://example.com/plans", "reviewedAt": "%1"}],
+                "plans": [
+                    {"id": "free", "label": "Free", "quotaWindows": []},
+                    {"id": "pro", "label": "Pro", "price": {"amount": 10, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "pro_plus", "label": "Pro+", "price": {"amount": 39, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "business", "label": "Business", "price": {"amount": 19, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []},
+                    {"id": "enterprise", "label": "Enterprise", "price": {"amount": 39, "currency": "USD", "period": "month", "precision": "official_exact", %2}, "quotaWindows": []}
+                ]
+            }
+        ]
+    })JSON").arg(reviewed, evidenceBlock).toUtf8();
+    QFile fixtureFile(catalogDir.filePath(QStringLiteral("subscriptions-v1.json")));
+    QVERIFY(fixtureFile.open(QIODevice::WriteOnly));
+    QCOMPARE(fixtureFile.write(fixtureJson), qint64(fixtureJson.size()));
+    fixtureFile.close();
+
+    EnvVarGuard catalogGuard("AIUSAGE_MONITOR_CATALOG_DIR");
+    auto restoreCatalog = qScopeGuard([]() {
+        SubscriptionPlanCatalog::instance()->load();
+    });
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", catalogDir.path().toUtf8());
+    QVERIFY(SubscriptionPlanCatalog::instance()->load());
+
     ClaudeCodeMonitor claude;
     QCOMPARE(claude.defaultLimitForPlan(QStringLiteral("Pro")), 0);
     QCOMPARE(claude.defaultLimitForPlan(QStringLiteral("Max 5x")), 0);

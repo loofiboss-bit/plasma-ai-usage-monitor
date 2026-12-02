@@ -1,4 +1,5 @@
 #include <QtTest>
+#include <QNetworkReply>
 #include <QSignalSpy>
 #include <QTimeZone>
 
@@ -93,6 +94,7 @@ private Q_SLOTS:
     void testNullableMetricContract();
     void testMetricSourcePeriodAndCapabilityContract();
     void testUnsafeCustomEndpointRejected();
+    void testCancelRefreshAbortsMultipleRepliesSafely();
 };
 
 void ProviderBackendTest::testMetricSourcePeriodAndCapabilityContract()
@@ -696,6 +698,48 @@ void ProviderBackendTest::testTotalTokens()
     p.setInputTokens(100);
     p.setOutputTokens(50);
     QCOMPARE(p.totalTokens(), 150);
+}
+
+void ProviderBackendTest::testCancelRefreshAbortsMultipleRepliesSafely()
+{
+    class SyncAbortReply : public QNetworkReply
+    {
+    public:
+        explicit SyncAbortReply(QObject *parent = nullptr) : QNetworkReply(parent)
+        {
+            setOpenMode(QIODevice::ReadOnly);
+            setFinished(false);
+        }
+        void abort() override
+        {
+            if (isFinished()) return;
+            setError(OperationCanceledError, QStringLiteral("aborted"));
+            setFinished(true);
+            Q_EMIT finished();
+        }
+        qint64 readData(char *, qint64) override { return 0; }
+    };
+
+    class MultiReplyProvider : public TestProvider
+    {
+    public:
+        void attachReplies(int count)
+        {
+            for (int i = 0; i < count; ++i) {
+                trackReply(new SyncAbortReply(this));
+            }
+        }
+        void triggerBeginRefresh() { beginRefresh(); }
+    };
+
+    MultiReplyProvider provider;
+    provider.attachReplies(4);
+    provider.cancelRefresh();
+    QCOMPARE(provider.cancellationCount(), 1);
+
+    provider.attachReplies(3);
+    provider.triggerBeginRefresh();
+    QVERIFY(!provider.isLoading());
 }
 
 QTEST_MAIN(ProviderBackendTest)

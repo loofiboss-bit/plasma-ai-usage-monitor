@@ -1,4 +1,5 @@
 #include "browsercookieextractor.h"
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -25,11 +26,29 @@ BrowserCookieExtractor::BrowserCookieExtractor(QObject *parent)
 {
 }
 
+BrowserCookieExtractor::~BrowserCookieExtractor()
+{
+    m_cachedSafeStoragePassword.fill(QLatin1Char('\0'));
+    m_cachedSafeStoragePassword.clear();
+}
+
+void BrowserCookieExtractor::clearCaches() const
+{
+    m_cachedBrowserType = -1;
+    m_cachedDomain.clear();
+    m_cachedCookies.clear();
+    m_cacheTimestamp = 0;
+    m_cachedSafeStorageBrowserType = -1;
+    m_cachedSafeStoragePassword.fill(QLatin1Char('\0'));
+    m_cachedSafeStoragePassword.clear();
+}
+
 int BrowserCookieExtractor::browserType() const { return m_browserType; }
 void BrowserCookieExtractor::setBrowserType(int type)
 {
     if (m_browserType != type) {
         m_browserType = type;
+        clearCaches();
         Q_EMIT browserTypeChanged();
     }
 }
@@ -44,9 +63,7 @@ void BrowserCookieExtractor::setSelectedFirefoxProfile(const QString &profile)
     if (m_selectedFirefoxProfile != profile) {
         m_selectedFirefoxProfile = profile;
         // Invalidate cache when profile changes.
-        m_cachedDomain.clear();
-        m_cachedCookies.clear();
-        m_cacheTimestamp = 0;
+        clearCaches();
         Q_EMIT selectedFirefoxProfileChanged();
         Q_EMIT profilesChanged();
     }
@@ -346,9 +363,10 @@ QString BrowserCookieExtractor::chromiumSelectedProfilePath(const QString &rootP
 
 QMap<QString, QString> BrowserCookieExtractor::readFirefoxCookies(const QString &domain) const
 {
-    // Return cached result if same domain and within TTL
+    // Return cached result if same browser+domain and within TTL
     qint64 now = QDateTime::currentMSecsSinceEpoch();
-    if (domain == m_cachedDomain && (now - m_cacheTimestamp) < CACHE_TTL_MS) {
+    if (m_cachedBrowserType == m_browserType && domain == m_cachedDomain
+        && (now - m_cacheTimestamp) < CACHE_TTL_MS) {
         return m_cachedCookies;
     }
 
@@ -431,6 +449,7 @@ QMap<QString, QString> BrowserCookieExtractor::readFirefoxCookies(const QString 
 
     QSqlDatabase::removeDatabase(connName);
     // Update cache
+    m_cachedBrowserType = m_browserType;
     m_cachedDomain = domain;
     m_cachedCookies = cookies;
     m_cacheTimestamp = QDateTime::currentMSecsSinceEpoch();
@@ -441,7 +460,8 @@ QMap<QString, QString> BrowserCookieExtractor::readFirefoxCookies(const QString 
 QMap<QString, QString> BrowserCookieExtractor::readChromiumCookies(const QString &domain) const
 {
     qint64 now = QDateTime::currentMSecsSinceEpoch();
-    if (domain == m_cachedDomain && (now - m_cacheTimestamp) < CACHE_TTL_MS) {
+    if (m_cachedBrowserType == m_browserType && domain == m_cachedDomain
+        && (now - m_cacheTimestamp) < CACHE_TTL_MS) {
         return m_cachedCookies;
     }
 
@@ -454,33 +474,50 @@ QMap<QString, QString> BrowserCookieExtractor::readChromiumCookies(const QString
     const QString connName = QStringLiteral("chromium_cookies_")
         + QUuid::createUuid().toString(QUuid::WithoutBraces);
 
-    QTemporaryFile tmpFile;
-    tmpFile.setAutoRemove(true);
-    if (!tmpFile.open()) {
+    QTemporaryDir tmpDir;
+    if (!tmpDir.isValid()) {
         return cookies;
     }
-    tmpFile.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
-    QString tmpPath = tmpFile.fileName();
-    tmpFile.close();
+    QFile::setPermissions(tmpDir.path(), QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
 
+    const QString tmpPath = tmpDir.filePath(QStringLiteral("Cookies"));
     if (!QFile::copy(dbPath, tmpPath)) {
-        QFile::remove(tmpPath);
-        if (!QFile::copy(dbPath, tmpPath)) {
-            return cookies;
+        return cookies;
+    }
+    QFile::setPermissions(tmpPath, QFile::ReadOwner | QFile::WriteOwner);
+
+    for (const QString &suffix : {QStringLiteral("-wal"), QStringLiteral("-shm")}) {
+        const QString sourceSidecar = dbPath + suffix;
+        if (!QFileInfo::exists(sourceSidecar)) {
+            continue;
+        }
+        const QString targetSidecar = tmpPath + suffix;
+        if (QFile::copy(sourceSidecar, targetSidecar)) {
+            QFile::setPermissions(targetSidecar, QFile::ReadOwner | QFile::WriteOwner);
         }
     }
 
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connName);
         db.setDatabaseName(tmpPath);
+        db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
         if (!db.open()) {
             QSqlDatabase::removeDatabase(connName);
             return cookies;
         }
 
+        int dbVersion = 0;
+        {
+            QSqlQuery metaQuery(db);
+            if (metaQuery.exec(QStringLiteral("SELECT value FROM meta WHERE key = 'version'"))
+                && metaQuery.next()) {
+                dbVersion = metaQuery.value(0).toInt();
+            }
+        }
+
         QSqlQuery query(db);
         query.prepare(QStringLiteral(
-            "SELECT name, value, encrypted_value FROM cookies "
+            "SELECT name, value, encrypted_value, host_key FROM cookies "
             "WHERE (host_key = :domain1 OR host_key = :domain2) "
             "AND (expires_utc = 0 OR expires_utc > :now)"
         ));
@@ -488,15 +525,27 @@ QMap<QString, QString> BrowserCookieExtractor::readChromiumCookies(const QString
         const QString altDomain = domain.startsWith(QLatin1Char('.'))
             ? domain.mid(1) : (QStringLiteral(".") + domain);
         query.bindValue(QStringLiteral(":domain2"), altDomain);
+        // Chromium expires_utc is microseconds since 1601-01-01 UTC.
         query.bindValue(QStringLiteral(":now"),
-                        (QDateTime::currentMSecsSinceEpoch() + 11644473600000LL) * 10);
+                        (QDateTime::currentMSecsSinceEpoch() + 11644473600000LL) * 1000LL);
 
+        bool safeStorageLoaded = false;
+        QString safeStoragePassword;
         if (query.exec()) {
             while (query.next()) {
                 const QString name = query.value(0).toString();
                 QString value = query.value(1).toString();
                 if (value.isEmpty()) {
-                    value = decryptChromiumCookieValue(query.value(2).toByteArray());
+                    const QByteArray encrypted = query.value(2).toByteArray();
+                    const QString hostKey = query.value(3).toString();
+                    if ((encrypted.startsWith("v10") || encrypted.startsWith("v11"))
+                        && !safeStorageLoaded) {
+                        safeStoragePassword = chromiumSafeStoragePassword();
+                        safeStorageLoaded = true;
+                    }
+                    value = decryptChromiumCookieValue(
+                        encrypted, dbVersion, hostKey,
+                        safeStorageLoaded ? &safeStoragePassword : nullptr);
                 }
                 if (!value.isEmpty()) {
                     cookies.insert(name, value);
@@ -508,8 +557,8 @@ QMap<QString, QString> BrowserCookieExtractor::readChromiumCookies(const QString
     }
 
     QSqlDatabase::removeDatabase(connName);
-    QFile::remove(tmpPath);
 
+    m_cachedBrowserType = m_browserType;
     m_cachedDomain = domain;
     m_cachedCookies = cookies;
     m_cacheTimestamp = QDateTime::currentMSecsSinceEpoch();
@@ -529,6 +578,11 @@ QString BrowserCookieExtractor::chromiumSafeStoragePassword() const
         return envValue;
     }
 
+    if (m_cachedSafeStorageBrowserType == m_browserType
+        && !m_cachedSafeStoragePassword.isEmpty()) {
+        return m_cachedSafeStoragePassword;
+    }
+
     QProcess process;
     process.start(QStringLiteral("secret-tool"),
                   {QStringLiteral("lookup"),
@@ -538,11 +592,18 @@ QString BrowserCookieExtractor::chromiumSafeStoragePassword() const
         && process.exitCode() == 0) {
         const QString password = QString::fromUtf8(process.readAllStandardOutput()).trimmed();
         if (!password.isEmpty()) {
+            m_cachedSafeStorageBrowserType = m_browserType;
+            m_cachedSafeStoragePassword = password;
             return password;
         }
     }
 
-    return chromiumSafeStoragePasswordFromKWallet();
+    const QString walletPassword = chromiumSafeStoragePasswordFromKWallet();
+    if (!walletPassword.isEmpty()) {
+        m_cachedSafeStorageBrowserType = m_browserType;
+        m_cachedSafeStoragePassword = walletPassword;
+    }
+    return walletPassword;
 }
 
 QString BrowserCookieExtractor::chromiumSafeStoragePasswordFromKWallet() const
@@ -580,7 +641,10 @@ QString BrowserCookieExtractor::chromiumSafeStoragePasswordFromKWallet() const
     return QString();
 }
 
-QString BrowserCookieExtractor::decryptChromiumCookieValue(const QByteArray &encryptedValue) const
+QString BrowserCookieExtractor::decryptChromiumCookiePayload(const QByteArray &encryptedValue,
+                                                             const QString &safeStoragePassword,
+                                                             int dbVersion,
+                                                             const QString &hostKey)
 {
     if (encryptedValue.isEmpty()) {
         return QString();
@@ -590,14 +654,14 @@ QString BrowserCookieExtractor::decryptChromiumCookieValue(const QByteArray &enc
         return QString::fromUtf8(encryptedValue);
     }
 
-    const QString safeStoragePassword = chromiumSafeStoragePassword();
     if (safeStoragePassword.isEmpty()) {
         return QString();
     }
 
     unsigned char key[16] = {};
-    if (PKCS5_PBKDF2_HMAC_SHA1(safeStoragePassword.toUtf8().constData(),
-                               safeStoragePassword.toUtf8().size(),
+    const QByteArray passwordBytes = safeStoragePassword.toUtf8();
+    if (PKCS5_PBKDF2_HMAC_SHA1(passwordBytes.constData(),
+                               passwordBytes.size(),
                                reinterpret_cast<const unsigned char *>("saltysalt"),
                                9,
                                1,
@@ -634,7 +698,37 @@ QString BrowserCookieExtractor::decryptChromiumCookieValue(const QByteArray &enc
     }
 
     plainText.truncate(outLen1 + outLen2);
+    // Chromium v130+ (cookie DB meta version >= 24) prepends SHA-256(host_key)
+    // (32 raw bytes) to the plaintext before AES-CBC encryption.
+    if (dbVersion >= 24) {
+        if (plainText.size() < 32) {
+            return QString();
+        }
+        if (!hostKey.isEmpty()) {
+            const QByteArray expectedHash =
+                QCryptographicHash::hash(hostKey.toUtf8(), QCryptographicHash::Sha256);
+            if (!plainText.startsWith(expectedHash)) {
+                return QString();
+            }
+        }
+        plainText.remove(0, 32);
+    }
     return QString::fromUtf8(plainText);
+}
+
+QString BrowserCookieExtractor::decryptChromiumCookieValue(const QByteArray &encryptedValue,
+                                                           int dbVersion,
+                                                           const QString &hostKey,
+                                                           const QString *preloadedPassword) const
+{
+    if (encryptedValue.isEmpty()) {
+        return QString();
+    }
+    if (!encryptedValue.startsWith("v10") && !encryptedValue.startsWith("v11")) {
+        return QString::fromUtf8(encryptedValue);
+    }
+    const QString password = preloadedPassword ? *preloadedPassword : chromiumSafeStoragePassword();
+    return decryptChromiumCookiePayload(encryptedValue, password, dbVersion, hostKey);
 }
 
 QString BrowserCookieExtractor::getCookie(const QString &domain, const QString &name) const

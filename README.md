@@ -16,19 +16,15 @@ KWallet and history stays on your computer.
 [Latest release](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/latest) ·
 [Report a problem](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/issues)
 
-The **26.0.0 release (Smart Usage Experience)** upgrades the widget into an AI
-Control Center with multi-window quota strips, quick filter pills, shared
-favorite sources, a personal Daily Focus, source-scoped panel metrics (with
-mouse-wheel favorite cycling), actionable reset and warning notifications, and
-cross-tool local session comparisons. Compare seven or 30 completed calendar
-days with the previous period across all tools or a single tool, inspect
-project, model, day and tool contributions with token share and cache-read
-efficiency, and see exactly which token categories were recorded.
-Session history remains independently optional for each tool. Quotas, actual
-provider spend, estimates and reported local session tokens stay separate.
-Read the [session guide](docs/user-guide/coding-sessions.md),
-[release notes](docs/release/v26.0.0-notes.md), or
-[GitHub Releases](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/tag/v26.0.0).
+The **27.0.0 release (Reliable Daily Monitoring)** improves the path from the
+Plasma panel to source details and history. Favorite cycling keeps track of the
+selected source, notifications open their original source or budget policy,
+and quota resets require a new observation. Session comparisons show project
+aliases across tools and annotate incomplete token coverage.
+
+Pricing and subscription evidence is distributed with package updates. Source
+details explain when estimates are paused. See the [release notes](docs/release/v27.0.0-notes.md)
+and [GitHub Releases](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/tag/v27.0.0).
 
 ![AI Usage Monitor Overview in the Plasma popup](assets/screenshots/overview-popup.png)
 

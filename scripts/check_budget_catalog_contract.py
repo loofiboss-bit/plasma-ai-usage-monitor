@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -21,6 +22,14 @@ def fail(message: str) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--structural-only",
+        action="store_true",
+        help="Validate catalog budget contract without wall-clock expiry; not a release gate",
+    )
+    args = parser.parse_args()
+
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     if catalog.get("schemaVersion") != 7:
         fail("provider catalog must use schema v7")
@@ -60,7 +69,9 @@ def main() -> None:
             expires = date.fromisoformat(provider["capabilityReviewExpiresAt"])
         except (KeyError, TypeError, ValueError):
             fail(f"{key} lacks valid budget capability review dates")
-        if expires < date.today() or expires < reviewed:
+        if expires < reviewed or (expires - reviewed).days > 90:
+            fail(f"{key} has invalid budget capability review interval")
+        if not args.structural_only and expires < date.today():
             fail(f"{key} has expired budget capability metadata")
 
     if sorted(budget_sources) != ["anthropic", "litellm", "openai", "openrouter"]:

@@ -28,7 +28,7 @@ def main() -> None:
         popup,
         "PopupRepresentation.qml",
         "asynchronous: true",
-        "interval: 500",
+        "interval: 0",
         "running: !!popupRoot.monitor.popupExpanded",
         'Qt.resolvedUrl("FullRepresentation.qml")',
         '{ "monitor": popupRoot.monitor }',

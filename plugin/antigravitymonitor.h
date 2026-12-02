@@ -118,9 +118,9 @@ class AntigravityMonitor : public SubscriptionToolBackend
         bool useConnectProtocol = true;
     };
 
-    QList<Endpoint> discoverEndpoints(QString *errorCode) const;
-    QList<Endpoint> endpointsFromDiscoveryFiles() const;
-    QList<Endpoint> endpointsFromProcesses() const;
+    static QList<Endpoint> discoverEndpoints(QString *errorCode);
+    static QList<Endpoint> endpointsFromDiscoveryFiles();
+    static QList<Endpoint> endpointsFromProcesses();
     static QString validatedLanguageServerExecutable(qint64 pid, quint32 expectedOwner);
     static QList<quint16> listeningLoopbackPorts(qint64 pid);
     static QByteArray certificateForExecutable(const QString &executable);

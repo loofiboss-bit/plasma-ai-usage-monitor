@@ -1,11 +1,11 @@
 {
   "schemaVersion": 7,
-  "catalogVersion": "2026.10.23",
-  "release": "26.0.0",
-  "lastReviewed": "2026-10-23",
+  "catalogVersion": "2026.11.28",
+  "release": "27.0.0",
+  "lastReviewed": "2026-11-28",
   "runtimeScraping": false,
-  "sequence": 1,
-  "hardExpiresAt": "2026-11-22T00:00:00Z",
+  "sequence": 2,
+  "hardExpiresAt": "2027-02-26T00:00:00Z",
   "freshnessSloDays": 30,
   "verificationState": "packaged",
   "estimatesAllowed": true,
@@ -28,17 +28,17 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 5.0,
-            "cachedInput": 0.5,
-            "output": 30.0,
+            "input": 4.0,
+            "cachedInput": 0.4,
+            "output": 20.0,
             "batchDiscountPercent": 50,
             "precision": "official_exact"
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -79,9 +79,9 @@
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -122,9 +122,9 @@
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -153,9 +153,9 @@
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.5",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -184,9 +184,9 @@
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.4",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -215,9 +215,9 @@
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -246,9 +246,9 @@
           },
           "sourceRefs": [
             {
-              "label": "OpenAI API pricing",
-              "url": "https://platform.openai.com/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenAI model pricing",
+              "url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -301,8 +301,8 @@
         "calendar_month",
         "anchored_month"
       ],
-      "capabilityReviewedAt": "2026-10-23",
-      "capabilityReviewExpiresAt": "2026-11-22",
+      "capabilityReviewedAt": "2026-11-28",
+      "capabilityReviewExpiresAt": "2027-02-26",
       "expectedSources": [
         "billing_api",
         "usage_api",
@@ -310,7 +310,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_account_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "openai",
         "enabled": "openaiEnabled",
@@ -347,7 +347,7 @@
             {
               "label": "Anthropic Claude pricing",
               "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -372,7 +372,7 @@
             {
               "label": "Anthropic Claude pricing",
               "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -410,7 +410,7 @@
             {
               "label": "Anthropic Claude pricing",
               "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -436,7 +436,7 @@
             {
               "label": "Anthropic Claude pricing",
               "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -521,8 +521,8 @@
         "calendar_month",
         "anchored_month"
       ],
-      "capabilityReviewedAt": "2026-10-23",
-      "capabilityReviewExpiresAt": "2026-11-22",
+      "capabilityReviewedAt": "2026-11-28",
+      "capabilityReviewExpiresAt": "2027-02-26",
       "expectedSources": [
         "response_headers",
         "connectivity_probe",
@@ -530,7 +530,7 @@
         "billing_api"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "anthropic",
         "enabled": "anthropicEnabled",
@@ -562,25 +562,29 @@
             "currency": "USD",
             "unit": "1M_tokens",
             "input": 0.25,
-            "cachedInput": null,
+            "cachedInput": 0.05,
             "output": 1.5,
             "batchDiscountPercent": 50,
             "modalityRates": {
               "text": {
                 "input": 0.25,
-                "output": 1.5
+                "output": 1.5,
+                "cachedInput": 0.05
               },
               "image": {
                 "input": 0.25,
-                "output": 1.5
+                "output": 1.5,
+                "cachedInput": 0.05
               },
               "video": {
                 "input": 0.25,
-                "output": 1.5
+                "output": 1.5,
+                "cachedInput": 0.05
               },
               "audio": {
                 "input": 0.5,
-                "output": 1.5
+                "output": 1.5,
+                "cachedInput": 0.1
               }
             },
             "effectiveFrom": "2026-07-07",
@@ -590,7 +594,7 @@
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -608,55 +612,31 @@
             "audio"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 1.25,
-            "cachedInput": 0.125,
-            "output": 10.0,
-            "batchDiscountPercent": 50,
-            "contextTiers": [
-              {
-                "maxInputTokens": 200000,
-                "input": 1.25,
-                "cachedInput": 0.125,
-                "output": 10.0
-              },
-              {
-                "minInputTokens": 200001,
-                "input": 2.5,
-                "cachedInput": 0.25,
-                "output": 15.0
-              }
-            ],
-            "additiveFees": [
-              {
-                "kind": "google_search_grounding",
-                "unit": "request",
-                "amount": 0.035,
-                "freeAllowance": 1500,
-                "allowanceWindow": "day"
-              },
-              {
-                "kind": "google_maps_grounding",
-                "unit": "request",
-                "amount": 0.025,
-                "freeAllowance": 10000,
-                "allowanceWindow": "day"
-              }
-            ],
-            "effectiveFrom": "2025-06-01",
-            "precision": "official_exact"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
+            },
+            {
+              "label": "Gemini model deprecations",
+              "url": "https://aistudio.google.com/docs/deprecations",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
-            "status": "active"
-          }
+            "status": "deprecated",
+            "replacementId": "gemini-3.8-flash",
+            "deprecationDate": "2026-12-01",
+            "notes": "Google routes this identifier to its replacement from December 1, 2026."
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Google has announced a routing change for this model ID."
         },
         {
           "id": "gemini-2.5-flash",
@@ -668,70 +648,31 @@
             "audio"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.3,
-            "cachedInput": 0.03,
-            "output": 2.5,
-            "batchDiscountPercent": 50,
-            "modalityRates": {
-              "text": {
-                "input": 0.3,
-                "cachedInput": 0.03,
-                "output": 2.5
-              },
-              "image": {
-                "input": 0.3,
-                "cachedInput": 0.03,
-                "output": 2.5
-              },
-              "video": {
-                "input": 0.3,
-                "cachedInput": 0.03,
-                "output": 2.5
-              },
-              "audio": {
-                "input": 1.0,
-                "cachedInput": 0.1,
-                "output": 2.5
-              }
-            },
-            "priorityRates": {
-              "input": 0.54,
-              "cachedInput": 0.054,
-              "output": 4.5,
-              "audioInput": 1.8,
-              "audioCachedInput": 0.18
-            },
-            "additiveFees": [
-              {
-                "kind": "google_search_grounding",
-                "unit": "request",
-                "amount": 0.035,
-                "freeAllowance": 1500,
-                "allowanceWindow": "day"
-              },
-              {
-                "kind": "google_maps_grounding",
-                "unit": "request",
-                "amount": 0.025,
-                "freeAllowance": 1500,
-                "allowanceWindow": "day"
-              }
-            ],
-            "effectiveFrom": "2025-06-01",
-            "precision": "official_exact"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
+            },
+            {
+              "label": "Gemini model deprecations",
+              "url": "https://aistudio.google.com/docs/deprecations",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
-            "status": "active"
-          }
+            "status": "deprecated",
+            "replacementId": "gemini-3.5-flash-lite",
+            "deprecationDate": "2026-12-01",
+            "notes": "Google routes this identifier to its replacement from December 1, 2026."
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Google has announced a routing change for this model ID."
         },
         {
           "id": "gemini-2.0-flash",
@@ -750,7 +691,7 @@
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -771,21 +712,22 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 1.5,
-            "cachedInput": 0.15,
-            "output": 9.0,
-            "precision": "official_exact"
+            "input": 0.75,
+            "cachedInput": 0.075,
+            "output": 3.75,
+            "precision": "official_exact",
+            "batchDiscountPercent": 50
           },
           "sourceRefs": [
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             },
             {
               "label": "Google Gemini model documentation",
               "url": "https://ai.google.dev/gemini-api/docs/models",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -804,21 +746,22 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 1.5,
-            "cachedInput": 0.15,
-            "output": 9.0,
-            "precision": "official_exact"
+            "input": 0.75,
+            "cachedInput": 0.075,
+            "output": 3.75,
+            "precision": "official_exact",
+            "batchDiscountPercent": 50
           },
           "sourceRefs": [
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             },
             {
               "label": "Google Gemini model documentation",
               "url": "https://ai.google.dev/gemini-api/docs/models",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -846,17 +789,52 @@
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             },
             {
               "label": "Google Gemini model documentation",
               "url": "https://ai.google.dev/gemini-api/docs/models",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
           }
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "displayName": "Gemini 3.6 Flash",
+          "modalities": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ],
+          "pricing": {
+            "currency": "USD",
+            "unit": "1M_tokens",
+            "input": 0.75,
+            "cachedInput": 0.075,
+            "output": 3.75,
+            "precision": "official_exact",
+            "batchDiscountPercent": 50
+          },
+          "sourceRefs": [
+            {
+              "label": "Google AI pricing",
+              "url": "https://ai.google.dev/gemini-api/docs/pricing",
+              "reviewedAt": "2026-11-28"
+            },
+            {
+              "label": "Google Gemini model documentation",
+              "url": "https://ai.google.dev/gemini-api/docs/models",
+              "reviewedAt": "2026-11-28"
+            }
+          ],
+          "lifecycle": {
+            "status": "active"
+          },
+          "label": "Gemini 3.8 Flash"
         }
       ],
       "reviewReason": "Reviewed Google AI pricing on 2026-09-13; kept manual review because Gemini pricing varies by model, tier, media unit, and API surface.",
@@ -896,7 +874,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "google",
         "enabled": "googleEnabled",
@@ -924,15 +902,16 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 2.0,
-            "output": 6.0,
-            "precision": "derived"
+            "input": 0.7,
+            "output": 2.1,
+            "precision": "official_exact",
+            "cachedInput": 0.07
           },
           "sourceRefs": [
             {
-              "label": "Mistral pricing",
-              "url": "https://mistral.ai/products/la-plateforme#pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "Official model pricing",
+              "url": "https://docs.mistral.ai/models/mistral-large-4-0",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -946,22 +925,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 2.0,
-            "output": 6.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "Mistral pricing",
-              "url": "https://mistral.ai/products/la-plateforme#pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "Mistral API pricing",
+              "url": "https://docs.mistral.ai/inference/pricing",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "An exact rate for the saved model ID and deployment was not verified."
         },
         {
           "id": "mistral-medium-3-5",
@@ -970,22 +950,26 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 1.5,
-            "output": 7.5,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "Mistral pricing",
-              "url": "https://mistral.ai/products/la-plateforme#pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "Mistral Medium 3.5 lifecycle",
+              "url": "https://docs.mistral.ai/models/mistral-medium-3-5-26-04",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
-            "status": "active"
-          }
+            "status": "deprecated",
+            "replacementId": "mistral-large",
+            "deprecationDate": "2026-10-31"
+          },
+          "notes": [
+            "An exact rate for the saved model ID and deployment was not verified."
+          ]
         },
         {
           "id": "mistral-small",
@@ -994,22 +978,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.2,
-            "output": 0.6,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "Mistral pricing",
-              "url": "https://mistral.ai/products/la-plateforme#pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "Mistral API pricing",
+              "url": "https://docs.mistral.ai/inference/pricing",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "An exact rate for the saved model ID and deployment was not verified."
         }
       ],
       "reviewReason": "Reviewed Mistral pricing on 2026-09-13; kept manual review because latest aliases can move independently of pinned model IDs.",
@@ -1047,7 +1032,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "mistral",
         "enabled": "mistralEnabled",
@@ -1073,18 +1058,16 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.14,
-            "output": 0.28,
-            "precision": "derived",
-            "cachedInput": 0.0028
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "DeepSeek API models and pricing",
               "url": "https://api-docs.deepseek.com/quick_start/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "context": {
@@ -1095,7 +1078,9 @@
           "lifecycle": {
             "status": "active",
             "concurrencyLimit": 2500
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "DeepSeek publishes separate peak and off-peak rates. Local totals cannot identify the billing band."
         },
         {
           "id": "deepseek-v4-pro",
@@ -1104,18 +1089,16 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.435,
-            "output": 0.87,
-            "precision": "derived",
-            "cachedInput": 0.003625
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "DeepSeek API models and pricing",
               "url": "https://api-docs.deepseek.com/quick_start/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "context": {
@@ -1126,7 +1109,9 @@
           "lifecycle": {
             "status": "active",
             "concurrencyLimit": 500
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "DeepSeek publishes separate peak and off-peak rates. Local totals cannot identify the billing band."
         },
         {
           "id": "deepseek-chat",
@@ -1135,18 +1120,16 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.14,
-            "output": 0.28,
-            "precision": "derived",
-            "cachedInput": 0.0028
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "DeepSeek API models and pricing",
               "url": "https://api-docs.deepseek.com/quick_start/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1155,7 +1138,9 @@
             "notes": "DeepSeek says this compatibility alias will be deprecated on 2026-07-24 15:59 UTC.",
             "deprecationDate": "2026-07-24",
             "replacementId": "deepseek-v4-flash"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "DeepSeek publishes separate peak and off-peak rates. Local totals cannot identify the billing band."
         },
         {
           "id": "deepseek-reasoner",
@@ -1164,18 +1149,16 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.55,
-            "output": 2.19,
-            "precision": "derived",
-            "cachedInput": 0.0028
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "DeepSeek API models and pricing",
               "url": "https://api-docs.deepseek.com/quick_start/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1184,7 +1167,9 @@
             "notes": "DeepSeek says this compatibility alias will be deprecated on 2026-07-24 15:59 UTC.",
             "deprecationDate": "2026-07-24",
             "replacementId": "deepseek-v4-flash"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "DeepSeek publishes separate peak and off-peak rates. Local totals cannot identify the billing band."
         }
       ],
       "reviewReason": "Reviewed DeepSeek pricing on 2026-09-13; kept manual review because official input pricing distinguishes cache-hit and cache-miss rates while the local pricing table stores one cachedInput and one input value.",
@@ -1227,7 +1212,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_balance_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "deepseek",
         "enabled": "deepseekEnabled",
@@ -1263,7 +1248,7 @@
             {
               "label": "Groq models and pricing",
               "url": "https://console.groq.com/docs/models",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1291,7 +1276,7 @@
             {
               "label": "Groq models and pricing",
               "url": "https://console.groq.com/docs/models",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1334,7 +1319,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "groq",
         "enabled": "groqEnabled",
@@ -1363,15 +1348,15 @@
             "currency": "USD",
             "unit": "1M_tokens",
             "input": 2.0,
-            "cachedInput": 0.5,
             "output": 6.0,
-            "precision": "derived"
+            "precision": "official_exact",
+            "cachedInput": 0.3
           },
           "sourceRefs": [
             {
-              "label": "xAI models and pricing",
-              "url": "https://docs.x.ai/docs/models",
-              "reviewedAt": "2026-10-23"
+              "label": "Official model pricing",
+              "url": "https://docs.x.ai/developers/models/grok-4.5",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1388,15 +1373,14 @@
             "currency": "USD",
             "unit": "1M_tokens",
             "input": 1.25,
-            "cachedInput": 0.2,
             "output": 2.5,
-            "precision": "derived"
+            "precision": "official_exact"
           },
           "sourceRefs": [
             {
-              "label": "xAI models and pricing",
-              "url": "https://docs.x.ai/docs/models",
-              "reviewedAt": "2026-10-23"
+              "label": "Official model pricing",
+              "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1410,22 +1394,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 3.0,
-            "output": 15.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "xAI models and pricing",
-              "url": "https://docs.x.ai/docs/models",
-              "reviewedAt": "2026-10-23"
+              "label": "xAI model documentation",
+              "url": "https://docs.x.ai/developers/models",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "A current exact rate for this legacy model ID was not verified."
         },
         {
           "id": "grok-4-fast",
@@ -1434,22 +1419,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 3.0,
-            "output": 15.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "xAI models and pricing",
-              "url": "https://docs.x.ai/docs/models",
-              "reviewedAt": "2026-10-23"
+              "label": "xAI model documentation",
+              "url": "https://docs.x.ai/developers/models",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "A current exact rate for this legacy model ID was not verified."
         }
       ],
       "reviewReason": "Reviewed xAI model and pricing docs on 2026-09-13; kept manual review because regional and high-context pricing modifiers are not represented in the flat token table.",
@@ -1487,7 +1473,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "xai",
         "enabled": "xaiEnabled",
@@ -1523,7 +1509,7 @@
             {
               "label": "Ollama Cloud pricing",
               "url": "https://ollama.com/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1566,7 +1552,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "ollama",
         "enabled": "ollamaEnabled",
@@ -1594,16 +1580,16 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 2.5,
-            "cachedInput": 0.25,
-            "output": 15.0,
+            "input": 2.0,
+            "cachedInput": 0.2,
+            "output": 12.0,
             "precision": "derived"
           },
           "sourceRefs": [
             {
-              "label": "OpenRouter model catalog",
-              "url": "https://openrouter.ai/models",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenRouter model pricing",
+              "url": "https://openrouter.ai/openai/gpt-5.6-terra",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1619,15 +1605,16 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 5.0,
-            "output": 30.0,
-            "precision": "derived"
+            "input": 4.0,
+            "output": 20.0,
+            "precision": "derived",
+            "cachedInput": 0.4
           },
           "sourceRefs": [
             {
-              "label": "OpenRouter model catalog",
-              "url": "https://openrouter.ai/models",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenRouter model pricing",
+              "url": "https://openrouter.ai/openai/gpt-5.6-sol",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1645,13 +1632,14 @@
             "unit": "1M_tokens",
             "input": 2.0,
             "output": 10.0,
-            "precision": "derived"
+            "precision": "derived",
+            "cachedInput": 0.2
           },
           "sourceRefs": [
             {
-              "label": "OpenRouter model catalog",
-              "url": "https://openrouter.ai/models",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenRouter model pricing",
+              "url": "https://openrouter.ai/anthropic/claude-sonnet-5",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1669,13 +1657,14 @@
             "unit": "1M_tokens",
             "input": 2.0,
             "output": 12.0,
-            "precision": "derived"
+            "precision": "derived",
+            "cachedInput": 0.2
           },
           "sourceRefs": [
             {
-              "label": "OpenRouter model catalog",
-              "url": "https://openrouter.ai/models",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenRouter model pricing",
+              "url": "https://openrouter.ai/google/gemini-3.1-pro-preview",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1691,16 +1680,16 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 0.14,
-            "cachedInput": 0.0028,
-            "output": 0.28,
+            "input": 0.09,
+            "cachedInput": 0.018,
+            "output": 0.18,
             "precision": "derived"
           },
           "sourceRefs": [
             {
-              "label": "OpenRouter model catalog",
-              "url": "https://openrouter.ai/models",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenRouter model pricing",
+              "url": "https://openrouter.ai/deepseek/deepseek-v4-flash",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1716,16 +1705,16 @@
           "pricing": {
             "currency": "USD",
             "unit": "1M_tokens",
-            "input": 0.435,
-            "cachedInput": 0.003625,
-            "output": 0.87,
+            "input": 0.89,
+            "cachedInput": 0.2,
+            "output": 1.5069,
             "precision": "derived"
           },
           "sourceRefs": [
             {
-              "label": "OpenRouter model catalog",
-              "url": "https://openrouter.ai/models",
-              "reviewedAt": "2026-10-23"
+              "label": "OpenRouter model pricing",
+              "url": "https://openrouter.ai/deepseek/deepseek-v4-pro",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1774,13 +1763,13 @@
         "calendar_month",
         "anchored_month"
       ],
-      "capabilityReviewedAt": "2026-10-23",
-      "capabilityReviewExpiresAt": "2026-11-22",
+      "capabilityReviewedAt": "2026-11-28",
+      "capabilityReviewExpiresAt": "2027-02-26",
       "expectedSources": [
         "usage_api"
       ],
       "probePolicy": "read_only_key_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "openrouter",
         "enabled": "openrouterEnabled",
@@ -1806,22 +1795,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 1.04,
-            "output": 1.04,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Together AI pricing",
               "url": "https://www.together.ai/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Current documented prices vary by deployment. The saved model ID has no verified serverless rate."
         },
         {
           "id": "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
@@ -1830,22 +1820,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.18,
-            "output": 0.18,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Together AI pricing",
               "url": "https://www.together.ai/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Current documented prices vary by deployment. The saved model ID has no verified serverless rate."
         }
       ],
       "reviewReason": "Reviewed Together AI model IDs and pricing on 2026-09-13; kept manual review because availability and category pricing can change independently.",
@@ -1883,7 +1874,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "together",
         "enabled": "togetherEnabled",
@@ -1909,22 +1900,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 2.5,
-            "output": 10.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Cohere pricing",
               "url": "https://cohere.com/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "The current public catalog did not establish an exact rate for this dated model ID."
         },
         {
           "id": "command-r-plus-08-2024",
@@ -1941,9 +1933,9 @@
           },
           "sourceRefs": [
             {
-              "label": "Cohere pricing",
-              "url": "https://cohere.com/pricing",
-              "reviewedAt": "2026-10-23"
+              "label": "Cohere Command R+ pricing",
+              "url": "https://docs.cohere.com/docs/command-r-plus",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -1986,7 +1978,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "cohere",
         "enabled": "cohereEnabled",
@@ -2012,21 +2004,23 @@
             "video"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "video_second",
-            "amount": 0.4,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Veo rates vary with output resolution and generation tier, which the adapter cannot establish."
         },
         {
           "id": "veo-3.1-lite-generate-preview",
@@ -2035,21 +2029,23 @@
             "video"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "video_second",
-            "amount": 0.05,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Google AI pricing",
               "url": "https://ai.google.dev/gemini-api/docs/pricing",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Veo rates vary with output resolution and generation tier, which the adapter cannot establish."
         }
       ],
       "reviewReason": "Reviewed Google Veo model IDs and pricing on 2026-09-13; kept manual review because resolution changes per-second pricing (defaults represent 720p).",
@@ -2087,7 +2083,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "googleveo",
         "enabled": "googleveoEnabled",
@@ -2113,23 +2109,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 2.5,
-            "cachedInput": 0.25,
-            "output": 15.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Azure OpenAI Service pricing",
               "url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Azure prices depend on region, model and deployment type. OpenAI list prices do not establish an Azure rate."
         },
         {
           "id": "gpt-5.4-pro",
@@ -2138,23 +2134,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 30.0,
-            "cachedInput": 0.25,
-            "output": 180.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Azure OpenAI Service pricing",
               "url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Azure prices depend on region, model and deployment type. OpenAI list prices do not establish an Azure rate."
         },
         {
           "id": "gpt-5.4-mini",
@@ -2163,23 +2159,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.75,
-            "cachedInput": 0.075,
-            "output": 4.5,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Azure OpenAI Service pricing",
               "url": "https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Azure prices depend on region, model and deployment type. OpenAI list prices do not establish an Azure rate."
         }
       ],
       "reviewReason": "Reviewed Azure OpenAI pricing on 2026-09-13; kept manual review because Azure pricing varies by region, deployment type, and Azure model availability even when model names mirror OpenAI.",
@@ -2217,7 +2213,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "azure",
         "enabled": "azureEnabled",
@@ -2243,22 +2239,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 3.0,
-            "output": 15.0,
-            "precision": "derived"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
               "label": "Amazon Bedrock pricing",
               "url": "https://aws.amazon.com/bedrock/pricing/",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "Bedrock rates depend on region and inference profile. A model ID alone does not establish the price."
         }
       ],
       "reviewReason": "Reviewed Amazon Bedrock active model IDs on 2026-09-13; kept manual review because Bedrock pricing is region, provider, and model specific.",
@@ -2298,7 +2295,7 @@
         "estimated_pricing"
       ],
       "probePolicy": "read_only_model_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "config": {
         "key": "bedrock",
         "enabled": "bedrockEnabled",
@@ -2355,13 +2352,13 @@
         "calendar_month",
         "anchored_month"
       ],
-      "capabilityReviewedAt": "2026-10-23",
-      "capabilityReviewExpiresAt": "2026-11-22",
+      "capabilityReviewedAt": "2026-11-28",
+      "capabilityReviewExpiresAt": "2027-02-26",
       "expectedSources": [
         "usage_api"
       ],
       "probePolicy": "read_only_account_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "models": [
         {
           "id": "gateway-default",
@@ -2378,7 +2375,7 @@
             {
               "label": "LiteLLM spend tracking",
               "url": "https://docs.litellm.ai/docs/proxy/cost_tracking",
-              "reviewedAt": "2026-10-23"
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
@@ -2437,7 +2434,7 @@
         "response_headers"
       ],
       "probePolicy": "read_only_account_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "models": [
         {
           "id": "llama-4-scout-17b-16e-instruct",
@@ -2446,22 +2443,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.1,
-            "output": 0.1,
-            "precision": "official_exact"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "Cerebras inference documentation",
-              "url": "https://inference-docs.cerebras.ai/",
-              "reviewedAt": "2026-10-23"
+              "label": "Cerebras model availability",
+              "url": "https://inference-docs.cerebras.ai/models/overview",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "A matching current public rate was not verified."
         }
       ],
       "config": {
@@ -2515,7 +2513,7 @@
         "model_discovery_api"
       ],
       "probePolicy": "read_only_account_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "models": [
         {
           "id": "accounts/fireworks/models/llama-v3p3-70b-instruct",
@@ -2524,22 +2522,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 0.9,
-            "output": 0.9,
-            "precision": "official_exact"
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "Fireworks model API",
-              "url": "https://docs.fireworks.ai/api-reference/list-models",
-              "reviewedAt": "2026-10-23"
+              "label": "Fireworks deployment pricing",
+              "url": "https://fireworks.ai/pricing",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "A matching current rate was not verified for this model and deployment."
         }
       ],
       "config": {
@@ -2589,7 +2588,7 @@
         "model_discovery_api"
       ],
       "probePolicy": "read_only_account_api",
-      "reviewExpiresAt": "2026-11-22",
+      "reviewExpiresAt": "2027-02-26",
       "models": [
         {
           "id": "perplexity/sonar",
@@ -2598,29 +2597,23 @@
             "text"
           ],
           "pricing": {
+            "status": "unknown",
             "currency": "USD",
-            "unit": "1M_tokens",
-            "input": 1.0,
-            "output": 1.0,
-            "precision": "official_exact",
-            "additiveFees": [
-              {
-                "kind": "search_request",
-                "unit": "request",
-                "amount": 0.005
-              }
-            ]
+            "unit": "unknown",
+            "precision": "unavailable"
           },
           "sourceRefs": [
             {
-              "label": "Perplexity model discovery",
-              "url": "https://docs.perplexity.ai/api-reference/models-get",
-              "reviewedAt": "2026-10-23"
+              "label": "Perplexity pricing",
+              "url": "https://docs.perplexity.ai/docs/getting-started/pricing",
+              "reviewedAt": "2026-11-28"
             }
           ],
           "lifecycle": {
             "status": "active"
-          }
+          },
+          "allowUnknownDefault": true,
+          "unknownDefaultReason": "A token-only estimate cannot establish the Sonar request fees and context tier."
         }
       ],
       "config": {

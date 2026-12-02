@@ -1180,33 +1180,44 @@ private Q_SLOTS:
       db.setDatabaseName(fixture.database);
       QVERIFY(db.open());
       QSqlQuery q(db);
-      QVERIFY(q.exec("INSERT INTO "
-                     "local_sessions(session_id,tool_id,project_id,started_at_"
-                     "utc,last_seen_at_utc) "
-                     "VALUES('mixed','codex','private-project','2026-10-10T12:"
-                     "00:00.000Z','2026-10-10T12:00:00.000Z')"));
-      QVERIFY(q.exec("INSERT INTO "
-                     "local_sessions(session_id,tool_id,project_id,started_at_"
-                     "utc,last_seen_at_utc) "
-                     "VALUES('other-tool','claude-code','private-project','"
-                     "2026-10-10T12:00:00.000Z','2026-10-10T12:00:00.000Z'),('"
-                     "other-project','codex','other-project','2026-10-10T12:00:"
-                     "00.000Z','2026-10-10T12:00:00.000Z')"));
-      QVERIFY(q.exec("INSERT INTO "
-                     "local_usage_events(event_id,session_id,observed_at_utc,"
-                     "model_id,input_tokens,parser_revision) "
-                     "VALUES('other-tool','other-tool','2026-10-10T12:00:00."
-                     "000Z','model-a',900,1),('other-project','other-project','"
-                     "2026-10-10T12:00:00.000Z','model-a',800,1)"));
+      const QString day =
+          QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+              Qt::ISODate);
+      QVERIFY(q.exec(QStringLiteral(
+                         "INSERT INTO "
+                         "local_sessions(session_id,tool_id,project_id,"
+                         "started_at_utc,last_seen_at_utc) "
+                         "VALUES('mixed','codex','private-project','%1T12:00:"
+                         "00.000Z','%1T12:00:00.000Z')")
+                         .arg(day)));
+      QVERIFY(q.exec(
+          QStringLiteral("INSERT INTO "
+                         "local_sessions(session_id,tool_id,project_id,"
+                         "started_at_utc,last_seen_at_utc) "
+                         "VALUES('other-tool','claude-code','private-project','"
+                         "%1T12:00:00.000Z','%1T12:00:00.000Z'),('"
+                         "other-project','codex','other-project','%1T12:00:"
+                         "00.000Z','%1T12:00:00.000Z')")
+              .arg(day)));
+      QVERIFY(q.exec(QStringLiteral(
+                         "INSERT INTO "
+                         "local_usage_events(event_id,session_id,observed_at_"
+                         "utc,model_id,input_tokens,parser_revision) "
+                         "VALUES('other-tool','other-tool','%1T12:00:00.000Z',"
+                         "'model-a',900,1),('other-project','other-project','"
+                         "%1T12:00:00.000Z','model-a',800,1)")
+                         .arg(day)));
       QVERIFY(q.exec("INSERT INTO local_project_aliases(project_id,alias) "
                      "VALUES('private-project','Private alias')"));
-      QVERIFY(
-          q.exec("INSERT INTO "
-                 "local_usage_events(event_id,session_id,observed_at_utc,model_"
-                 "id,input_tokens,output_tokens,parser_revision) "
-                 "VALUES('a','mixed','2026-10-10T12:00:00.000Z','model-a',10,2,"
-                 "1),('b','mixed','2026-10-10T12:01:00.000Z','model-b',20,3,1),"
-                 "('u','mixed','2026-10-10T12:02:00.000Z','',NULL,NULL,1)"));
+      QVERIFY(q.exec(QStringLiteral(
+                         "INSERT INTO "
+                         "local_usage_events(event_id,session_id,observed_at_"
+                         "utc,model_id,input_tokens,output_tokens,parser_"
+                         "revision) "
+                         "VALUES('a','mixed','%1T12:00:00.000Z','model-a',10,2,"
+                         "1),('b','mixed','%1T12:01:00.000Z','model-b',20,3,1),"
+                         "('u','mixed','%1T12:02:00.000Z','',NULL,NULL,1)")
+                         .arg(day)));
     }
     QSqlDatabase::removeDatabase("filter-seed");
     LocalSessionModel model;
@@ -1215,8 +1226,11 @@ private Q_SLOTS:
     QSignalSpy daily(&model, &LocalSessionModel::dailyReady);
     QSignalSpy exports(&model, &LocalSessionModel::exportReady);
     QSignalSpy failures(&model, &LocalSessionModel::queryFailed);
-    const auto from =
-        QDateTime::fromString("2026-10-10T00:00:00.000Z", Qt::ISODateWithMs);
+    const auto from = QDateTime::fromString(
+        QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+            Qt::ISODate) +
+            QStringLiteral("T00:00:00.000Z"),
+        Qt::ISODateWithMs);
     const auto to = from.addDays(1);
     const QList<QVariantMap> filters{{},
                                      {{"modelId", QStringLiteral("model-a")}},
@@ -1577,43 +1591,57 @@ private Q_SLOTS:
       db.setDatabaseName(fixture.database);
       QVERIFY(db.open());
       QSqlQuery query(db);
+      const QString day =
+          QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+              Qt::ISODate);
       QVERIFY(query.exec(
-          "INSERT INTO "
-          "local_sessions(session_id,tool_id,project_id,started_at_utc,"
-          "last_seen_at_utc) VALUES('private-session','codex',"
-          "'private-project','2026-10-10T12:00:00.000Z',"
-          "'2026-10-10T12:00:00.000Z')"));
+          QStringLiteral(
+              "INSERT INTO "
+              "local_sessions(session_id,tool_id,project_id,started_at_utc,"
+              "last_seen_at_utc) VALUES('private-session','codex',"
+              "'private-project','%1T12:00:00.000Z','%1T12:00:00.000Z')")
+              .arg(day)));
       QVERIFY(query.exec("INSERT INTO local_project_aliases(project_id,alias) "
                          "VALUES('private-project','Private alias')"));
       query.prepare(
-          "WITH RECURSIVE seq(i) AS (SELECT 0 UNION ALL SELECT i+1 "
-          "FROM seq WHERE i<99999) INSERT INTO local_usage_events("
-          "event_id,session_id,observed_at_utc,model_id,input_tokens,"
-          "output_tokens,cache_read_tokens,cache_write_tokens,parser_revision) "
-          "SELECT 'event-'||i,'private-session','2026-10-10T12:00:00.000Z',"
-          "?,i,CASE WHEN i%2=0 THEN NULL ELSE 0 END,7,0,1 FROM seq");
+          QStringLiteral(
+              "WITH RECURSIVE seq(i) AS (SELECT 0 UNION ALL SELECT i+1 "
+              "FROM seq WHERE i<99999) INSERT INTO local_usage_events("
+              "event_id,session_id,observed_at_utc,model_id,input_tokens,"
+              "output_tokens,cache_read_tokens,cache_write_tokens,parser_"
+              "revision) "
+              "SELECT 'event-'||i,'private-session','%1T12:00:00.000Z',"
+              "?,i,CASE WHEN i%2=0 THEN NULL ELSE 0 END,7,0,1 FROM seq")
+              .arg(day));
       query.addBindValue(modelId);
       QVERIFY(query.exec());
       // A small separate tool result exceeds the export file cap without
       // requiring SQLite to spill its ORDER BY sorting into a temporary file.
       QVERIFY(query.exec(
-          "INSERT INTO local_sessions(session_id,tool_id,project_id,"
-          "started_at_utc,last_seen_at_utc) VALUES('failure-session',"
-          "'claude-code','private-project','2026-10-10T12:00:00.000Z',"
-          "'2026-10-10T12:00:00.000Z')"));
+          QStringLiteral(
+              "INSERT INTO local_sessions(session_id,tool_id,project_id,"
+              "started_at_utc,last_seen_at_utc) VALUES('failure-session',"
+              "'claude-code','private-project','%1T12:00:00.000Z',"
+              "'%1T12:00:00.000Z')")
+              .arg(day)));
       QVERIFY(query.exec(
-          "WITH RECURSIVE seq(i) AS (SELECT 0 UNION ALL SELECT i+1 "
-          "FROM seq WHERE i<99) INSERT INTO local_usage_events("
-          "event_id,session_id,observed_at_utc,model_id,input_tokens,parser_"
-          "revision) "
-          "SELECT 'failure-'||i,'failure-session','2026-10-10T12:00:00.000Z',"
-          "'test-model',i,1 FROM seq"));
+          QStringLiteral(
+              "WITH RECURSIVE seq(i) AS (SELECT 0 UNION ALL SELECT i+1 "
+              "FROM seq WHERE i<99) INSERT INTO local_usage_events("
+              "event_id,session_id,observed_at_utc,model_id,input_tokens,"
+              "parser_revision) "
+              "SELECT 'failure-'||i,'failure-session','%1T12:00:00.000Z',"
+              "'test-model',i,1 FROM seq")
+              .arg(day)));
     }
     QSqlDatabase::removeDatabase("export-stream-seed");
     LocalSessionModel model;
     QSignalSpy exports(&model, &LocalSessionModel::exportReady);
-    const auto from =
-        QDateTime::fromString("2026-10-10T00:00:00.000Z", Qt::ISODateWithMs);
+    const auto from = QDateTime::fromString(
+        QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+            Qt::ISODate) +
+            QStringLiteral("T00:00:00.000Z"),
+        Qt::ISODateWithMs);
     const auto to = from.addDays(1);
     QJsonArray jsonRows;
     QString jsonSessionId, jsonProjectId;
@@ -1775,17 +1803,24 @@ private Q_SLOTS:
       QVERIFY(db.open());
       QSqlQuery q(db);
       QVERIFY(db.transaction());
-      QVERIFY(q.exec("INSERT INTO "
-                     "local_sessions(session_id,tool_id,project_id,started_at_"
-                     "utc,last_seen_at_utc) "
-                     "VALUES('mixed','codex','p','2026-10-10T12:00:00.000Z','"
-                     "2026-10-10T12:00:00.000Z')"));
+      const QString day =
+          QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+              Qt::ISODate);
+      QVERIFY(q.exec(QStringLiteral(
+                         "INSERT INTO "
+                         "local_sessions(session_id,tool_id,project_id,"
+                         "started_at_utc,last_seen_at_utc) "
+                         "VALUES('mixed','codex','p','%1T12:00:00.000Z','"
+                         "%1T12:00:00.000Z')")
+                         .arg(day)));
       for (int i = 0; i < 105; ++i) {
         const auto id = QStringLiteral("%1").arg(i, 3, 10, QChar('0'));
-        q.prepare("INSERT INTO "
-                  "local_usage_events(event_id,session_id,observed_at_utc,"
-                  "model_id,input_tokens,parser_revision) "
-                  "VALUES(?,'mixed','2026-10-10T12:00:00.000Z',?,1,1)");
+        q.prepare(QStringLiteral(
+                      "INSERT INTO "
+                      "local_usage_events(event_id,session_id,observed_at_utc,"
+                      "model_id,input_tokens,parser_revision) "
+                      "VALUES(?,'mixed','%1T12:00:00.000Z',?,1,1)")
+                      .arg(day));
         q.addBindValue(id);
         q.addBindValue(id);
         QVERIFY(q.exec());
@@ -1795,8 +1830,11 @@ private Q_SLOTS:
     QSqlDatabase::removeDatabase("session-model-seed");
     LocalSessionModel model;
     QSignalSpy sessions(&model, &LocalSessionModel::sessionsReady);
-    const auto from =
-        QDateTime::fromString("2026-10-10T00:00:00.000Z", Qt::ISODateWithMs);
+    const auto from = QDateTime::fromString(
+        QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+            Qt::ISODate) +
+            QStringLiteral("T00:00:00.000Z"),
+        Qt::ISODateWithMs);
     model.requestSessions("bounded", "codex", from, from.addDays(1));
     QTRY_COMPARE(sessions.size(), 1);
     const auto row = sessions.first()[1].toList().first().toMap();
@@ -1826,19 +1864,26 @@ private Q_SLOTS:
       QVERIFY(db.open());
       QSqlQuery q(db);
       QVERIFY(db.transaction());
+      const QString day =
+          QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+              Qt::ISODate);
       for (int i = 0; i < count; ++i) {
         const auto id = QStringLiteral("%1").arg(i, 3, 10, QChar('0'));
-        q.prepare("INSERT INTO "
-                  "local_sessions(session_id,tool_id,project_id,started_at_utc,"
-                  "last_seen_at_utc) "
-                  "VALUES(?,'codex','p','2026-10-10T12:00:00.000Z','2026-10-"
-                  "10T12:00:00.000Z')");
+        q.prepare(QStringLiteral(
+                      "INSERT INTO "
+                      "local_sessions(session_id,tool_id,project_id,started_at_"
+                      "utc,last_seen_at_utc) "
+                      "VALUES(?,'codex','p','%1T12:00:00.000Z','%1T12:00:"
+                      "00.000Z')")
+                      .arg(day));
         q.addBindValue(id);
         QVERIFY(q.exec());
-        q.prepare("INSERT INTO "
-                  "local_usage_events(event_id,session_id,observed_at_utc,"
-                  "model_id,input_tokens,parser_revision) "
-                  "VALUES(?,?,'2026-10-10T12:00:00.000Z','m',1,1)");
+        q.prepare(QStringLiteral(
+                      "INSERT INTO "
+                      "local_usage_events(event_id,session_id,observed_at_utc,"
+                      "model_id,input_tokens,parser_revision) "
+                      "VALUES(?,?,'%1T12:00:00.000Z','m',1,1)")
+                      .arg(day));
         q.addBindValue(id);
         q.addBindValue(id);
         QVERIFY(q.exec());
@@ -1849,8 +1894,11 @@ private Q_SLOTS:
     LocalSessionModel model;
     QSignalSpy summary(&model, &LocalSessionModel::summaryReady);
     QSignalSpy sessions(&model, &LocalSessionModel::sessionsReady);
-    const auto from =
-        QDateTime::fromString("2026-10-10T00:00:00.000Z", Qt::ISODateWithMs);
+    const auto from = QDateTime::fromString(
+        QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+            Qt::ISODate) +
+            QStringLiteral("T00:00:00.000Z"),
+        Qt::ISODateWithMs);
     const QVariantMap filter{{"modelId", QStringLiteral("m")}};
     model.requestSummary("count", "codex", from, from.addDays(1), {}, filter);
     model.requestSessions("first", "codex", from, from.addDays(1), {}, 0, 100,
@@ -1875,20 +1923,27 @@ private Q_SLOTS:
       QVERIFY(db.open());
       QSqlQuery q(db);
       QVERIFY(db.transaction());
+      const QString day =
+          QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+              Qt::ISODate);
       for (int i = 0; i < 105; ++i) {
         const auto id = QStringLiteral("%1").arg(i, 3, 10, QChar('0'));
-        q.prepare("INSERT INTO "
-                  "local_sessions(session_id,tool_id,project_id,started_at_utc,"
-                  "last_seen_at_utc) "
-                  "VALUES(?,'codex',?,'2026-10-10T12:00:00.000Z','2026-10-"
-                  "10T12:00:00.000Z')");
+        q.prepare(QStringLiteral(
+                      "INSERT INTO "
+                      "local_sessions(session_id,tool_id,project_id,started_at_"
+                      "utc,last_seen_at_utc) "
+                      "VALUES(?,'codex',?,'%1T12:00:00.000Z','%1T12:00:"
+                      "00.000Z')")
+                      .arg(day));
         q.addBindValue(id);
         q.addBindValue(id);
         QVERIFY(q.exec());
-        q.prepare("INSERT INTO "
-                  "local_usage_events(event_id,session_id,observed_at_utc,"
-                  "model_id,input_tokens,parser_revision) "
-                  "VALUES(?,?,'2026-10-10T12:00:00.000Z',?,1,1)");
+        q.prepare(QStringLiteral(
+                      "INSERT INTO "
+                      "local_usage_events(event_id,session_id,observed_at_utc,"
+                      "model_id,input_tokens,parser_revision) "
+                      "VALUES(?,?,'%1T12:00:00.000Z',?,1,1)")
+                      .arg(day));
         q.addBindValue(id);
         q.addBindValue(id);
         q.addBindValue(id);
@@ -1899,8 +1954,11 @@ private Q_SLOTS:
     QSqlDatabase::removeDatabase("bounded-seed");
     LocalSessionModel model;
     QSignalSpy summary(&model, &LocalSessionModel::summaryReady);
-    const auto from =
-        QDateTime::fromString("2026-10-10T00:00:00.000Z", Qt::ISODateWithMs);
+    const auto from = QDateTime::fromString(
+        QDateTime::currentDateTimeUtc().date().addDays(-5).toString(
+            Qt::ISODate) +
+            QStringLiteral("T00:00:00.000Z"),
+        Qt::ISODateWithMs);
     model.requestSummary("bounded", "codex", from, from.addDays(1));
     QTRY_COMPARE(summary.size(), 1);
     const auto result = summary.first()[1].toMap();
@@ -2669,23 +2727,28 @@ private Q_SLOTS:
     QVERIFY2(BudgetPolicySchema::migrateSessionSchema(db, &error),
              qPrintable(error));
     QVERIFY(db.transaction());
+    const QDate perfDay = QDateTime::currentDateTimeUtc().date().addDays(-5);
+    const QString perfDayIso = perfDay.toString(Qt::ISODate);
     for (int i = 0; i < 1000; ++i) {
-      q.prepare(QStringLiteral("INSERT INTO "
-                               "local_sessions(session_id,tool_id,project_id,"
-                               "started_at_utc,last_seen_at_utc) "
-                               "VALUES(?,?,?,'2026-10-10T12:00:00.000Z','2026-"
-                               "10-10T12:00:00.000Z')"));
+      q.prepare(QStringLiteral(
+                    "INSERT INTO "
+                    "local_sessions(session_id,tool_id,project_id,"
+                    "started_at_utc,last_seen_at_utc) "
+                    "VALUES(?,?,?,'%1T12:00:00.000Z','%1T12:00:00.000Z')")
+                    .arg(perfDayIso));
       q.addBindValue(QStringLiteral("session-%1").arg(i));
       q.addBindValue(QStringLiteral("codex"));
       q.addBindValue(QStringLiteral("project-%1").arg(i % 20));
       QVERIFY(q.exec());
     }
-    q.prepare(QStringLiteral(
-        "INSERT INTO "
-        "local_usage_events(event_id,session_id,observed_at_utc,model_id,input_"
-        "tokens,output_tokens,cache_read_tokens,cache_write_tokens,parser_"
-        "revision) "
-        "VALUES(?,?,'2026-10-10T12:00:00.000Z','gpt-5-codex',10,2,1,0,1)"));
+    q.prepare(
+        QStringLiteral(
+            "INSERT INTO "
+            "local_usage_events(event_id,session_id,observed_at_utc,model_id,"
+            "input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,"
+            "parser_revision) "
+            "VALUES(?,?,'%1T12:00:00.000Z','gpt-5-codex',10,2,1,0,1)")
+            .arg(perfDayIso));
     for (int i = 0; i < 100000; ++i) {
       q.bindValue(0, QStringLiteral("event-%1").arg(i));
       q.bindValue(1, QStringLiteral("session-%1").arg(i % 1000));
@@ -2699,10 +2762,8 @@ private Q_SLOTS:
     LocalSessionModel model;
     QSignalSpy sessionsSpy(&model, &LocalSessionModel::sessionsReady);
     QSignalSpy summarySpy(&model, &LocalSessionModel::summaryReady);
-    const auto from = QDateTime::fromString(
-        QStringLiteral("2026-10-10T00:00:00.000Z"), Qt::ISODateWithMs);
-    const auto to = QDateTime::fromString(
-        QStringLiteral("2026-10-11T00:00:00.000Z"), Qt::ISODateWithMs);
+    const auto from = perfDay.startOfDay(QTimeZone::utc());
+    const auto to = from.addDays(1);
     QElapsedTimer timer;
     timer.start();
     QSignalSpy activitySpy(&model, &LocalSessionModel::activitySummaryReady);
@@ -3046,9 +3107,14 @@ private Q_SLOTS:
         "codex-test\",\"total_token_usage\":{\"input_tokens\":3,\"output_"
         "tokens\":2,"
         "\"cached_input_tokens\":1,\"cache_write_input_tokens\":0}}}}\n";
-    QCOMPARE(fixture.write(metadata + initial + unchanged + increased + reset),
-             qint64(metadata.size() + initial.size() + unchanged.size() +
-                    increased.size() + reset.size()));
+    QByteArray fixtureBytes = metadata + initial + unchanged + increased + reset;
+    const QByteArray recentDay = QDateTime::currentDateTimeUtc()
+                                     .date()
+                                     .addDays(-2)
+                                     .toString(Qt::ISODate)
+                                     .toLatin1();
+    fixtureBytes.replace("2026-10-11", recentDay);
+    QCOMPARE(fixture.write(fixtureBytes), qint64(fixtureBytes.size()));
     fixture.close();
     model.setToolEnabled(QStringLiteral("codex-cli"), true);
     if (importSpy.isEmpty())
@@ -3117,21 +3183,21 @@ private Q_SLOTS:
     QString error;
     QVERIFY2(BudgetPolicySchema::migrateSessionSchema(db, &error),
              qPrintable(error));
+    const auto fixtureDay = QDateTime::currentDateTimeUtc().date().addDays(-7);
+    const auto isoDay = fixtureDay.toString(Qt::ISODate);
     QVERIFY(q.exec(QStringLiteral(
-        "INSERT INTO local_sessions(session_id,tool_id,project_id,started_at_"
-        "utc,last_seen_at_utc) VALUES"
-        "('s-codex','codex','proj-1','2026-10-10T10:00:00.000Z','2026-10-10T10:"
-        "05:00.000Z'),"
-        "('s-claude','claude-code','proj-1','2026-10-10T11:00:00.000Z','2026-"
-        "10-10T11:05:00.000Z')")));
+                       "INSERT INTO local_sessions(session_id,tool_id,project_id,"
+                       "started_at_utc,last_seen_at_utc) VALUES"
+                       "('s-codex','codex','proj-1','%1T10:00:00.000Z','%1T10:05:00.000Z'),"
+                       "('s-claude','claude-code','proj-1','%1T11:00:00.000Z','%1T11:05:00.000Z')")
+                       .arg(isoDay)));
     QVERIFY(q.exec(QStringLiteral(
-        "INSERT INTO local_usage_events(event_id,session_id,observed_at_utc,"
-        "model_id,input_tokens,output_tokens,cache_read_tokens,"
-        "cache_write_tokens,parser_revision) VALUES"
-        "('e-codex','s-codex','2026-10-10T10:05:00.000Z','gpt-5-codex',600,150,"
-        "300,0,1),"
-        "('e-claude','s-claude','2026-10-10T11:05:00.000Z','claude-sonnet-4-5',"
-        "200,50,50,0,1)")));
+                       "INSERT INTO local_usage_events(event_id,session_id,observed_at_utc,"
+                       "model_id,input_tokens,output_tokens,cache_read_tokens,"
+                       "cache_write_tokens,parser_revision) VALUES"
+                       "('e-codex','s-codex','%1T10:05:00.000Z','gpt-5-codex',600,150,300,0,1),"
+                       "('e-claude','s-claude','%1T11:05:00.000Z','claude-sonnet-4-5',200,50,50,0,1)")
+                       .arg(isoDay)));
     q.finish();
     db.close();
     db = {};
@@ -3139,10 +3205,8 @@ private Q_SLOTS:
 
     LocalSessionModel model;
     QSignalSpy comparisonSpy(&model, &LocalSessionModel::comparisonReady);
-    const auto from = QDateTime::fromString(
-        QStringLiteral("2026-10-10T00:00:00.000Z"), Qt::ISODateWithMs);
-    const auto to = QDateTime::fromString(
-        QStringLiteral("2026-10-11T00:00:00.000Z"), Qt::ISODateWithMs);
+    const auto from = fixtureDay.startOfDay(QTimeZone::utc());
+    const auto to = from.addDays(1);
     model.requestComparison(QStringLiteral("cmp-all"), QStringLiteral("all"),
                             from, to, {}, QStringLiteral("UTC"));
     if (comparisonSpy.isEmpty())
@@ -3153,14 +3217,16 @@ private Q_SLOTS:
     const QVariantList toolBreakdown =
         result.value(QStringLiteral("toolBreakdown")).toList();
     QCOMPARE(toolBreakdown.size(), 2);
-    QVariantMap codexTool;
-    for (const QVariant &item : toolBreakdown) {
-      if (item.toMap().value(QStringLiteral("toolId")).toString() ==
-          QStringLiteral("codex-cli")) {
-        codexTool = item.toMap();
-        break;
+    const auto findToolRow = [](const QVariantMap &comparison, const QString &id) {
+      for (const QVariant &item : comparison.value("toolBreakdown").toList()) {
+        const QVariantMap row = item.toMap();
+        if (row.value("toolId").toString() == id)
+          return row;
       }
-    }
+      return QVariantMap{};
+    };
+
+    const auto codexTool = findToolRow(result, "codex-cli");
     QCOMPARE(codexTool.value(QStringLiteral("toolId")).toString(),
              QStringLiteral("codex-cli"));
     QCOMPARE(codexTool.value(QStringLiteral("current"))
@@ -3183,6 +3249,40 @@ private Q_SLOTS:
       }
     }
     QVERIFY(foundTopToolInsight);
+
+    // The same recorded rows become partial if the range starts before the
+    // first observed day. Complete categories alone do not prove coverage.
+    model.requestComparison("partial-period", "all", from.addDays(-1), to, {},
+                            "UTC");
+    QTRY_COMPARE(comparisonSpy.size(), 1);
+    const auto partialPeriod = comparisonSpy.takeFirst().at(1).toMap();
+    const auto partialCodex = findToolRow(partialPeriod, "codex-cli");
+    const auto recorded = partialCodex.value("current").toMap();
+    QCOMPARE(recorded.value("coverage").toString(), "partial");
+    QCOMPARE(recorded.value("cacheReadTokens").toLongLong(), 300);
+    QVERIFY(!partialCodex.contains("sharePercent"));
+    QVERIFY(!partialCodex.contains("cacheHitPercent"));
+
+    {
+      auto updateDb = QSqlDatabase::addDatabase("QSQLITE", connection);
+      updateDb.setDatabaseName(path);
+      QVERIFY(updateDb.open());
+      QSqlQuery update(updateDb);
+      QVERIFY(update.exec("UPDATE local_usage_events SET output_tokens=NULL,"
+                          "cache_read_tokens=NULL WHERE event_id='e-claude'"));
+    }
+    QSqlDatabase::removeDatabase(connection);
+    model.requestComparison("missing-tokens", "all", from, to, {}, "UTC");
+    QTRY_COMPARE(comparisonSpy.size(), 1);
+    const auto missingTokens = comparisonSpy.takeFirst().at(1).toMap();
+    const auto observedCodex = findToolRow(missingTokens, "codex-cli");
+    const auto observedClaude = findToolRow(missingTokens, "claude-code");
+    QCOMPARE(observedCodex.value("current").toMap().value("totalTokens").toLongLong(),
+             750);
+    QVERIFY(!observedCodex.contains("sharePercent"));
+    QCOMPARE(observedCodex.value("cacheHitPercent").toDouble(), 50.0);
+    QVERIFY(!observedClaude.contains("sharePercent"));
+    QVERIFY(!observedClaude.contains("cacheHitPercent"));
     qunsetenv("HOME");
     qunsetenv("XDG_DATA_HOME");
   }

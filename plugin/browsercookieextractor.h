@@ -42,6 +42,12 @@ public:
     Q_ENUM(BrowserType)
 
     explicit BrowserCookieExtractor(QObject *parent = nullptr);
+    ~BrowserCookieExtractor() override;
+
+    static QString decryptChromiumCookiePayload(const QByteArray &encryptedValue,
+                                                const QString &safeStoragePassword,
+                                                int dbVersion = 0,
+                                                const QString &hostKey = QString());
 
     int browserType() const;
     void setBrowserType(int type);
@@ -122,14 +128,21 @@ private:
     QString chromiumSelectedProfilePath(const QString &rootPath) const;
     QString chromiumSafeStoragePassword() const;
     QString chromiumSafeStoragePasswordFromKWallet() const;
-    QString decryptChromiumCookieValue(const QByteArray &encryptedValue) const;
+    QString decryptChromiumCookieValue(const QByteArray &encryptedValue,
+                                       int dbVersion = 0,
+                                       const QString &hostKey = QString(),
+                                       const QString *preloadedPassword = nullptr) const;
+    void clearCaches() const;
 
     int m_browserType = Firefox;
 
     // Short-lived cache to avoid redundant DB reads within a single operation
+    mutable int m_cachedBrowserType = -1;
     mutable QString m_cachedDomain;
     mutable QMap<QString, QString> m_cachedCookies;
     mutable qint64 m_cacheTimestamp = 0;
+    mutable int m_cachedSafeStorageBrowserType = -1;
+    mutable QString m_cachedSafeStoragePassword;
     static constexpr int CACHE_TTL_MS = 3000; // 3 seconds
     QString m_selectedFirefoxProfile;
 };

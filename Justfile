@@ -32,18 +32,19 @@ check:
     python3 scripts/check_version_policy.py
     python3 scripts/test_version_policy.py
     bash scripts/check_no_hardcoded_versions.sh
-    python3 scripts/check_provider_catalog.py
-    python3 scripts/check_catalog_drift.py
+    python3 scripts/check_provider_catalog.py --structural-only
+    python3 scripts/check_catalog_drift.py --structural-only
     python3 scripts/test_catalog_drift.py
     python3 scripts/check_config_defaults_exist_in_catalog.py
     python3 scripts/check_provider_ui_catalog_models.py
-    python3 scripts/check_subscription_catalog.py
+    python3 scripts/check_subscription_catalog.py --structural-only
+    python3 scripts/test_subscription_catalog.py
     python3 scripts/check_no_hardcoded_pricing.py
     python3 scripts/check_config_portability.py
     python3 scripts/check_kcm_contracts.py
     python3 scripts/check_budget_ui_contract.py
     python3 scripts/check_budget_alerts_contract.py
-    python3 scripts/check_budget_catalog_contract.py
+    python3 scripts/check_budget_catalog_contract.py --structural-only
     python3 scripts/check_daily_ui_accessibility.py
     python3 scripts/check_qml_localization.py
     python3 scripts/check_qml_registered_types.py
@@ -83,6 +84,8 @@ smoke:
 # Strict release validation gate
 release-check: build-debug
     @echo "=== Running strict release checks ==="
+    python3 scripts/check_catalog_drift.py --strict-actionable-review --review-within-days 7
+    python3 scripts/check_subscription_drift.py --strict-actionable-review --review-within-days 7
     bash scripts/check_version_consistency.sh
     python3 scripts/check_version_policy.py
     python3 scripts/test_version_policy.py
@@ -93,6 +96,7 @@ release-check: build-debug
     python3 scripts/check_config_defaults_exist_in_catalog.py
     python3 scripts/check_provider_ui_catalog_models.py
     python3 scripts/check_subscription_catalog.py
+    python3 scripts/test_subscription_catalog.py
     python3 scripts/check_no_hardcoded_pricing.py
     python3 scripts/check_config_portability.py
     python3 scripts/check_kcm_contracts.py

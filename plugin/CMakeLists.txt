@@ -141,6 +141,8 @@ set_target_properties(antigravityprotocol PROPERTIES POSITION_INDEPENDENT_CODE O
 target_include_directories(antigravityprotocol PUBLIC ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(antigravityprotocol PUBLIC protobuf::libprotobuf)
 
+add_compile_definitions(TRANSLATION_DOMAIN="plasma_applet_com.github.loofi.aiusagemonitor")
+
 qt_add_qml_module(aiusagemonitorplugin
     URI com.github.loofi.aiusagemonitor
     VERSION 1.0

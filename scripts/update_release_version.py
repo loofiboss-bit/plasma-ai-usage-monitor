@@ -53,6 +53,14 @@ def render(version: str) -> dict[Path, str]:
         spec = spec.replace(marker, marker + entry, 1)
     outputs[ROOT / "plasma-ai-usage-monitor.spec"] = spec
 
+    arch_template = ROOT / "packaging/aur/PKGBUILD.in"
+    outputs[arch_template] = replace_once(
+        arch_template.read_text(encoding="utf-8"),
+        r"^pkgver=[0-9]+\.[0-9]+\.[0-9]+$",
+        f"pkgver={version}",
+        "PKGBUILD version",
+    )
+
     metainfo_path = ROOT / "com.github.loofi.aiusagemonitor.metainfo.xml"
     metainfo = metainfo_path.read_text(encoding="utf-8")
     if not re.search(rf'<release version="{re.escape(version)}"', metainfo):

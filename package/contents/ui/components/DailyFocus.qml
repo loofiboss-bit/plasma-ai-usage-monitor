@@ -25,6 +25,10 @@ Rectangle {
         attentionSeverity: runwayRisk.state
     } : actionRow
     readonly property var facts: effectiveFacts()
+    readonly property double nowMs: Utils.parseTimestamp(presentation.presentationTime)
+    readonly property string retryText: showingRunway ? "" : Utils.sourceRetryText(actionRow, nowMs)
+    readonly property string observationText: Utils.sourceObservationText(actionRow, nowMs)
+    readonly property bool actionHasFocus: primaryAction.activeFocus
     signal actionRequested(string stableId, string actionKey, string sourceKind)
 
     implicitHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2
@@ -82,23 +86,36 @@ Rectangle {
                         ? Kirigami.Theme.neutralTextColor
                         : Kirigami.Theme.textColor
                 }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: focus.observationText
+                    color: Kirigami.Theme.disabledTextColor
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    wrapMode: Text.WordWrap
+                }
             }
 
             PlasmaComponents.Button {
+                id: primaryAction
                 objectName: "dailyFocusAction"
                 visible: !!focus.effectiveActionRow.stableId
                     && focus.effectiveActionLabel() !== ""
-                text: focus.effectiveActionLabel()
-                icon.name: focus.showingRunway ? "chronometer"
+                text: focus.retryText || focus.effectiveActionLabel()
+                enabled: focus.retryText === ""
+                icon.name: focus.showingRunway || focus.retryText !== "" ? "chronometer"
                     : focus.presentation.actionIcon(
                         focus.effectiveActionRow)
                 activeFocusOnTab: true
                 Accessible.name: text + " · "
                     + (focus.effectiveActionRow.displayName || "")
-                onClicked: focus.actionRequested(
-                    focus.effectiveActionRow.stableId,
-                    focus.effectiveActionRow.nextActionKey,
-                    focus.effectiveActionRow.sourceKind)
+                onClicked: {
+                    if (enabled)
+                        focus.actionRequested(
+                            focus.effectiveActionRow.stableId,
+                            focus.effectiveActionRow.nextActionKey,
+                            focus.effectiveActionRow.sourceKind);
+                }
             }
         }
 
@@ -154,6 +171,12 @@ Rectangle {
         }
     }
 
+    function restoreActionFocus() {
+        if (!primaryAction.visible || !primaryAction.enabled) return false;
+        primaryAction.forceActiveFocus(Qt.BacktabFocusReason);
+        return true;
+    }
+
     function findTopRunwayRisk() {
         if (!forecastsEnabled || !guardrails) return ({});
         var rows = guardrails.forecasts || [];
@@ -182,7 +205,11 @@ Rectangle {
     }
 
     function explanationText() {
-        if (!showingRunway) return presentation.explanation();
+        if (!showingRunway) {
+            var explanation = presentation.explanation();
+            return actionRow.displayName
+                ? i18n("%1 · %2", actionRow.displayName, explanation) : explanation;
+        }
         var predicted = new Date(runwayRisk.predictedAt);
         if (runwayRisk.kind === "budget_overrun"
                 && runwayRisk.state === "exceeded")

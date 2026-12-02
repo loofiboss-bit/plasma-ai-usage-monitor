@@ -120,9 +120,9 @@ Daily, weekly, monthly, rolling, and cumulative values are not interchangeable. 
 The reviewed pricing catalog is checked for hard expiry throughout a running
 session and after the computer wakes. Once expired, new local price estimates
 become unavailable with an explanation; reported billing values remain usable.
-A successfully verified catalog update takes effect without restarting the
-widget. Existing observations keep the catalog provenance and model selection
-with which they were recorded.
+Provider and subscription evidence is refreshed through package updates.
+Source details explain when catalog expiry stops new price estimates. Existing
+observations retain their catalog provenance and model selection.
 
 ## Background traffic
 

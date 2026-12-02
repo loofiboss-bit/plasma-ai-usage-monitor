@@ -70,6 +70,11 @@ Open **Settings → General → Compact display** and choose:
 
 After upgrading from v14, **Provider count** maps to **Active sources**,
 **Critical** maps to **Attention**, and **Cost** maps to **Actual spend**.
+In automatic source scope, scroll on the applet or use **Next favorite** and
+**Previous favorite** in its context menu. The tooltip identifies the active
+favorite. If that favorite becomes unavailable to cycle, the panel returns to
+automatic selection. Global critical warnings remain visible.
+
 Legacy daily-cost and remaining-request modes remain readable only when a
 compatible metric exists. Published plan limits and local configured caps never
 drive **Lowest quota** or **Next reset**.

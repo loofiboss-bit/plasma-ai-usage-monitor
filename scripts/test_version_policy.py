@@ -61,12 +61,16 @@ with tempfile.TemporaryDirectory(prefix="ai-monitor-version-policy-") as temp:
 
     major_part, minor_part, patch_part = map(int, version.split("."))
     next_version = f"{major_part}.{minor_part}.{patch_part + 1}"
-    next_readme = render(next_version)[ROOT / "README.md"]
+    next_release = render(next_version)
+    next_readme = next_release[ROOT / "README.md"]
     if (
         f"The **{next_version} release (" not in next_readme
         or f"/releases/tag/v{next_version})" not in next_readme
     ):
         raise SystemExit("Version bump left the README heading or release link stale")
+    next_arch_recipe = next_release[ROOT / "packaging/aur/PKGBUILD.in"]
+    if f"pkgver={next_version}\n" not in next_arch_recipe:
+        raise SystemExit("Version bump left the Arch recipe stale")
 
     previous = f"{major - 1}.0.0"
     mutations = {

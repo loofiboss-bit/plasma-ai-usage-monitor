@@ -147,8 +147,10 @@ Kirigami.FormLayout {
         }
         onActivated: {
             if (details.descriptor.monitor.planIdForLabel) {
-                details.controller.setValue(details.descriptor.modelConfigKey,
-                    details.descriptor.monitor.planIdForLabel(currentText));
+                if (details.descriptor.modelConfigKey) {
+                    details.controller.setValue(details.descriptor.modelConfigKey,
+                        details.descriptor.monitor.planIdForLabel(currentText));
+                }
                 if (details.descriptor.legacyPlanConfigKey)
                     details.controller.setValue(details.descriptor.legacyPlanConfigKey, currentIndex);
             }

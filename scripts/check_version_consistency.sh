@@ -14,6 +14,7 @@ provider_release="$(python3 -c 'import json; print(json.load(open("package/conte
 subscription_release="$(python3 -c 'import json; print(json.load(open("package/contents/catalog/subscriptions-v1.json"))["release"])')"
 spec_version="$(sed -n 's/^Version:[[:space:]]*\([0-9.]*\).*/\1/p' plasma-ai-usage-monitor.spec | head -1)"
 metainfo_version="$(sed -n 's/.*<release version="\([0-9.]*\)".*/\1/p' com.github.loofi.aiusagemonitor.metainfo.xml | head -1)"
+aur_version="$(sed -n 's/^pkgver=\([0-9.]*\).*/\1/p' packaging/aur/PKGBUILD.in | head -1)"
 
 for entry in \
   "metadata:${metadata_version}" \
@@ -21,7 +22,8 @@ for entry in \
   "provider catalog:${provider_release}" \
   "subscription catalog:${subscription_release}" \
   "RPM spec:${spec_version}" \
-  "AppStream:${metainfo_version}"; do
+  "AppStream:${metainfo_version}" \
+  "AUR PKGBUILD:${aur_version}"; do
   label="${entry%%:*}"
   value="${entry#*:}"
   [[ "$value" == "$version" ]] || { echo "Version mismatch: ${label}=${value}, VERSION=${version}" >&2; exit 1; }

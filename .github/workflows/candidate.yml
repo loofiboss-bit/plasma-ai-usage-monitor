@@ -72,8 +72,11 @@ jobs:
         with:
           name: plasma-media-${{ github.sha }}
           path: assets/screenshots/
+      - run: python3 scripts/check_catalog_drift.py --strict-actionable-review --review-within-days 7
+      - run: python3 scripts/check_subscription_drift.py --strict-actionable-review --review-within-days 7
       - run: python3 scripts/check_release_media.py
       - run: AI_USAGE_MONITOR_MEDIA_FORCE_FILESYSTEM=1 python3 scripts/check_release_media.py
       - run: mkdir -p dist && bash scripts/package_source_tarball.sh --output-dir dist
+      - run: python3 scripts/package_arch_recipe.py dist && bash -n dist/PKGBUILD
       - run: bash scripts/package_plasmoid.sh --output-dir dist
       - run: python3 scripts/check_package_payload.py

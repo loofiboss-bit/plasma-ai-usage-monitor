@@ -7,6 +7,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.0.0]
+
+### Added
+
+- Keep the active panel favorite by source ID and add accessible cycle actions
+  in the applet context menu.
+- Catalog-driven **Per-Tool Notifications** toggles in **Settings → Alerts**
+  covering all 7 local/subscription tools alongside API providers.
+- Version-checked Arch Linux `packaging/aur/PKGBUILD` and installation guide.
+- 30-day review SLO (`stale` provenance state) with 90-day runtime hard expiry
+  across provider and subscription catalogs, plus `--structural-only` catalog
+  checks to keep PR/CTest runs independent of wall-clock expiry.
+
+### Fixed
+
+- Route each KDE notification to its own source or budget policy (including
+  `budget`, quota-runway `guardrail`, and `stale` alerts), preserve pending
+  `quotaReset` notices across temporary DND/cooldown suppression, and make the
+  unavailable-source banner dismissible.
+- Fix iterator invalidation UB in `ProviderBackend::cancelRefresh()` and
+  `beginRefresh()`, LiteLLM single-currency spend double counting in
+  `DescriptorProvider`, `DailyStateModel::Role` enum alignment, `CODEX_HOME`
+  handling in `CodexCliMonitor`, SQL `tool_id` normalization in `SessionQuery`,
+  and missing `TRANSLATION_DOMAIN` in `plugin/CMakeLists.txt`.
+- Fix Chromium `expires_utc` microsecond scaling, private `0700`/`0600` temp
+  snapshot + WAL/SHM copying, Chromium v130+ (`meta.version >= 24`) 32-byte
+  host-hash prefix stripping, browser-type cache isolation, and per-session
+  Safe Storage password caching in `BrowserCookieExtractor`.
+- Stabilize `config.qml` category navigation while Settings is open, map legacy
+  `dailycost`/`requests` panel modes in General settings, and resolve cross-tool
+  project labels and coverage-gated ratios in **All tools** session comparisons.
+
+### Changed
+
+- Remove the 500 ms popup load timer in `PopupRepresentation.qml`, wrap quick
+  filter buttons with `Flow`, make `DailySourceCard` quota strips responsive
+  with keyboard-focusable favorite toggles, and expand `LocalSessionPanel`
+  breakdown list heights.
+- Optimize `QuotaRunwayQuery` (`QStringView` + `std::nth_element`), move
+  `AntigravityMonitor::discoverEndpoints()` off the GUI thread with TLS cert
+  caching, coalesce `DailyStateModel::rebuild()`, and aggregate
+  `UsageDatabase::getHistoryCatalog()` in SQL with lightweight read-only worker
+  connections.
+- Align CI and COPR packaging on Fedora 44 and 45 and trigger `Sanitizers` on
+  `main` pushes.
+
+### Compatibility
+
+- Preserve SQLite schema v9, portable configuration schema v3, session export
+  schema v1, KWallet secrets, local aliases, and independent session consent.
+
 ## [26.0.0] — 2026-11-01
 
 ### Added

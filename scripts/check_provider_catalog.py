@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+import argparse
 import json
 import sys
 import xml.etree.ElementTree as ET
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,14 @@ def require_source_refs(refs, context: str) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--structural-only",
+        action="store_true",
+        help="Validate schema and monotonic intervals without wall-clock freshness; not a release gate",
+    )
+    args = parser.parse_args()
+
     if not CATALOG.exists():
         fail(f"missing {CATALOG}")
 
@@ -77,17 +86,19 @@ def main() -> None:
     if not isinstance(catalog.get("sequence"), int) or catalog["sequence"] < 1:
         fail("sequence must be a positive integer")
     try:
-        from datetime import datetime, timezone
         hard_expiry = datetime.fromisoformat(str(catalog.get("hardExpiresAt", "")).replace("Z", "+00:00"))
     except ValueError:
         fail("hardExpiresAt must be an ISO timestamp")
-    if hard_expiry <= datetime.now(timezone.utc):
+    if not args.structural_only and hard_expiry <= datetime.now(timezone.utc):
         fail("hardExpiresAt is expired")
     if catalog.get("freshnessSloDays") != 30:
         fail("freshnessSloDays must be 30")
 
     reviewed_date = require_iso_date(str(catalog.get("lastReviewed", "")), "lastReviewed")
-    if (date.today() - reviewed_date).days > 30:
+    hard_span = (hard_expiry.date() - reviewed_date).days
+    if hard_span < 0 or hard_span > 90:
+        fail(f"hardExpiresAt must be within 0..90 days of lastReviewed (got {hard_span})")
+    if not args.structural_only and (date.today() - reviewed_date).days > 30:
         fail(f"catalog lastReviewed is stale: {reviewed_date}")
 
     providers = catalog.get("providers")
@@ -144,8 +155,10 @@ def main() -> None:
                 str(provider.get("capabilityReviewExpiresAt", "")),
                 f"{key} capabilityReviewExpiresAt",
             )
-            if capability_expiry < date.today() or capability_expiry < reviewed:
-                fail(f"{key} budget capability review is expired or precedes its review")
+            if capability_expiry < reviewed or (capability_expiry - reviewed).days > 90:
+                fail(f"{key} budget capability review interval is invalid (must be 0..90 days)")
+            if not args.structural_only and capability_expiry < date.today():
+                fail(f"{key} budget capability review is expired")
         elif any(field in provider for field in (
             "budgetPolicyContractVersion", "supportedBudgetScopes", "supportedBillingCycles",
             "capabilityReviewedAt", "capabilityReviewExpiresAt",
@@ -176,7 +189,9 @@ def main() -> None:
         if not isinstance(safe.get("minimumIntervalSeconds"), int) or safe["minimumIntervalSeconds"] < 60:
             fail(f"{key} safeRefresh minimumIntervalSeconds must be at least 60")
         expiry = require_iso_date(str(provider["reviewExpiresAt"]), f"{key} reviewExpiresAt")
-        if expiry < date.today():
+        if expiry < reviewed_date or (expiry - reviewed_date).days > 90:
+            fail(f"{key} reviewExpiresAt must be within 0..90 days of lastReviewed")
+        if not args.structural_only and expiry < date.today():
             fail(f"{key} review metadata expired on {expiry}")
         for config_field, config_key in provider["config"].items():
             if config_field != "key" and config_key not in config_keys:

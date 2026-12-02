@@ -1,0 +1,42 @@
+# Maintainer: Loofi <https://github.com/loofiboss-bit/plasma-ai-usage-monitor>
+pkgname=plasma-ai-usage-monitor
+pkgver=27.0.0
+pkgrel=1
+pkgdesc="KDE Plasma 6 widget for truthful AI usage, quota, resets, and spend"
+arch=('x86_64' 'aarch64')
+url="https://github.com/loofiboss-bit/plasma-ai-usage-monitor"
+license=('GPL-3.0-or-later')
+depends=(
+    'kcmutils'
+    'kconfig'
+    'kcoreaddons'
+    'ki18n'
+    'kirigami'
+    'knotifications'
+    'kwallet'
+    'libplasma'
+    'openssl'
+    'plasma-workspace'
+    'protobuf'
+    'qt6-base'
+    'qt6-declarative'
+)
+makedepends=(
+    'cmake'
+    'extra-cmake-modules'
+    'ninja'
+)
+source=("${url}/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.gz")
+sha256sums=('@SOURCE_SHA256@')
+
+build() {
+    cmake -B build -S "${pkgname}-${pkgver}" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_TESTING=OFF
+    cmake --build build
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install build
+}

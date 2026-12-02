@@ -1,3 +1,5 @@
+.import "SourceHealth.js" as SourceHealth
+
 /**
  * Shared utility functions for AI Usage Monitor QML components.
  */
@@ -323,4 +325,76 @@ function formatResetCountdown(resetAt, nowMs) {
     var diff = ms - now;
     if (diff <= 0) return i18n("Resetting soon");
     return i18n("Resets in %1 (%2)", formatDuration(diff), formatWhen(ms, "relative", null, now));
+}
+
+function sourceRetryText(row, nowMs) {
+    var retryAt = SourceHealth.retryTime(row, row.nextActionKey);
+    return SourceHealth.retryBlocked(retryAt, nowMs)
+        ? i18n("Retry at %1", formatWhen(retryAt, "relative", Qt.locale(), nowMs)) : "";
+}
+
+function sourceObservationText(row, nowMs) {
+    var observation = SourceHealth.dateMilliseconds(row.lastUsableObservationAt);
+    return observation > 0 && observation <= nowMs
+        ? i18n("Last observation: %1", formatWhen(observation, "dateTime", Qt.locale(), nowMs))
+        : "";
+}
+
+function sourceActionLabel(row) {
+    var action = row.nextActionKey || "";
+    switch (action) {
+    case "":
+    case "none":
+    case "wait_for_verification":
+        return "";
+    case "sign_in":
+        return i18n("Open sign-in settings");
+    case "add_credentials":
+        return i18n("Add credential");
+    case "replace_credentials":
+        return i18n("Review credential");
+    case "review_quota":
+        return i18n("Review quota");
+    default:
+        return SourceHealth.refreshAction(action) ? i18n("Refresh")
+            : i18n("Open source settings");
+    }
+}
+
+function sourceAttentionText(row) {
+    switch (row.attentionReasonKey) {
+    case "authentication":
+        return row.nextActionKey === "sign_in"
+            ? i18n("Authentication failed. Sign in to this source.")
+            : i18n("Authentication failed. Review the credentials.");
+    case "needs_configuration":
+    case "configuration":
+        return i18n("Complete this source's configuration.");
+    case "unavailable_locally":
+        return i18n("Install the local tool, then check again.");
+    case "permission":
+        return i18n("This source needs read-only permission.");
+    case "network":
+        return i18n("This source could not connect.");
+    case "timeout":
+        return i18n("The request timed out.");
+    case "rate_limit":
+        return i18n("This source is waiting after a rate limit.");
+    case "quota_exhausted":
+        return i18n("The current quota is exhausted.");
+    case "quota_critical":
+        return i18n("The current quota is nearly exhausted.");
+    case "budget_critical":
+        return i18n("The configured budget has been reached.");
+    case "stale_data":
+        return i18n("The latest data is out of date.");
+    case "quota_warning":
+        return i18n("The current quota is running low.");
+    case "budget_warning":
+        return i18n("Spend is approaching the configured budget.");
+    case "ready_to_verify":
+        return i18n("Run the safe read-only verification.");
+    default:
+        return row.nextActionKey !== "none" ? (row.nextActionText || "") : "";
+    }
 }

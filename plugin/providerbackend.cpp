@@ -536,13 +536,14 @@ void ProviderBackend::setDataQuality(const QString &quality)
     m_dataQuality = normalized.isEmpty() ? QStringLiteral("unknown") : normalized;
 }
 
-void ProviderBackend::setCost(double cost) {
+void ProviderBackend::setCost(double cost, const QString &scope) {
     m_cost = cost;
     m_hasActualCost = true;
     m_isEstimatedCost = false;
     m_costProvenance.clear();
     setCostSource(QStringLiteral("actual_api"));
-    setProviderMetric(MetricKind::Cost, cost, m_currency, m_currency, QStringLiteral("api_key"),
+    setProviderMetric(MetricKind::Cost, cost, m_currency, m_currency,
+                      scope.isEmpty() ? QStringLiteral("api_key") : scope,
                       QStringLiteral("current"), MetricSource::UsageApi, QStringLiteral("actual"));
     checkBudgetLimits();
 }
@@ -1047,15 +1048,16 @@ void ProviderBackend::cancelRefresh()
 {
     const bool hadActiveWork = m_loading || !m_activeReplies.isEmpty();
     ++m_generation;
-    for (QNetworkReply *reply : std::as_const(m_activeReplies)) {
-        if (reply != nullptr && reply->isRunning()) {
-            reply->abort();
-        }
+    QList<QNetworkReply *> replies;
+    replies.swap(m_activeReplies);
+    for (QNetworkReply *reply : std::as_const(replies)) {
         if (reply != nullptr) {
+            if (reply->isRunning()) {
+                reply->abort();
+            }
             reply->deleteLater();
         }
     }
-    m_activeReplies.clear();
     if (hadActiveWork) {
         ++m_cancellationCount;
         Q_EMIT diagnosticsChanged();
@@ -1088,14 +1090,19 @@ void ProviderBackend::beginRefresh()
     m_lastAttempt = QDateTime::currentDateTimeUtc();
     Q_EMIT stateChanged();
 
-    // Abort and clean up any in-flight replies from previous refresh
-    for (QNetworkReply *reply : std::as_const(m_activeReplies)) {
-        if (reply != nullptr && reply->isRunning()) {
-            reply->abort();
+    // Abort and clean up any in-flight replies from previous refresh.
+    // Swap into a local list so synchronous finished() handlers cannot mutate
+    // the container being iterated.
+    QList<QNetworkReply *> replies;
+    replies.swap(m_activeReplies);
+    for (QNetworkReply *reply : std::as_const(replies)) {
+        if (reply != nullptr) {
+            if (reply->isRunning()) {
+                reply->abort();
+            }
+            reply->deleteLater();
         }
-        reply->deleteLater();
     }
-    m_activeReplies.clear();
 }
 
 bool ProviderBackend::isCurrentGeneration(int generation) const

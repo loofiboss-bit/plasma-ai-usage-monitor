@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import subprocess
 import sys
@@ -104,6 +104,33 @@ class CatalogDriftTests(unittest.TestCase):
         self.assertEqual(report["stats"]["actionableReviewItems"], 1)
         self.assertEqual(report["actionableReviewItems"][0]["category"], "stale_source")
 
+    def test_catalog_advance_warning_and_release_boundary(self) -> None:
+        now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        payload = catalog(source_reviewed_at="2026-11-28")
+        payload.update(lastReviewed="2026-11-28", hardExpiresAt="2026-12-05T00:00:00Z")
+        payload["providers"][0]["reviewExpiresAt"] = "2026-12-28"
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write_catalog(Path(directory), payload)
+            warning = drift.audit(path, False, now=now, review_within_days=14)
+            boundary = drift.audit(path, False, now=now, review_within_days=7)
+            later = drift.audit(path, False, now=now + timedelta(seconds=1), review_within_days=7)
+            expired = drift.audit(path, False, now=now + timedelta(days=7), review_within_days=7)
+        self.assertEqual(warning["actionableReviewItems"][0]["category"], "upcoming_expiry")
+        self.assertEqual(boundary["status"], "ok")
+        self.assertEqual(later["status"], "review_required")
+        self.assertEqual(expired["status"], "error")
+
+    def test_capability_review_can_be_due_before_the_catalog(self) -> None:
+        now = datetime(2026, 11, 28, tzinfo=timezone.utc)
+        payload = catalog(source_reviewed_at="2026-11-28")
+        payload.update(lastReviewed="2026-11-28", hardExpiresAt="2026-12-28T00:00:00Z")
+        payload["providers"][0].update(reviewExpiresAt="2026-12-28",
+                                       capabilityReviewExpiresAt="2026-12-01")
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write_catalog(Path(directory), payload)
+            result = drift.audit(path, False, now=now, review_within_days=7)
+        self.assertEqual(result["actionableReviewItems"][0]["label"], "test.capabilityReviewExpiresAt")
+
     def test_transient_network_failures_are_warnings(self) -> None:
         self.assertFalse(drift.network_review_is_actionable("TimeoutError"))
         self.assertFalse(drift.network_review_is_actionable("HTTP 503"))
@@ -129,6 +156,21 @@ class CatalogDriftTests(unittest.TestCase):
 
         self.assertEqual(strict_actionable.returncode, 0)
         self.assertEqual(strict_all_reviews.returncode, 2)
+
+    def test_structural_only_ignores_wall_clock_expiry_but_enforces_90_day_span(self) -> None:
+        payload = catalog(source_reviewed_at="2020-01-01")
+        payload.update(lastReviewed="2020-01-01", hardExpiresAt="2020-03-31T00:00:00Z")
+        payload["providers"][0]["reviewExpiresAt"] = "2020-03-31"
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write_catalog(Path(directory), payload)
+            report = drift.audit(path, False, structural_only=True)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["status"], "ok")
+
+            payload["hardExpiresAt"] = "2020-06-01T00:00:00Z"
+            bad_path = self._write_catalog(Path(directory), payload)
+            bad_report = drift.audit(bad_path, False, structural_only=True)
+            self.assertTrue(any("0..90 days" in err for err in bad_report["errors"]))
 
     @staticmethod
     def _write_catalog(directory: Path, payload: dict) -> Path:

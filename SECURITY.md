@@ -20,12 +20,11 @@ The project aims to acknowledge reports within 48 hours. Fix timing depends on s
 
 | Release line | Security updates |
 | --- | --- |
-| 26.x | Supported |
-| 25.x and older | Upgrade to the current published release |
+| 27.x | Supported |
+| 26.x and older | Upgrade to the current published release |
 
-25.0.0 currently describes supported candidate source, not a published package.
-Until publication, 24.2.0 remains the current published release and its security
-reports are accepted.
+27.0.0 is the current source candidate. Security reports for the latest
+published 26.x package are accepted during candidate qualification.
 
 ## In scope
 

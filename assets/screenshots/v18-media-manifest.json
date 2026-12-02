@@ -1,131 +1,131 @@
 {
-  "version": "26.0.0",
-  "sessionId": "7e48f107-e271-4f7e-8c75-0be3bc0d7730",
+  "version": "27.0.0",
+  "sessionId": "ff579249-c62b-4bba-a680-a5e403b44558",
   "fixtureSha256": "d938f1c179f0af4b10a79997036862a3cf7271395282c7bcc531934218d5789b",
-  "sourceTreeSha256": "4d5c69f33291e0816a99bd328c6fcb02308369cfdccc3282964c2994828ff55a",
-  "archiveSourceTreeSha256": "4d5c69f33291e0816a99bd328c6fcb02308369cfdccc3282964c2994828ff55a",
-  "sourceTreeCommit": "bbb616f24245dc0ab5613f259a5a29dd96156b29",
-  "sourceTreeMode": "filesystem-release-candidate",
+  "sourceTreeSha256": "eb963a6c8fd60fdff4925985b08efedb9fc8dc8ee15a27592bec1dad96a8e63e",
+  "archiveSourceTreeSha256": "eb963a6c8fd60fdff4925985b08efedb9fc8dc8ee15a27592bec1dad96a8e63e",
+  "sourceTreeCommit": "f4033b282496803630c4ba8565af45c05dd7d7cc",
+  "sourceTreeMode": "git-commit",
   "plasmaSession": "Fedora KDE Plasma",
   "theme": "Breeze Dark",
   "environment": "isolated demo user",
-  "captureCommit": "bbb616f24245dc0ab5613f259a5a29dd96156b29",
-  "capturedAt": "2026-11-05T18:25:24Z",
-  "plasmaVersion": "6.8.2",
+  "captureCommit": "f4033b282496803630c4ba8565af45c05dd7d7cc",
+  "capturedAt": "2026-12-02T10:56:28Z",
+  "plasmaVersion": "6.8.3",
   "scale": "100%",
   "captureEvidence": {
     "overview-popup.png": {
-      "pid": 46676,
-      "windowId": "{420d3186-af52-4efc-88dc-71c3526eaa76}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 0 \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 1180 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 46676 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{420d3186-af52-4efc-88dc-71c3526eaa76}\" \"width\" d 896 \"x\" d 512 \"y\" d 10",
+      "pid": 248939,
+      "windowId": "{e6736604-2bf4-425d-a7d3-4019b95f2055}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 0 \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 1180 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 248939 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{e6736604-2bf4-425d-a7d3-4019b95f2055}\" \"width\" d 896 \"x\" d 512 \"y\" d 10",
       "marker": "Overview view ready",
-      "markerBefore": "accessible_ready_ms=1966 pid=46676 window='AI Usage Monitor' marker='Overview view ready'",
-      "markerAfter": "accessible_ready_ms=14 pid=46676 window='AI Usage Monitor' marker='Overview view ready'"
+      "markerBefore": "accessible_ready_ms=26 pid=248939 window='AI Usage Monitor' marker='Overview view ready'",
+      "markerAfter": "accessible_ready_ms=19 pid=248939 window='AI Usage Monitor' marker='Overview view ready'"
     },
     "attention-state.png": {
-      "pid": 47177,
-      "windowId": "{6d60be0d-21d6-43be-a029-bfb93fe01927}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 47177 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{6d60be0d-21d6-43be-a029-bfb93fe01927}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249080,
+      "windowId": "{cbf601b9-6cf7-4d46-88cf-1994fc108973}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249080 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{cbf601b9-6cf7-4d46-88cf-1994fc108973}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Overview view ready",
-      "markerBefore": "accessible_ready_ms=21 pid=47177 window='AI Usage Monitor' marker='Overview view ready'",
-      "markerAfter": "accessible_ready_ms=17 pid=47177 window='AI Usage Monitor' marker='Overview view ready'"
+      "markerBefore": "accessible_ready_ms=17 pid=249080 window='AI Usage Monitor' marker='Overview view ready'",
+      "markerAfter": "accessible_ready_ms=10 pid=249080 window='AI Usage Monitor' marker='Overview view ready'"
     },
     "source-detail.png": {
-      "pid": 47325,
-      "windowId": "{ba473ba3-9e0a-4b70-abdf-f539b890571f}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 47325 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{ba473ba3-9e0a-4b70-abdf-f539b890571f}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249159,
+      "windowId": "{dffe97eb-d149-451d-b199-dfb35d1edb43}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249159 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{dffe97eb-d149-451d-b199-dfb35d1edb43}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Back to source list",
-      "markerBefore": "accessible_ready_ms=15 pid=47325 window='AI Usage Monitor' marker='Back to source list'",
-      "markerAfter": "accessible_ready_ms=17 pid=47325 window='AI Usage Monitor' marker='Back to source list'"
+      "markerBefore": "accessible_ready_ms=10 pid=249159 window='AI Usage Monitor' marker='Back to source list'",
+      "markerAfter": "accessible_ready_ms=10 pid=249159 window='AI Usage Monitor' marker='Back to source list'"
     },
     "coding-sessions-detail.png": {
-      "pid": 47592,
-      "windowId": "{55fc3441-9ad4-45de-8195-adcdd404c17e}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 47592 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{55fc3441-9ad4-45de-8195-adcdd404c17e}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249229,
+      "windowId": "{7531f77b-f0bf-49b3-8097-52dd031aa058}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249229 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{7531f77b-f0bf-49b3-8097-52dd031aa058}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Back to source list",
-      "markerBefore": "accessible_ready_ms=14 pid=47592 window='AI Usage Monitor' marker='Back to source list'",
-      "markerAfter": "accessible_ready_ms=16 pid=47592 window='AI Usage Monitor' marker='Back to source list'"
+      "markerBefore": "accessible_ready_ms=8 pid=249229 window='AI Usage Monitor' marker='Back to source list'",
+      "markerAfter": "accessible_ready_ms=9 pid=249229 window='AI Usage Monitor' marker='Back to source list'"
     },
     "history-gap.png": {
-      "pid": 48224,
-      "windowId": "{7efdcb38-482f-47b7-9683-b79e19ba26e6}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 48224 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{7efdcb38-482f-47b7-9683-b79e19ba26e6}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249309,
+      "windowId": "{8ef243a7-9bc0-49e0-95ae-5b3e326dd2ea}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249309 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{8ef243a7-9bc0-49e0-95ae-5b3e326dd2ea}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "History view ready",
-      "markerBefore": "accessible_ready_ms=15 pid=48224 window='AI Usage Monitor' marker='History view ready'",
-      "markerAfter": "accessible_ready_ms=22 pid=48224 window='AI Usage Monitor' marker='History view ready'"
+      "markerBefore": "accessible_ready_ms=10 pid=249309 window='AI Usage Monitor' marker='History view ready'",
+      "markerAfter": "accessible_ready_ms=8 pid=249309 window='AI Usage Monitor' marker='History view ready'"
     },
     "coding-sessions-history.png": {
-      "pid": 48632,
-      "windowId": "{6b0e3f84-55c0-4c3a-9f01-ca33de7bc5a8}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 48632 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{6b0e3f84-55c0-4c3a-9f01-ca33de7bc5a8}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249385,
+      "windowId": "{10799146-8a69-497a-b4bb-427d96838b5d}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249385 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{10799146-8a69-497a-b4bb-427d96838b5d}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "History view ready",
-      "markerBefore": "accessible_ready_ms=511 pid=48632 window='AI Usage Monitor' marker='History view ready'",
-      "markerAfter": "accessible_ready_ms=24 pid=48632 window='AI Usage Monitor' marker='History view ready'"
+      "markerBefore": "accessible_ready_ms=10 pid=249385 window='AI Usage Monitor' marker='History view ready'",
+      "markerAfter": "accessible_ready_ms=9 pid=249385 window='AI Usage Monitor' marker='History view ready'"
     },
     "coding-sessions-comparison.png": {
-      "pid": 48979,
-      "windowId": "{ffd37a11-94fe-4c70-b609-6b72fec1f5e3}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 48979 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{ffd37a11-94fe-4c70-b609-6b72fec1f5e3}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249503,
+      "windowId": "{18cbf551-cd3c-49a1-9b93-350d2e063272}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249503 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{18cbf551-cd3c-49a1-9b93-350d2e063272}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Insights view ready",
-      "markerBefore": "accessible_ready_ms=14 pid=48979 window='AI Usage Monitor' marker='Insights view ready'",
-      "markerAfter": "accessible_ready_ms=18 pid=48979 window='AI Usage Monitor' marker='Insights view ready'"
+      "markerBefore": "accessible_ready_ms=9 pid=249503 window='AI Usage Monitor' marker='Insights view ready'",
+      "markerAfter": "accessible_ready_ms=9 pid=249503 window='AI Usage Monitor' marker='Insights view ready'"
     },
     "analyst-sufficient.png": {
-      "pid": 49268,
-      "windowId": "{aeae0c4e-df40-40c8-825a-5a2d2707bb27}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 49268 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{aeae0c4e-df40-40c8-825a-5a2d2707bb27}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249599,
+      "windowId": "{f96689f2-9813-494b-83d4-427cd1b88e0d}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249599 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{f96689f2-9813-494b-83d4-427cd1b88e0d}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Insights view ready",
-      "markerBefore": "accessible_ready_ms=117 pid=49268 window='AI Usage Monitor' marker='Insights view ready'",
-      "markerAfter": "accessible_ready_ms=14 pid=49268 window='AI Usage Monitor' marker='Insights view ready'"
+      "markerBefore": "accessible_ready_ms=10 pid=249599 window='AI Usage Monitor' marker='Insights view ready'",
+      "markerAfter": "accessible_ready_ms=9 pid=249599 window='AI Usage Monitor' marker='Insights view ready'"
     },
     "analyst-insufficient.png": {
-      "pid": 49895,
-      "windowId": "{88f272dc-e434-4c62-86ed-dce8aec10ccd}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 49895 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{88f272dc-e434-4c62-86ed-dce8aec10ccd}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249673,
+      "windowId": "{df9ecaf2-74e0-4acb-8e0c-be54ada0cb52}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249673 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{df9ecaf2-74e0-4acb-8e0c-be54ada0cb52}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Insights view ready",
-      "markerBefore": "accessible_ready_ms=9 pid=49895 window='AI Usage Monitor' marker='Insights view ready'",
-      "markerAfter": "accessible_ready_ms=13 pid=49895 window='AI Usage Monitor' marker='Insights view ready'"
+      "markerBefore": "accessible_ready_ms=10 pid=249673 window='AI Usage Monitor' marker='Insights view ready'",
+      "markerAfter": "accessible_ready_ms=11 pid=249673 window='AI Usage Monitor' marker='Insights view ready'"
     },
     "guided-first-success.png": {
-      "pid": 50137,
-      "windowId": "{f11c3095-5832-4477-94fe-48ea36cd6b4c}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 50137 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{f11c3095-5832-4477-94fe-48ea36cd6b4c}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249751,
+      "windowId": "{393d16e2-61a6-425d-a680-579969015e49}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249751 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{393d16e2-61a6-425d-a680-579969015e49}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Guided first success",
-      "markerBefore": "accessible_ready_ms=17 pid=50137 window='AI Usage Monitor' marker='Guided first success'",
-      "markerAfter": "accessible_ready_ms=17 pid=50137 window='AI Usage Monitor' marker='Guided first success'"
+      "markerBefore": "accessible_ready_ms=4447 pid=249751 window='AI Usage Monitor' marker='Guided first success'",
+      "markerAfter": "accessible_ready_ms=9 pid=249751 window='AI Usage Monitor' marker='Guided first success'"
     },
     "provider-settings.png": {
-      "pid": 50383,
-      "windowId": "{cea8a765-6f55-4b38-b048-9cc9b5616176}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor Settings\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 50383 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{cea8a765-6f55-4b38-b048-9cc9b5616176}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249828,
+      "windowId": "{1b3991cb-deab-41bc-835f-d375f33b71a5}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor Settings\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249828 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{1b3991cb-deab-41bc-835f-d375f33b71a5}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Sources",
-      "markerBefore": "accessible_ready_ms=26 pid=50383 window='AI Usage Monitor Settings' marker='Sources'",
-      "markerAfter": "accessible_ready_ms=27 pid=50383 window='AI Usage Monitor Settings' marker='Sources'"
+      "markerBefore": "accessible_ready_ms=270 pid=249828 window='AI Usage Monitor Settings' marker='Sources'",
+      "markerAfter": "accessible_ready_ms=34 pid=249828 window='AI Usage Monitor Settings' marker='Sources'"
     },
     "budget-control.png": {
-      "pid": 50977,
-      "windowId": "{ddf403a5-f910-4df1-8185-ec9f0e981aac}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor Settings\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 50977 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{ddf403a5-f910-4df1-8185-ec9f0e981aac}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 249980,
+      "windowId": "{81c5a775-063f-45d2-9ea7-3c66b887097a}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor Settings\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 249980 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{81c5a775-063f-45d2-9ea7-3c66b887097a}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "Budget Control",
-      "markerBefore": "accessible_ready_ms=46 pid=50977 window='AI Usage Monitor Settings' marker='Budget Control'",
-      "markerAfter": "accessible_ready_ms=39 pid=50977 window='AI Usage Monitor Settings' marker='Budget Control'"
+      "markerBefore": "accessible_ready_ms=34 pid=249980 window='AI Usage Monitor Settings' marker='Budget Control'",
+      "markerAfter": "accessible_ready_ms=33 pid=249980 window='AI Usage Monitor Settings' marker='Budget Control'"
     },
     "plugin-recovery.png": {
-      "pid": 51318,
-      "windowId": "{224a66a0-e052-44b5-a7e5-c59c4e0ac8b4}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 51318 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{224a66a0-e052-44b5-a7e5-c59c4e0ac8b4}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
+      "pid": 250086,
+      "windowId": "{7b541ace-48cf-479c-96ed-6de96c840779}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"AI Usage Monitor\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"org.kde.plasmawindowed\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 900 \"keepAbove\" b true \"keepBelow\" b false \"layer\" i 3 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 250086 \"resourceClass\" s \"org.kde.plasmawindowed\" \"resourceName\" s \"plasmawindowed\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{7b541ace-48cf-479c-96ed-6de96c840779}\" \"width\" d 1600 \"x\" d 160 \"y\" d 150",
       "marker": "The native plugin is older than the widget",
-      "markerBefore": "accessible_ready_ms=4 pid=51318 window='AI Usage Monitor' marker='The native plugin is older than the widget'",
-      "markerAfter": "accessible_ready_ms=3 pid=51318 window='AI Usage Monitor' marker='The native plugin is older than the widget'"
+      "markerBefore": "accessible_ready_ms=2 pid=250086 window='AI Usage Monitor' marker='The native plugin is older than the widget'",
+      "markerAfter": "accessible_ready_ms=3 pid=250086 window='AI Usage Monitor' marker='The native plugin is older than the widget'"
     },
     "panel-lowest-quota.png": {
-      "pid": 51890,
-      "accessiblePid": 51929,
-      "windowId": "{11f10fc9-6089-4f25-a437-b7bf10184f08}",
-      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"KDE Wayland Compositor WL-0 \\342\\200\\224 Press right control key to grab pointer\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"\" \"desktops\" as 1 \"1b7602f4-e6c5-44a8-8f1a-1dffd740f20f\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 940 \"keepAbove\" b false \"keepBelow\" b false \"layer\" i 2 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 51890 \"resourceClass\" s \"\" \"resourceName\" s \"\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{11f10fc9-6089-4f25-a437-b7bf10184f08}\" \"width\" d 1612 \"x\" d 154 \"y\" d 130",
+      "pid": 250189,
+      "accessiblePid": 250231,
+      "windowId": "{bdfba10c-5b0d-42ee-8ded-40697db79786}",
+      "windowIdentity": "a{sv} 30 \"activities\" as 1 \"ee41292c-3db9-4fa7-8b14-8d40911078b8\" \"caption\" s \"KDE Wayland Compositor WL-0 \\342\\200\\224 Press right control key to grab pointer\" \"clientMachine\" s \"\" \"decorationPolicy\" i 1 \"desktopFile\" s \"\" \"desktops\" as 1 \"f41b43ad-3db9-48f4-8964-4b8a88928ba2\" \"excludeFromCapture\" b false \"fullscreen\" b false \"hasTransientParent\" b false \"height\" d 938 \"keepAbove\" b false \"keepBelow\" b false \"layer\" i 2 \"localhost\" b true \"maximizeHorizontal\" i 0 \"maximizeVertical\" i 0 \"minimized\" b false \"noBorder\" b false \"pid\" i 250189 \"resourceClass\" s \"kwin_wayland\" \"resourceName\" s \"kwin_wayland\" \"role\" s \"\" \"skipPager\" b false \"skipSwitcher\" b false \"skipTaskbar\" b false \"type\" i 0 \"uuid\" s \"{bdfba10c-5b0d-42ee-8ded-40697db79786}\" \"width\" d 1608 \"x\" d 156 \"y\" d 131",
       "marker": "AI Usage Monitor:",
-      "markerBefore": "accessible_ready_ms=3475 pid=51929 window='' marker='AI Usage Monitor:'",
-      "markerAfter": "accessible_ready_ms=12 pid=51929 window='' marker='AI Usage Monitor:'"
+      "markerBefore": "accessible_ready_ms=2596 pid=250231 window='' marker='AI Usage Monitor:'",
+      "markerAfter": "accessible_ready_ms=15 pid=250231 window='' marker='AI Usage Monitor:'"
     }
   },
   "scenarios": {
@@ -145,19 +145,19 @@
     "panel-lowest-quota.png": "media-panel"
   },
   "assets": {
-    "overview-popup.png": "b2da0d51e483b02b046e81437f86cea2a779c4549e9d8164ebf2c7249f371f3d",
-    "attention-state.png": "3a9a73a29c20b3ecb6fad08f7ae67d80767ec5267c3cfef8eebc01bbe19d0ca2",
-    "source-detail.png": "2df79908809f169a72f2e718f0a662ab4f9b2fc14d09bfe4ce44b76a5e9d1ce4",
-    "history-gap.png": "b5ec5fc323b487eb44707ef4ea069b2b94352b9c44166f08592c25998bcca943",
-    "analyst-sufficient.png": "fa08660f7410abe37998b3c4289cbd4cfe1fa9b911d7bf988af438df2ceb18a4",
-    "analyst-insufficient.png": "9c5d1764391565f7e9bd59fd1e1665433ec82d73186ca20ac4c0de16f60ed44c",
-    "guided-first-success.png": "2725bf74c8489e606c3e31ba9c672ee2d2f2770747193f0780536aabb4f0d92f",
-    "provider-settings.png": "5a687d9a7e5feae967e1cb8975901a1b17d92364d227fb400f3eb3c49b4fb013",
-    "budget-control.png": "72e3a04188cbb51a273696018ab4a11f99ccbc8acc535c82d6286a82fa35e9ea",
-    "plugin-recovery.png": "c77e9c5f46e07365e2eee53f06f94e14ee203977ae133479d7816ad59f0a142a",
-    "panel-lowest-quota.png": "d223a270c1886936764e2f6d7bf450db3aa961da45f57348c9a27947643b05a4",
-    "coding-sessions-detail.png": "5f2eece3da178dc749d2bb4a081195f197c20bdbc54738ee02316065eec5986c",
-    "coding-sessions-history.png": "b5133cee12bca2465a63ad12da48ae836803c79417170de5e3cf86f1495b135a",
-    "coding-sessions-comparison.png": "94a5d4ddecbf5347e7efc3834f8442f1f7529d3f0086c913d45e6f602590c97f"
+    "overview-popup.png": "9e5a208e27ad7407c1a707e99f883ea778a51e7c4d0c9a6c8284c6c6a49a9965",
+    "attention-state.png": "3dbb2577ddc4ff419f5c53ed76a79c8d89670855551fef9b2a3d7f0f8eaeeaa6",
+    "source-detail.png": "7ed8cc293d45f543521d20091891e89177509a3cc5703b63d60d8b4032f46f89",
+    "history-gap.png": "68bcd37ff2922d3b61e6b3dc1736ec7c0552c5386297ab80aef28c44e2c252e2",
+    "analyst-sufficient.png": "bde469dee95033175b629bd5cafec200b7cc6b461d79c33f28eabf35ce3c82c7",
+    "analyst-insufficient.png": "57c127e17d7d8ae0a6afaa5a9caeac14e9685ea20e884c9a0aa391c82b5eae93",
+    "guided-first-success.png": "5cb43f2e4e485e6300e5b2410ea8dab3ea3161a8f1ea2ca7ba36620afe55a4a4",
+    "provider-settings.png": "aa244cde407827ee84df63054a4b0d376632705abc8c87834406c8b325c5072d",
+    "budget-control.png": "48762a999cf269793e563ef0a14df03c3f5b8b924d8ff83ebb021baa89593847",
+    "plugin-recovery.png": "95f8c4e92bfb1b364065a54ee1c390f2880eca9643ee1b7c5fe52b714ce23cf6",
+    "panel-lowest-quota.png": "af87e8eff1a7b09a3815405bda74fe98eda4d8420058d73c078cea4c7cff88ec",
+    "coding-sessions-detail.png": "d0dc0b023cdce5fea4224516dd2d6ada175ee9158dd4e0959202221937df14b6",
+    "coding-sessions-history.png": "e8e4ed1cbf61dcca4591af3fb9da03c5c431ea85460333af4ee3d7de72bfc597",
+    "coding-sessions-comparison.png": "1009187471130d80fb0bb55b8047315a6b4ec105ce5a2cc1318630532e600efc"
   }
 }

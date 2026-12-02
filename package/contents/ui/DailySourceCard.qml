@@ -13,6 +13,12 @@ QQC2.ItemDelegate {
     required property var row
     property string sessionActivityText: ""
     property bool favorite: false
+    property double nowMs: Date.now()
+    property string attentionReasonText: ""
+    readonly property string observationText: Utils.sourceObservationText(row, nowMs)
+    readonly property string retryText: Utils.sourceRetryText(row, nowMs)
+    readonly property string recoveryAction: attentionReasonText !== ""
+        && row.nextActionKey !== "review_quota" ? Utils.sourceActionLabel(row) : ""
     signal favoriteToggled(string stableId)
     signal actionRequested(string stableId, string actionKey, string sourceKind)
     signal sourceRequested(string stableId)
@@ -23,9 +29,9 @@ QQC2.ItemDelegate {
     Accessible.name: row.displayName + ". " + attentionText() + stateText()
         + ". " + metricText() + ". " + sessionActivityText
         + ". " + i18n("Open source details")
-    Accessible.description: exactMetricText()
+    Accessible.description: contextText()
     QQC2.ToolTip.visible: hovered || activeFocus
-    QQC2.ToolTip.text: exactMetricText()
+    QQC2.ToolTip.text: contextText()
     onClicked: sourceRequested(row.stableId)
 
     background: Rectangle {
@@ -45,8 +51,13 @@ QQC2.ItemDelegate {
             icon.name: card.favorite ? "rating" : "rating-unrated"
             checkable: true
             checked: card.favorite
+            activeFocusOnTab: true
             Accessible.name: card.favorite ? i18n("Remove %1 from favorites", card.row.displayName)
                 : i18n("Add %1 to favorites", card.row.displayName)
+            QQC2.ToolTip.text: card.favorite ? i18n("Remove from favorites")
+                : i18n("Pin to favorites")
+            QQC2.ToolTip.visible: hovered || activeFocus
+            QQC2.ToolTip.delay: 500
             onClicked: card.favoriteToggled(card.row.stableId)
         }
         Kirigami.Icon {
@@ -89,67 +100,39 @@ QQC2.ItemDelegate {
                 }
                 PlasmaComponents.Label {
                     Layout.fillWidth: true
+                    visible: text !== ""
+                    text: card.attentionReasonText
+                    wrapMode: Text.WordWrap
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: card.observationText
+                    color: Kirigami.Theme.disabledTextColor
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    wrapMode: Text.WordWrap
+                }
+                PlasmaComponents.Button {
+                    objectName: "sourceRecoveryAction"
+                    Layout.maximumWidth: parent.width
+                    visible: card.recoveryAction !== ""
+                    enabled: card.retryText === ""
+                    text: card.retryText || card.recoveryAction
+                    Accessible.name: i18n("%1: %2", card.row.displayName, text)
+                    onClicked: {
+                        if (enabled)
+                            card.actionRequested(card.row.stableId,
+                                card.row.nextActionKey, card.row.sourceKind);
+                    }
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
                     visible: card.sessionActivityText !== ""
                     text: card.sessionActivityText
                     color: Kirigami.Theme.disabledTextColor
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     wrapMode: Text.WordWrap
-                }
-
-                ColumnLayout {
-                    objectName: "sourceCardQuotaWindows"
-                    Layout.fillWidth: true
-                    Layout.topMargin: Kirigami.Units.smallSpacing / 2
-                    spacing: Kirigami.Units.smallSpacing / 2
-                    visible: card.extraQuotaWindows().length > 0
-
-                    Repeater {
-                        model: card.extraQuotaWindows()
-
-                        RowLayout {
-                            id: quotaWindowItem
-                            required property var modelData
-                            Layout.fillWidth: true
-                            spacing: Kirigami.Units.smallSpacing
-
-                            PlasmaComponents.Label {
-                                text: quotaWindowItem.modelData.label
-                                color: Kirigami.Theme.disabledTextColor
-                                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                                elide: Text.ElideRight
-                                Layout.preferredWidth: Kirigami.Units.gridUnit * 5
-                                Layout.minimumWidth: Kirigami.Units.gridUnit * 3
-                            }
-
-                            Rectangle {
-                                Layout.preferredWidth: Kirigami.Units.gridUnit * 3.5
-                                Layout.preferredHeight: Math.max(4, Math.round(Kirigami.Units.smallSpacing * 1.2))
-                                radius: height / 2
-                                color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
-
-                                Rectangle {
-                                    width: Math.round(parent.width * Math.max(0, Math.min(100, quotaWindowItem.modelData.percentRemaining)) / 100)
-                                    height: parent.height
-                                    radius: parent.radius
-                                    color: quotaWindowItem.modelData.percentRemaining <= 10
-                                        ? Kirigami.Theme.negativeTextColor
-                                        : quotaWindowItem.modelData.percentRemaining <= 25
-                                          ? Kirigami.Theme.neutralTextColor
-                                          : Kirigami.Theme.positiveTextColor
-                                }
-                            }
-
-                            PlasmaComponents.Label {
-                                Layout.fillWidth: true
-                                text: quotaWindowItem.modelData.resetText !== ""
-                                    ? i18n("%1% · %2", quotaWindowItem.modelData.percentRemaining, quotaWindowItem.modelData.resetText)
-                                    : i18n("%1% left", quotaWindowItem.modelData.percentRemaining)
-                                color: Kirigami.Theme.disabledTextColor
-                                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
                 }
             }
 
@@ -190,6 +173,68 @@ QQC2.ItemDelegate {
                     horizontalAlignment: card.width >= Kirigami.Units.gridUnit * 24
                         ? Text.AlignRight : Text.AlignLeft
                     wrapMode: Text.WordWrap
+                }
+            }
+
+            ColumnLayout {
+                objectName: "sourceCardQuotaWindows"
+                Layout.fillWidth: true
+                Layout.columnSpan: metricsGrid.columns
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.smallSpacing / 2
+                visible: card.extraQuotaWindows().length > 0
+
+                Repeater {
+                    model: card.extraQuotaWindows()
+
+                    GridLayout {
+                        id: quotaWindowItem
+                        required property var modelData
+                        readonly property bool narrow: card.width < Kirigami.Units.gridUnit * 22
+                        Layout.fillWidth: true
+                        columns: narrow ? 2 : 3
+                        columnSpacing: Kirigami.Units.smallSpacing
+                        rowSpacing: 2
+
+                        PlasmaComponents.Label {
+                            text: quotaWindowItem.modelData.label
+                            color: Kirigami.Theme.disabledTextColor
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            elide: Text.ElideRight
+                            Layout.fillWidth: quotaWindowItem.narrow
+                            Layout.preferredWidth: quotaWindowItem.narrow ? -1 : Kirigami.Units.gridUnit * 8.5
+                            Layout.minimumWidth: Kirigami.Units.gridUnit * 4
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 3.5
+                            Layout.preferredHeight: Math.max(4, Math.round(Kirigami.Units.smallSpacing * 1.2))
+                            radius: height / 2
+                            color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
+
+                            Rectangle {
+                                width: Math.round(parent.width * Math.max(0, Math.min(100, quotaWindowItem.modelData.percentRemaining)) / 100)
+                                height: parent.height
+                                radius: parent.radius
+                                color: quotaWindowItem.modelData.percentRemaining <= 10
+                                    ? Kirigami.Theme.negativeTextColor
+                                    : quotaWindowItem.modelData.percentRemaining <= 25
+                                      ? Kirigami.Theme.neutralTextColor
+                                      : Kirigami.Theme.positiveTextColor
+                            }
+                        }
+
+                        PlasmaComponents.Label {
+                            Layout.fillWidth: true
+                            Layout.columnSpan: quotaWindowItem.narrow ? 2 : 1
+                            text: quotaWindowItem.modelData.resetText !== ""
+                                ? i18n("%1% · %2", quotaWindowItem.modelData.percentRemaining, quotaWindowItem.modelData.resetText)
+                                : i18n("%1% left", quotaWindowItem.modelData.percentRemaining)
+                            color: Kirigami.Theme.disabledTextColor
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            elide: Text.ElideRight
+                        }
+                    }
                 }
             }
         }
@@ -292,6 +337,11 @@ QQC2.ItemDelegate {
         return value.toLocaleString(Qt.locale());
     }
 
+    function contextText() {
+        return [exactMetricText(), attentionReasonText, observationText, retryText]
+            .filter(function(text) { return text !== ""; }).join(i18n(" · "));
+    }
+
     function exactMetricText() {
         if (row.primaryMetricAvailable !== true
                 || row.primaryMetricValue === null
@@ -316,7 +366,7 @@ QQC2.ItemDelegate {
             return i18n("No value reported");
         }
         if (row.primaryMetricUnit === "percent_remaining" && row.resetAt) {
-            var reset = Utils.formatResetCountdown(row.resetAt);
+            var reset = Utils.formatResetCountdown(row.resetAt, card.nowMs);
             if (reset !== "")
                 return (row.primaryMetricWindow || i18n("Current window"))
                     + i18n(" · %1", reset);
@@ -350,7 +400,7 @@ QQC2.ItemDelegate {
             valid.push({
                 label: w.window || w.label || w.kind || i18n("Window"),
                 percentRemaining: Math.round(remaining),
-                resetText: w.resetAt ? Utils.formatResetCountdown(w.resetAt) : ""
+                resetText: w.resetAt ? Utils.formatResetCountdown(w.resetAt, card.nowMs) : ""
             });
             if (valid.length >= 3) break;
         }

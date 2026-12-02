@@ -240,7 +240,7 @@ QVariantMap SubscriptionPlanCatalog::evaluateEvidence(QVariantMap entry,
     validSources &= url.scheme() == "https" && !url.host().isEmpty() &&
                     !source.value("label").toString().isEmpty() &&
                     sourceDate.isValid() && sourceDate <= reviewed &&
-                    sourceDate.daysTo(expires) <= 30;
+                    sourceDate.daysTo(expires) <= 90;
   }
   bool validNumbers = true;
   for (const QString &key :
@@ -267,7 +267,7 @@ QVariantMap SubscriptionPlanCatalog::evaluateEvidence(QVariantMap entry,
     state = QStringLiteral("unreviewed");
   else if (!today.isValid() || !reviewed.isValid() || !effective.isValid() ||
            !expires.isValid() || expires < reviewed || expires < effective ||
-           reviewed.daysTo(expires) > 30 || !validSources || !validNumbers)
+           reviewed.daysTo(expires) > 90 || !validSources || !validNumbers)
     state = QStringLiteral("invalid");
   else if (today < effective || today < reviewed)
     state = QStringLiteral("not_yet_effective");
@@ -277,9 +277,14 @@ QVariantMap SubscriptionPlanCatalog::evaluateEvidence(QVariantMap entry,
            evidence.value("needsManualReview").toBool() ||
            evidence.value("archived").toBool())
     state = QStringLiteral("unreviewed");
+  else if (reviewed.daysTo(today) > 30)
+    state = QStringLiteral("stale");
+  const bool isUsable = (state == QLatin1String("current") ||
+                         state == QLatin1String("stale"));
   entry.insert("evidenceState", state);
-  entry.insert("available", state == "current");
-  if (state != "current") {
+  entry.insert("stale", state == QLatin1String("stale"));
+  entry.insert("available", isUsable);
+  if (!isUsable) {
     for (const QString &key :
          {QStringLiteral("amount"), QStringLiteral("rangeMin"),
           QStringLiteral("rangeMax"), QStringLiteral("limit"),
@@ -305,7 +310,9 @@ QVariantList SubscriptionPlanCatalog::evidenceReviewItems() const {
         for (const QVariant &value : entries) {
           const QVariantMap entry =
               evaluateEvidence(value.toMap(), QDate::currentDate());
-          if (entry.value("available").toBool() ||
+          const QString evState = entry.value("evidenceState").toString();
+          if ((entry.value("available").toBool() &&
+               evState != QLatin1String("stale")) ||
               entry.value("evidence").toMap().value("archived").toBool())
             continue;
           result.append(QVariantMap{

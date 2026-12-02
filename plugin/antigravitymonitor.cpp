@@ -7,14 +7,19 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QMetaObject>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPointer>
 #include <QRegularExpression>
 #include <QSet>
 #include <QSslCertificate>
@@ -23,6 +28,7 @@
 #include <QStandardPaths>
 #include <QTimeZone>
 #include <QUrl>
+#include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
 #include <cmath>
@@ -731,6 +737,7 @@ QStringList AntigravityMonitor::installationCandidates(const QString &homePath)
         QStringLiteral("/usr/share/antigravity/resources/app/extensions/antigravity/bin/"
                        "language_server_linux_x64"),
         QDir(homePath).filePath(QStringLiteral(".local/opt/antigravity/resources/bin/language_server")),
+        QDir(homePath).filePath(QStringLiteral(".local/opt/antigravity/antigravity.AppImage")),
     };
 }
 
@@ -749,12 +756,30 @@ QByteArray AntigravityMonitor::certificateForExecutable(const QString &executabl
 {
     if (executable.isEmpty())
         return {};
-    const QDir binDirectory = QFileInfo(executable).absoluteDir();
+    const QFileInfo executableInfo(executable);
+    const QDir binDirectory = executableInfo.absoluteDir();
     const QString certificatePath =
         QFileInfo(binDirectory.filePath(QStringLiteral("../dist/languageServer/cert.pem"))).canonicalFilePath();
     QFile certificateFile(certificatePath);
     if (!certificatePath.isEmpty() && certificateFile.open(QIODevice::ReadOnly) && certificateFile.size() <= 64 * 1024)
         return certificateFile.readAll();
+
+    struct CachedCertificate
+    {
+        qint64 size = 0;
+        qint64 mtimeMsUtc = 0;
+        QByteArray pem;
+    };
+    static QMutex cacheMutex;
+    static QHash<QString, CachedCertificate> certCache;
+    const qint64 execSize = executableInfo.size();
+    const qint64 execMtimeMs = executableInfo.lastModified().toUTC().toMSecsSinceEpoch();
+    {
+        QMutexLocker lock(&cacheMutex);
+        const auto it = certCache.constFind(executable);
+        if (it != certCache.constEnd() && it->size == execSize && it->mtimeMsUtc == execMtimeMs)
+            return it->pem;
+    }
 
     // Antigravity 2.x bundles its loopback-only TLS certificate in the Go
     // language-server binary instead of installing a separate cert.pem.
@@ -810,6 +835,11 @@ QByteArray AntigravityMonitor::certificateForExecutable(const QString &executabl
         offset = end + endMarker.size();
     }
     binary.unmap(mapped);
+    if (!certificateData.isEmpty())
+    {
+        QMutexLocker lock(&cacheMutex);
+        certCache.insert(executable, CachedCertificate{execSize, execMtimeMs, certificateData});
+    }
     return certificateData;
 }
 
@@ -870,7 +900,7 @@ QList<quint16> AntigravityMonitor::listeningLoopbackPorts(qint64 pid)
     return result;
 }
 
-QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromDiscoveryFiles() const
+QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromDiscoveryFiles()
 {
     QList<Endpoint> endpoints;
     const quint32 owner = static_cast<quint32>(::geteuid());
@@ -879,7 +909,8 @@ QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromDiscoveryFi
     for (const QString &appDataDirectory : appDataDirectories)
     {
         const QDir daemon(gemini.filePath(appDataDirectory + QStringLiteral("/daemon")));
-        const QFileInfoList files = daemon.entryInfoList({QStringLiteral("ls_*.json")}, QDir::Files, QDir::Time);
+        const QFileInfoList files = daemon.entryInfoList(
+            {QStringLiteral("ls_*.json"), QStringLiteral("hub_*.json")}, QDir::Files, QDir::Time);
         for (const QFileInfo &file : files)
         {
             QVariantMap object;
@@ -905,7 +936,7 @@ QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromDiscoveryFi
     return endpoints;
 }
 
-QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromProcesses() const
+QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromProcesses()
 {
     QList<Endpoint> endpoints;
     const quint32 owner = static_cast<quint32>(::geteuid());
@@ -943,7 +974,7 @@ QList<AntigravityMonitor::Endpoint> AntigravityMonitor::endpointsFromProcesses()
     return endpoints;
 }
 
-QList<AntigravityMonitor::Endpoint> AntigravityMonitor::discoverEndpoints(QString *errorCode) const
+QList<AntigravityMonitor::Endpoint> AntigravityMonitor::discoverEndpoints(QString *errorCode)
 {
     if (errorCode)
         errorCode->clear();
@@ -968,7 +999,8 @@ void AntigravityMonitor::refreshQuota()
 {
     if (!isEnabled() || isSyncing())
         return;
-    if (beginSyncGeneration() == 0)
+    const quint64 generation = beginSyncGeneration();
+    if (generation == 0)
         return;
     checkToolInstalled();
     if (!isInstalled())
@@ -983,17 +1015,29 @@ void AntigravityMonitor::refreshQuota()
     m_pendingEndpoints.clear();
     m_lastAttemptCode.clear();
     m_lastAttemptMessage.clear();
-    QString discoveryError;
-    const QList<Endpoint> endpoints = discoverEndpoints(&discoveryError);
-    for (const Endpoint &endpoint : endpoints)
-        m_pendingEndpoints.enqueue(endpoint);
-    if (m_pendingEndpoints.isEmpty())
-    {
-        finishFailure(discoveryError.isEmpty() ? QStringLiteral("daemon_not_running") : discoveryError,
-                      i18n("Start Antigravity and sign in, then retry."));
-        return;
-    }
-    tryNextEndpoint();
+
+    QPointer<AntigravityMonitor> guard(this);
+    (void)QtConcurrent::run([guard, generation]() {
+        QString discoveryError;
+        QList<Endpoint> endpoints = AntigravityMonitor::discoverEndpoints(&discoveryError);
+        QMetaObject::invokeMethod(
+            guard,
+            [guard, generation, endpoints = std::move(endpoints), discoveryError = std::move(discoveryError)]() {
+                if (!guard || !guard->isSyncGenerationActive(generation))
+                    return;
+                for (const Endpoint &endpoint : endpoints)
+                    guard->m_pendingEndpoints.enqueue(endpoint);
+                if (guard->m_pendingEndpoints.isEmpty())
+                {
+                    guard->finishFailure(discoveryError.isEmpty() ? QStringLiteral("daemon_not_running")
+                                                                  : discoveryError,
+                                         i18n("Start Antigravity and sign in, then retry."));
+                    return;
+                }
+                guard->tryNextEndpoint();
+            },
+            Qt::QueuedConnection);
+    });
 }
 
 void AntigravityMonitor::tryNextEndpoint()

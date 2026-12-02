@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.10.23",
-  "release": "26.0.0",
-  "lastReviewed": "2026-10-23",
+  "catalogVersion": "2026.11.28",
+  "release": "27.0.0",
+  "lastReviewed": "2026-11-28",
   "runtimeScraping": false,
-  "notes": "Static local metadata reviewed against official sources on 2026-10-23 UTC (2026-10-23 in Europe/Stockholm). Live authenticated account data takes precedence. Unverified promotional allowances and account-specific prices remain unavailable. See docs/reviews/subscription-catalog-2026-10-23.md. No runtime scraping.",
+  "notes": "Static local metadata reviewed against official sources on 2026-11-28 UTC (2026-11-28 in Europe/Stockholm). Live authenticated account data takes precedence. Unverified promotional allowances and account-specific prices remain unavailable. See docs/reviews/catalog-2026-11-28.md. No runtime scraping.",
   "tools": [
     {
       "key": "google-antigravity",
@@ -18,17 +18,17 @@
         {
           "label": "Antigravity plans",
           "url": "https://antigravity.google/docs/plans?hl=en",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Antigravity models",
           "url": "https://antigravity.google/docs/models",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Antigravity plan changes",
           "url": "https://antigravity.google/blog/changes-to-antigravity-plans",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -76,28 +76,28 @@
       "vendor": "Anthropic",
       "dataQuality": "official-plus-browser-sync",
       "pricingFreshness": "reviewed",
-      "needsManualReview": false,
+      "needsManualReview": true,
       "sourceConflict": false,
       "sourceRefs": [
         {
           "label": "Claude pricing",
           "url": "https://claude.com/pricing",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Use Claude Code with Pro or Max",
           "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Claude Pro usage limits",
           "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Claude Max usage limits",
           "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -110,29 +110,29 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Claude pricing",
                   "url": "https://claude.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Use Claude Code with Pro or Max",
                   "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Claude Pro usage limits",
                   "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Claude Max usage limits",
                   "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -153,29 +153,29 @@
                 "Exact message counts vary by prompt length, attachments, conversation length, model, feature, and capacity."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -194,29 +194,29 @@
                 "Weekly reset time is account-specific; use the authenticated source's reset timestamp."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -232,29 +232,29 @@
                 "Shown when browser sync returns account extra-usage data."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -273,29 +273,29 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Claude pricing",
                   "url": "https://claude.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Use Claude Code with Pro or Max",
                   "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Claude Pro usage limits",
                   "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Claude Max usage limits",
                   "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -305,41 +305,40 @@
               "kind": "rolling_5h",
               "label": "5-hour session",
               "unit": "usage_multiplier",
-              "limit": 5,
               "reset": {
                 "type": "rolling_duration",
                 "durationHours": 5
               },
-              "precision": "official_exact",
+              "precision": "official_qualitative",
               "source": "official_preset",
               "visibleByDefault": true,
               "notes": [
-                "5x more usage per session than Pro."
+                "Confirm the applicable window and allowance in the authenticated account."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -358,29 +357,29 @@
                 "Weekly reset time is account-specific; use the authenticated source's reset timestamp."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -399,29 +398,29 @@
                 "Weekly reset time is account-specific; use the authenticated source's reset timestamp."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -435,80 +434,81 @@
           "id": "max_20x",
           "label": "Max 20x",
           "price": {
-            "amount": 200,
             "currency": "USD",
             "period": "month",
-            "precision": "official_exact",
+            "precision": "needs_manual_review",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Claude pricing",
                   "url": "https://claude.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Use Claude Code with Pro or Max",
                   "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Claude Pro usage limits",
                   "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Claude Max usage limits",
                   "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
-              ]
-            }
+              ],
+              "needsManualReview": true
+            },
+            "status": "unknown"
           },
           "quotaWindows": [
             {
               "kind": "rolling_5h",
               "label": "5-hour session",
               "unit": "usage_multiplier",
-              "limit": 20,
               "reset": {
                 "type": "rolling_duration",
                 "durationHours": 5
               },
-              "precision": "official_exact",
+              "precision": "official_qualitative",
               "source": "official_preset",
               "visibleByDefault": true,
               "notes": [
-                "20x more usage per session than Pro."
+                "Confirm the applicable window and allowance in the authenticated account."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
-                ]
+                ],
+                "needsManualReview": true
               }
             },
             {
@@ -525,31 +525,32 @@
                 "Weekly reset time is account-specific; use the authenticated source's reset timestamp."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
-                ]
+                ],
+                "needsManualReview": true
               }
             },
             {
@@ -566,29 +567,83 @@
                 "Weekly reset time is account-specific; use the authenticated source's reset timestamp."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Claude pricing",
                     "url": "https://claude.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Use Claude Code with Pro or Max",
                     "url": "https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-or-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Pro usage limits",
                     "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Claude Max usage limits",
                     "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
+                  }
+                ],
+                "needsManualReview": true
+              }
+            }
+          ],
+          "notes": [
+            "Claude and Claude Code share the same usage allocation."
+          ]
+        },
+        {
+          "id": "ultra",
+          "label": "Ultra",
+          "price": {
+            "currency": "USD",
+            "period": "month",
+            "precision": "official_exact",
+            "evidence": {
+              "reviewedAt": "2026-11-28",
+              "effectiveFrom": "2026-11-28",
+              "expiresAt": "2027-02-26",
+              "sourceRefs": [
+                {
+                  "label": "Claude plans and pricing",
+                  "url": "https://claude.com/pricing",
+                  "reviewedAt": "2026-11-28"
+                }
+              ]
+            },
+            "amount": 200
+          },
+          "quotaWindows": [
+            {
+              "kind": "rolling_weekly",
+              "label": "Weekly all-model usage",
+              "unit": "usage",
+              "reset": {
+                "type": "vendor_provided_reset_at"
+              },
+              "precision": "official_qualitative",
+              "source": "official_preset",
+              "visibleByDefault": true,
+              "notes": [
+                "Weekly reset time is account-specific; use the authenticated source's reset timestamp."
+              ],
+              "evidence": {
+                "reviewedAt": "2026-11-28",
+                "effectiveFrom": "2026-11-28",
+                "expiresAt": "2027-02-26",
+                "sourceRefs": [
+                  {
+                    "label": "Claude plans and pricing",
+                    "url": "https://claude.com/pricing",
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -598,7 +653,8 @@
             "Claude and Claude Code share the same usage allocation."
           ]
         }
-      ]
+      ],
+      "reviewReason": "Claude changed its Max and Ultra plan terms. Verify existing Max 20x subscriptions in the account."
     },
     {
       "key": "codex-cli",
@@ -612,17 +668,17 @@
         {
           "label": "Using Codex with your ChatGPT plan",
           "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "About ChatGPT Pro tiers",
           "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Using Credits for Flexible Usage in ChatGPT",
           "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -633,24 +689,24 @@
             "status": "included",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -667,24 +723,24 @@
                 "Codex is included; usage limits depend on the account and plan."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -698,24 +754,24 @@
             "status": "varies_by_region",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -732,24 +788,24 @@
                 "Codex is included; usage limits depend on the account and plan."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -763,24 +819,24 @@
             "status": "plan_pricing",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -800,24 +856,24 @@
                 "Usage depends on task complexity and local versus cloud execution."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -833,24 +889,24 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -866,24 +922,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -896,24 +952,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -932,24 +988,24 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -966,24 +1022,24 @@
                 "Pro 100 includes less usage than Pro 200; exact account limits are shown by authenticated usage data."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -996,24 +1052,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1026,24 +1082,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1062,24 +1118,24 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1096,24 +1152,24 @@
                 "Pro 200 includes more usage than Pro 100; exact account limits are shown by authenticated usage data."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1126,24 +1182,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1156,24 +1212,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1192,24 +1248,24 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1226,24 +1282,24 @@
                 "Pro 500 is the highest included-usage Pro tier; exact account limits are shown by authenticated usage data."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1256,24 +1312,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1286,24 +1342,24 @@
               "source": "browser_sync",
               "visibleByDefault": false,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1320,24 +1376,24 @@
             "status": "usage_based",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1351,24 +1407,24 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1382,24 +1438,24 @@
             "status": "plan_pricing",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1413,24 +1469,24 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1444,24 +1500,24 @@
             "status": "custom",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Using Codex with your ChatGPT plan",
                   "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "About ChatGPT Pro tiers",
                   "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Using Credits for Flexible Usage in ChatGPT",
                   "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1475,24 +1531,24 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Using Codex with your ChatGPT plan",
                     "url": "https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "About ChatGPT Pro tiers",
                     "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Using Credits for Flexible Usage in ChatGPT",
                     "url": "https://help.openai.com/en/articles/12642688-using-credits-for-flexible-usage-in-chatgpt-personal-plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1513,12 +1569,12 @@
         {
           "label": "Plans for GitHub Copilot",
           "url": "https://docs.github.com/en/copilot/get-started/plans",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Usage-based billing for individuals",
           "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -1531,19 +1587,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1563,19 +1619,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1591,19 +1647,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1623,19 +1679,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1654,19 +1710,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1686,19 +1742,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1714,19 +1770,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1746,19 +1802,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1774,19 +1830,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1806,19 +1862,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1837,19 +1893,19 @@
             "period": "user_month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1869,19 +1925,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -1897,19 +1953,19 @@
             "period": "user_month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Plans for GitHub Copilot",
                   "url": "https://docs.github.com/en/copilot/get-started/plans",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Usage-based billing for individuals",
                   "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -1929,19 +1985,19 @@
                 "Current plans use AI credits. Account allowances, flex credits, and organization budgets must come from authenticated usage data; old premium-request counts are not current credit caps."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -2047,19 +2103,19 @@
                 "Token usage is converted to GitHub AI Credits."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -2075,19 +2131,19 @@
                 "Code review consumes AI credits and GitHub Actions minutes."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Plans for GitHub Copilot",
                     "url": "https://docs.github.com/en/copilot/get-started/plans",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Usage-based billing for individuals",
                     "url": "https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -2102,18 +2158,18 @@
       "vendor": "Anysphere",
       "dataQuality": "official-pricing-no-exact-quota",
       "pricingFreshness": "reviewed",
-      "needsManualReview": false,
-      "sourceConflict": false,
+      "needsManualReview": true,
+      "sourceConflict": true,
       "sourceRefs": [
         {
           "label": "Cursor pricing",
           "url": "https://cursor.com/pricing",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Cursor models and pricing",
           "url": "https://cursor.com/docs/models-and-pricing",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -2126,19 +2182,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Cursor pricing",
                   "url": "https://cursor.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Cursor models and pricing",
                   "url": "https://cursor.com/docs/models-and-pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -2152,19 +2208,19 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Cursor pricing",
                     "url": "https://cursor.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Cursor models and pricing",
                     "url": "https://cursor.com/docs/models-and-pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -2175,27 +2231,28 @@
           "id": "pro",
           "label": "Pro",
           "price": {
-            "amount": 20,
             "currency": "USD",
             "period": "month",
-            "precision": "official_exact",
+            "precision": "needs_manual_review",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Cursor pricing",
                   "url": "https://cursor.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Cursor models and pricing",
                   "url": "https://cursor.com/docs/models-and-pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
-              ]
-            }
+              ],
+              "needsManualReview": true
+            },
+            "status": "unknown"
           },
           "quotaWindows": [
             {
@@ -2209,21 +2266,22 @@
                 "Vendor does not publish an exact request count on the reviewed pricing page."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Cursor pricing",
                     "url": "https://cursor.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Cursor models and pricing",
                     "url": "https://cursor.com/docs/models-and-pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
-                ]
+                ],
+                "needsManualReview": true
               }
             }
           ]
@@ -2232,27 +2290,28 @@
           "id": "pro_plus",
           "label": "Pro+",
           "price": {
-            "amount": 60,
             "currency": "USD",
             "period": "month",
-            "precision": "official_exact",
+            "precision": "needs_manual_review",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Cursor pricing",
                   "url": "https://cursor.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Cursor models and pricing",
                   "url": "https://cursor.com/docs/models-and-pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
-              ]
-            }
+              ],
+              "needsManualReview": true
+            },
+            "status": "unknown"
           },
           "quotaWindows": [
             {
@@ -2264,21 +2323,22 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Cursor pricing",
                     "url": "https://cursor.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Cursor models and pricing",
                     "url": "https://cursor.com/docs/models-and-pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
-                ]
+                ],
+                "needsManualReview": true
               }
             }
           ]
@@ -2292,19 +2352,19 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Cursor pricing",
                   "url": "https://cursor.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Cursor models and pricing",
                   "url": "https://cursor.com/docs/models-and-pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -2319,19 +2379,19 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Cursor pricing",
                     "url": "https://cursor.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Cursor models and pricing",
                     "url": "https://cursor.com/docs/models-and-pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -2342,27 +2402,28 @@
           "id": "teams",
           "label": "Teams",
           "price": {
-            "amount": 40,
             "currency": "USD",
             "period": "user_month",
-            "precision": "official_exact",
+            "precision": "needs_manual_review",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Cursor pricing",
                   "url": "https://cursor.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Cursor models and pricing",
                   "url": "https://cursor.com/docs/models-and-pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
-              ]
-            }
+              ],
+              "needsManualReview": true
+            },
+            "status": "unknown"
           },
           "quotaWindows": [
             {
@@ -2373,21 +2434,22 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Cursor pricing",
                     "url": "https://cursor.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Cursor models and pricing",
                     "url": "https://cursor.com/docs/models-and-pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
-                ]
+                ],
+                "needsManualReview": true
               }
             }
           ]
@@ -2399,19 +2461,19 @@
             "status": "custom",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Cursor pricing",
                   "url": "https://cursor.com/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Cursor models and pricing",
                   "url": "https://cursor.com/docs/models-and-pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -2425,26 +2487,199 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Cursor pricing",
                     "url": "https://cursor.com/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Cursor models and pricing",
                     "url": "https://cursor.com/docs/models-and-pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "plus",
+          "label": "Plus",
+          "price": {
+            "currency": "USD",
+            "period": "month",
+            "precision": "official_exact",
+            "evidence": {
+              "reviewedAt": "2026-11-28",
+              "effectiveFrom": "2026-11-28",
+              "expiresAt": "2027-02-26",
+              "sourceRefs": [
+                {
+                  "label": "Cursor pricing",
+                  "url": "https://cursor.com/pricing",
+                  "reviewedAt": "2026-11-28"
+                },
+                {
+                  "label": "Cursor models and pricing",
+                  "url": "https://cursor.com/docs/models-and-pricing",
+                  "reviewedAt": "2026-11-28"
+                }
+              ]
+            },
+            "amount": 8
+          },
+          "quotaWindows": [
+            {
+              "kind": "custom",
+              "label": "Included model usage",
+              "unit": "usage",
+              "precision": "official_qualitative",
+              "source": "official_preset",
+              "visibleByDefault": true,
+              "notes": [
+                "Vendor does not publish an exact request count on the reviewed pricing page."
+              ],
+              "evidence": {
+                "reviewedAt": "2026-11-28",
+                "effectiveFrom": "2026-11-28",
+                "expiresAt": "2027-02-26",
+                "sourceRefs": [
+                  {
+                    "label": "Cursor pricing",
+                    "url": "https://cursor.com/pricing",
+                    "reviewedAt": "2026-11-28"
+                  },
+                  {
+                    "label": "Cursor models and pricing",
+                    "url": "https://cursor.com/docs/models-and-pricing",
+                    "reviewedAt": "2026-11-28"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "premium",
+          "label": "Premium",
+          "price": {
+            "currency": "USD",
+            "period": "month",
+            "precision": "official_exact",
+            "evidence": {
+              "reviewedAt": "2026-11-28",
+              "effectiveFrom": "2026-11-28",
+              "expiresAt": "2027-02-26",
+              "sourceRefs": [
+                {
+                  "label": "Cursor pricing",
+                  "url": "https://cursor.com/pricing",
+                  "reviewedAt": "2026-11-28"
+                },
+                {
+                  "label": "Cursor models and pricing",
+                  "url": "https://cursor.com/docs/models-and-pricing",
+                  "reviewedAt": "2026-11-28"
+                }
+              ]
+            },
+            "amount": 30
+          },
+          "quotaWindows": [
+            {
+              "kind": "custom",
+              "label": "Included model usage",
+              "unit": "usage",
+              "precision": "official_qualitative",
+              "source": "official_preset",
+              "visibleByDefault": true,
+              "notes": [
+                "Vendor does not publish an exact request count on the reviewed pricing page."
+              ],
+              "evidence": {
+                "reviewedAt": "2026-11-28",
+                "effectiveFrom": "2026-11-28",
+                "expiresAt": "2027-02-26",
+                "sourceRefs": [
+                  {
+                    "label": "Cursor pricing",
+                    "url": "https://cursor.com/pricing",
+                    "reviewedAt": "2026-11-28"
+                  },
+                  {
+                    "label": "Cursor models and pricing",
+                    "url": "https://cursor.com/docs/models-and-pricing",
+                    "reviewedAt": "2026-11-28"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "super",
+          "label": "Super",
+          "price": {
+            "currency": "USD",
+            "period": "month",
+            "precision": "official_exact",
+            "evidence": {
+              "reviewedAt": "2026-11-28",
+              "effectiveFrom": "2026-11-28",
+              "expiresAt": "2027-02-26",
+              "sourceRefs": [
+                {
+                  "label": "Cursor pricing",
+                  "url": "https://cursor.com/pricing",
+                  "reviewedAt": "2026-11-28"
+                },
+                {
+                  "label": "Cursor models and pricing",
+                  "url": "https://cursor.com/docs/models-and-pricing",
+                  "reviewedAt": "2026-11-28"
+                }
+              ]
+            },
+            "amount": 100
+          },
+          "quotaWindows": [
+            {
+              "kind": "custom",
+              "label": "Included model usage",
+              "unit": "usage",
+              "precision": "official_qualitative",
+              "source": "official_preset",
+              "visibleByDefault": true,
+              "notes": [
+                "Vendor does not publish an exact request count on the reviewed pricing page."
+              ],
+              "evidence": {
+                "reviewedAt": "2026-11-28",
+                "effectiveFrom": "2026-11-28",
+                "expiresAt": "2027-02-26",
+                "sourceRefs": [
+                  {
+                    "label": "Cursor pricing",
+                    "url": "https://cursor.com/pricing",
+                    "reviewedAt": "2026-11-28"
+                  },
+                  {
+                    "label": "Cursor models and pricing",
+                    "url": "https://cursor.com/docs/models-and-pricing",
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
             }
           ]
         }
-      ]
+      ],
+      "reviewReason": "Public Cursor pricing changed. Verify the saved plan in the account.",
+      "sourceConflictReason": "Current Cursor tiers do not establish the price or allowance of older Pro, Pro+, or Teams subscriptions."
     },
     {
       "key": "windsurf",
@@ -2458,17 +2693,17 @@
         {
           "label": "Windsurf pricing redirects to Devin",
           "url": "https://devin.ai/pricing",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Windsurf usage docs redirect to Devin Docs",
           "url": "https://docs.devin.ai/desktop/accounts/usage",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         },
         {
           "label": "Windsurf quota docs redirect to Devin Docs",
           "url": "https://docs.devin.ai/desktop/accounts/quota",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -2481,24 +2716,24 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Windsurf pricing redirects to Devin",
                   "url": "https://devin.ai/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf usage docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/usage",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf quota docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/quota",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ],
               "needsManualReview": true
@@ -2516,24 +2751,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2550,24 +2785,24 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Windsurf pricing redirects to Devin",
                   "url": "https://devin.ai/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf usage docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/usage",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf quota docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/quota",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ],
               "needsManualReview": true
@@ -2585,24 +2820,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2619,24 +2854,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2653,24 +2888,24 @@
             "period": "month",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Windsurf pricing redirects to Devin",
                   "url": "https://devin.ai/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf usage docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/usage",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf quota docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/quota",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ],
               "needsManualReview": true
@@ -2688,24 +2923,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2722,24 +2957,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2754,24 +2989,24 @@
             "status": "account_specific",
             "precision": "needs_manual_review",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Windsurf pricing redirects to Devin",
                   "url": "https://devin.ai/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf usage docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/usage",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf quota docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/quota",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ],
               "needsManualReview": true
@@ -2789,24 +3024,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2823,24 +3058,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2855,24 +3090,24 @@
             "status": "custom",
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "Windsurf pricing redirects to Devin",
                   "url": "https://devin.ai/pricing",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf usage docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/usage",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 },
                 {
                   "label": "Windsurf quota docs redirect to Devin Docs",
                   "url": "https://docs.devin.ai/desktop/accounts/quota",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ],
               "needsManualReview": true
@@ -2890,24 +3125,24 @@
                 "Reviewed the official pricing and redirected usage documents on 2026-10-05; existing account terms and exact quotas still require manual review."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "Windsurf pricing redirects to Devin",
                     "url": "https://devin.ai/pricing",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf usage docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/usage",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   },
                   {
                     "label": "Windsurf quota docs redirect to Devin Docs",
                     "url": "https://docs.devin.ai/desktop/accounts/quota",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ],
                 "needsManualReview": true
@@ -2931,7 +3166,7 @@
         {
           "label": "JetBrains AI plans and usage",
           "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-          "reviewedAt": "2026-10-23"
+          "reviewedAt": "2026-11-28"
         }
       ],
       "plans": [
@@ -2944,14 +3179,14 @@
             "period": "30d",
             "precision": "official_exact",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "JetBrains AI plans and usage",
                   "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             }
@@ -2969,14 +3204,14 @@
               "source": "official_preset",
               "visibleByDefault": true,
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "JetBrains AI plans and usage",
                     "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }
@@ -2991,14 +3226,14 @@
             "period": "30d",
             "precision": "official_range",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "JetBrains AI plans and usage",
                   "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             },
@@ -3020,14 +3255,14 @@
                 "The official documentation lists 10 credits for individual AI Pro and 20 for organization AI Pro."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "JetBrains AI plans and usage",
                     "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               },
@@ -3044,14 +3279,14 @@
             "period": "30d",
             "precision": "official_range",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "JetBrains AI plans and usage",
                   "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             },
@@ -3073,14 +3308,14 @@
                 "The official documentation lists 35 credits for individual AI Ultimate and 70 for organization AI Ultimate."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "JetBrains AI plans and usage",
                     "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               },
@@ -3095,14 +3330,14 @@
           "price": {
             "precision": "official_qualitative",
             "evidence": {
-              "reviewedAt": "2026-10-23",
+              "reviewedAt": "2026-11-28",
               "effectiveFrom": "2026-10-23",
-              "expiresAt": "2026-11-22",
+              "expiresAt": "2027-02-26",
               "sourceRefs": [
                 {
                   "label": "JetBrains AI plans and usage",
                   "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                  "reviewedAt": "2026-10-23"
+                  "reviewedAt": "2026-11-28"
                 }
               ]
             },
@@ -3120,14 +3355,14 @@
                 "Quota is described as on par with AI Ultimate or higher, not a single exact value."
               ],
               "evidence": {
-                "reviewedAt": "2026-10-23",
+                "reviewedAt": "2026-11-28",
                 "effectiveFrom": "2026-10-23",
-                "expiresAt": "2026-11-22",
+                "expiresAt": "2027-02-26",
                 "sourceRefs": [
                   {
                     "label": "JetBrains AI plans and usage",
                     "url": "https://www.jetbrains.com/help/ai-assistant/licensing-and-subscriptions.html",
-                    "reviewedAt": "2026-10-23"
+                    "reviewedAt": "2026-11-28"
                   }
                 ]
               }

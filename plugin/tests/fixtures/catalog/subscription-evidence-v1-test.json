@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "synthetic-v1",
+  "lastReviewed": "@REVIEWED_DATE@",
+  "runtimeScraping": false,
+  "tools": [
+    {
+      "key": "fixture",
+      "label": "Fixture tool",
+      "needsManualReview": true,
+      "sourceConflict": true,
+      "sourceConflictReason": "Fixture conflict",
+      "plans": [
+        {
+          "id": "standard",
+          "label": "Standard",
+          "price": {
+            "amount": 25, "currency": "USD", "period": "month", "precision": "official_exact",
+            "evidence": {
+              "reviewedAt": "@REVIEWED_DATE@", "effectiveFrom": "@REVIEWED_DATE@", "expiresAt": "@EXPIRY_DATE@",
+              "sourceRefs": [{"label": "Fixture", "url": "https://example.com/fixture", "reviewedAt": "@REVIEWED_DATE@"}]
+            }
+          },
+          "quotaWindows": [
+            {
+              "kind": "ai_credits", "precision": "official_qualitative",
+              "evidence": {
+                "reviewedAt": "@REVIEWED_DATE@", "effectiveFrom": "@REVIEWED_DATE@", "expiresAt": "@EXPIRY_DATE@",
+                "sourceRefs": [{"label": "Fixture", "url": "https://example.com/fixture", "reviewedAt": "@REVIEWED_DATE@"}]
+              }
+            }
+          ]
+        }
+      ],
+      "billingModes": [
+        {
+          "id": "usage",
+          "quotaWindows": [
+            {
+              "kind": "ai_credits", "creditUsdValue": 0.01, "precision": "official_exact",
+              "evidence": {
+                "reviewedAt": "@REVIEWED_DATE@", "effectiveFrom": "@REVIEWED_DATE@", "expiresAt": "@EXPIRY_DATE@",
+                "sourceRefs": [{"label": "Fixture", "url": "https://example.com/fixture", "reviewedAt": "@REVIEWED_DATE@"}]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -173,6 +173,31 @@ TestCase {
         }
         compare(panel.coverageText("future-internal-code"), panel.coverageText(""));
     }
+    function test_all_tools_share_project_names_and_keep_selection_after_refresh() {
+        panel.presentationMode = "analysis";
+        panel.selectedToolId = "all";
+        panel.selectedProjectId = "claude-project";
+        var projects = [
+            {toolId: "claude-code", projectId: "claude-project", alias: "Claude workspace"},
+            {toolId: "codex-cli", projectId: "codex-project", alias: ""},
+            {toolId: "codex-cli", projectId: "claude-project", alias: "Claude workspace"}
+        ];
+        database.projectsReady(panel.projectsRequestId, projects);
+        compare(panel.selectedProjectId, "claude-project");
+        compare(panel.displayedProjects().length, 3);
+        compare(panel.projectLabel("claude-project"), "Claude workspace");
+        compare(panel.projectLabel("codex-project"), "Unnamed project 2");
+
+        var comparison = findChild(panel, "sessionComparison");
+        verify(comparison !== null);
+        verify(comparison.insightText({
+            key: "top-project", projectId: "claude-project", value: 42
+        }).indexOf("Claude workspace") >= 0);
+        panel.projectSearch = "workspace";
+        compare(panel.displayedProjects().length, 2);
+        compare(panel.projectLabel("codex-project"), "Unnamed project 2");
+    }
+
     function test_project_search_all_rows_alias_and_empty() {
         var projects = [];
         for (var i = 0; i < 150; ++i) projects.push({toolId: "codex-cli", projectId: "p" + i, alias: i === 149 ? "My Workspace" : ""});

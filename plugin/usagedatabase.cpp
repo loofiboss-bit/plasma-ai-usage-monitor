@@ -481,6 +481,52 @@ void UsageDatabase::initDatabase()
     Q_EMIT databaseStateChanged();
 }
 
+void UsageDatabase::initReadOnly()
+{
+    if (m_initialized)
+        return;
+
+    const QString dataDir =
+        QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + QStringLiteral("/plasma-ai-usage-monitor");
+    const QString dbPath = dataDir + QStringLiteral("/usage_history.db");
+    if (!QFileInfo::exists(dbPath)) {
+        initDatabase();
+        return;
+    }
+
+    m_db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), m_connectionName);
+    m_db.setDatabaseName(dbPath);
+    m_db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+    if (!m_db.open()) {
+        m_db = {};
+        QSqlDatabase::removeDatabase(m_connectionName);
+        initDatabase();
+        return;
+    }
+
+    QSqlQuery pragma(m_db);
+    pragma.exec(QStringLiteral("PRAGMA busy_timeout=5000"));
+    QSqlQuery version(m_db);
+    if (!version.exec(QStringLiteral("PRAGMA user_version")) || !version.next()
+        || version.value(0).toInt() != 9) {
+        const int schemaVersion = version.isValid() ? version.value(0).toInt() : -1;
+        version.finish();
+        m_db.close();
+        m_db = {};
+        QSqlDatabase::removeDatabase(m_connectionName);
+        if (schemaVersion > 9) {
+            m_errorKey = QStringLiteral("unsupported-database-schema");
+            return;
+        }
+        initDatabase();
+        return;
+    }
+    version.finish();
+    m_initialized = true;
+    m_errorKey.clear();
+}
+
 bool UsageDatabase::createTables()
 {
     QSqlQuery query(m_db);
@@ -1668,7 +1714,7 @@ void UsageDatabase::requestHistory(const QString &requestId,
             });
     watcher->setFuture(QtConcurrent::run([provider, from, to]() {
         UsageDatabase workerDatabase;
-        workerDatabase.init();
+        workerDatabase.initReadOnly();
         QVariantMap payload;
         payload.insert(QStringLiteral("snapshots"),
                        workerDatabase.getSnapshots(provider, from, to));
@@ -1697,7 +1743,7 @@ void UsageDatabase::requestComparison(
     watcher->setFuture(
         QtConcurrent::run([names, from, to, source, metric, bucketMinutes]() {
             UsageDatabase workerDatabase;
-            workerDatabase.init();
+            workerDatabase.initReadOnly();
             return source == QLatin1String("tools")
                 ? workerDatabase.getToolSeries(names, from, to, metric,
                                                bucketMinutes)
@@ -1734,27 +1780,28 @@ QVariantList UsageDatabase::getHistoryCatalog() const
 
         QSqlQuery metricsQuery(m_db);
         metricsQuery.prepare(
-            QStringLiteral("SELECT metric_kind, observed_at_utc FROM observations "
+            QStringLiteral("SELECT metric_kind, MIN(observed_at_utc), MAX(observed_at_utc), COUNT(*) "
+                           "FROM observations "
                            "WHERE provider = ? AND value IS NOT NULL "
                            "AND lower(source) != 'unknown' "
                            "AND lower(source) NOT LIKE '%connectivity%' "
                            "AND lower(source) NOT LIKE '%model_discovery%' "
-                           "ORDER BY observed_at_utc"));
+                           "GROUP BY metric_kind"));
         metricsQuery.addBindValue(provider);
         if (metricsQuery.exec()) {
             while (metricsQuery.next()) {
                 const QString kind = metricsQuery.value(0).toString();
-                const QDateTime timestamp = parseSnapshotTimestamp(metricsQuery.value(1).toString());
+                const QDateTime minTs = parseSnapshotTimestamp(metricsQuery.value(1).toString());
+                const QDateTime maxTs = parseSnapshotTimestamp(metricsQuery.value(2).toString());
+                const int kindCount = metricsQuery.value(3).toInt();
                 observationKinds.insert(kind);
-                if (timestamp.isValid()) {
-                    if (!firstObservation.isValid() || timestamp < firstObservation) {
-                        firstObservation = timestamp;
-                    }
-                    if (!lastObservation.isValid() || timestamp > lastObservation) {
-                        lastObservation = timestamp;
-                    }
+                if (minTs.isValid() && (!firstObservation.isValid() || minTs < firstObservation)) {
+                    firstObservation = minTs;
                 }
-                sampleCount++;
+                if (maxTs.isValid() && (!lastObservation.isValid() || maxTs > lastObservation)) {
+                    lastObservation = maxTs;
+                }
+                sampleCount += kindCount;
             }
         }
 
@@ -1876,7 +1923,7 @@ void UsageDatabase::requestHistoryCatalog(const QString &requestId)
             });
     watcher->setFuture(QtConcurrent::run([]() {
         UsageDatabase workerDatabase;
-        workerDatabase.init();
+        workerDatabase.initReadOnly();
         return workerDatabase.getHistoryCatalog();
     }));
 }
@@ -2259,7 +2306,7 @@ void UsageDatabase::requestHistorySeries(const QString &requestId,
     watcher->setFuture(
         QtConcurrent::run([sources, from, to, metric, bucketMinutes]() {
             UsageDatabase workerDatabase;
-            workerDatabase.init();
+            workerDatabase.initReadOnly();
             return workerDatabase.getHistorySeries(sources, from, to, metric,
                                                    bucketMinutes);
         }));
@@ -3628,7 +3675,7 @@ void UsageDatabase::requestAnalyst(const QString &requestId,
     });
     watcher->setFuture(QtConcurrent::run([fromInclusive, toExclusive, currency]() {
         UsageDatabase workerDatabase;
-        workerDatabase.init();
+        workerDatabase.initReadOnly();
         return workerDatabase.getAnalystSnapshot(fromInclusive, toExclusive,
                                                  currency);
     }));

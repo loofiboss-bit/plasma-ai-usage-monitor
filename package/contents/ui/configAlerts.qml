@@ -74,6 +74,31 @@ KCM.SimpleKCM {
     property int cfg_dndEndHour: Plasmoid.configuration.dndEndHour
 
     property ProviderCatalog providerCatalog: ProviderCatalog {}
+    readonly property var localToolNotificationEntries: {
+        var keyMap = {
+            "google-antigravity": "antigravityNotifications",
+            "claude-code": "claudeCodeNotifications",
+            "codex-cli": "codexNotifications",
+            "github-copilot": "copilotNotifications",
+            "cursor": "cursorNotifications",
+            "windsurf": "windsurfNotifications",
+            "jetbrains-ai": "jetbrainsAiNotifications"
+        };
+        var tools = SubscriptionPlanCatalog.tools() || [];
+        var result = [];
+        for (var i = 0; i < tools.length; ++i) {
+            var tool = tools[i] || {};
+            var configKey = keyMap[tool.key] || "";
+            if (configKey) {
+                result.push({
+                    key: tool.key,
+                    label: tool.label || tool.key,
+                    notificationsConfigKey: configKey
+                });
+            }
+        }
+        return result;
+    }
 
     property var channelDeliveryRows: []
     BudgetPolicyRepository {
@@ -132,6 +157,12 @@ KCM.SimpleKCM {
             if (notificationKey)
                 Plasmoid.configuration[notificationKey] = !!providerNotificationDraft[notificationKey];
         }
+        var tools = localToolNotificationEntries || [];
+        for (var toolIndex = 0; toolIndex < tools.length; ++toolIndex) {
+            var toolKey = tools[toolIndex].notificationsConfigKey;
+            if (toolKey)
+                Plasmoid.configuration[toolKey] = !!providerNotificationDraft[toolKey];
+        }
         providerNotificationsDirty = false;
         var result = secretChanges.commit();
         secretStatusError = !result.ok;
@@ -173,6 +204,11 @@ KCM.SimpleKCM {
         for (var index = 0; index < providers.length; ++index) {
             var key = providers[index].notificationsConfigKey;
             if (key) next[key] = !!Plasmoid.configuration[key];
+        }
+        var tools = localToolNotificationEntries || [];
+        for (var toolIndex = 0; toolIndex < tools.length; ++toolIndex) {
+            var toolKey = tools[toolIndex].notificationsConfigKey;
+            if (toolKey) next[toolKey] = !!Plasmoid.configuration[toolKey];
         }
         providerNotificationDraft = next;
         providerNotificationsDirty = false;
@@ -330,7 +366,17 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Favorites only for warnings:")
             enabled: alertsSwitch.checked
             checked: Plasmoid.configuration.favoriteOnlyWarnings
-            text: i18n("Limit non-critical warnings to starred favorite sources (critical alerts always notify)")
+            text: i18n("Limit non-critical warnings to starred favorites")
+        }
+
+        QQC2.Label {
+            text: i18n("Critical alerts always notify, even when a source is not starred.")
+            enabled: alertsSwitch.checked
+            opacity: alertsSwitch.checked ? 1.0 : 0.6
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            color: Kirigami.Theme.disabledTextColor
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
         }
 
         Kirigami.Separator {
@@ -348,6 +394,31 @@ KCM.SimpleKCM {
 
         Repeater {
             model: alertsPage.providerCatalog.providers
+
+            QQC2.Switch {
+                required property var modelData
+                checked: alertsPage.notificationEnabled(modelData.notificationsConfigKey)
+                Kirigami.FormData.label: modelData.label + ":"
+                enabled: alertsSwitch.checked
+                onClicked: alertsPage.setNotificationEnabled(modelData.notificationsConfigKey, checked)
+            }
+        }
+
+        Kirigami.Separator {
+            Kirigami.FormData.isSection: true
+            Kirigami.FormData.label: i18n("Per-Tool Notifications")
+        }
+
+        QQC2.Label {
+            text: i18n("Disable notifications for specific local or subscription tools. Global types above still apply.")
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            color: Kirigami.Theme.disabledTextColor
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+
+        Repeater {
+            model: alertsPage.localToolNotificationEntries
 
             QQC2.Switch {
                 required property var modelData

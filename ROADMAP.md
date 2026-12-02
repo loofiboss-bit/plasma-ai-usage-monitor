@@ -1,10 +1,34 @@
 # Roadmap
 
-**Current release:** 26.0.0, AI Control Center & Smart Usage Experience
+**Current release:** 27.0.0, Reliable Daily Monitoring
 
-**Last updated:** 2026-11-07
+**Last updated:** 2026-12-01
 
 ## Current release
+
+### 27.0.0 Reliable Daily Monitoring
+
+- Keep the selected panel favorite through changes to source ordering and provide keyboard-accessible cycling.
+- Open the exact source or budget policy from each notification, confirm quota resets against fresh observations of the same window (resilient to temporary DND/cooldown), and make unavailable-source banners dismissible.
+- Show consistent recovery actions, open the popup immediately without a 500 ms delay, wrap narrow filter bars cleanly, expose per-tool Alerts toggles, and report cross-tool project aliases and comparable coverage.
+- Refresh packaged catalog evidence with a 30-day review SLO (`stale` warning), 90-day runtime hard expiry, and wall-clock-independent PR/CTest checks.
+- Harden native C++ reliability and responsiveness (LiteLLM single-currency spend, safe reply cancellation, `CODEX_HOME`, `TRANSLATION_DOMAIN`, Chromium v130+ cookie decryption/security, async Antigravity discovery, `QuotaRunwayQuery`, `DailyStateModel` coalescing, SQLite read optimization) and align packaging on Fedora 44/45 plus Arch Linux `PKGBUILD`.
+
+See the [v27 plan](docs/plans/PLASMA_AI_USAGE_MONITOR_V27_PLAN.md) and
+[release notes](docs/release/v27.0.0-notes.md).
+
+## Next milestone
+
+### 28.0.0 Roadmap — Deeper Local Telemetry & Extensible Integrations
+
+Planned for the next major release after `v27.0.0` stabilizes:
+
+1. **New Local Coding Tools & SQLite v10:** Add opt-in local session parsers for Gemini CLI (`~/.gemini/tmp/*/chats/*.json`) and OpenCode (`~/.local/share/opencode/`), migrate SQLite v9 to v10 (with automatic `.v27-backup`) to support extensible allow-listed `tool_id` values, and add composite indexes (`idx_observations_provider_corr`, `idx_local_events_observed_at`).
+2. **Direct Local Telemetry & Auth for Existing Tools:** Add direct read-only OAuth sync for Claude Code (`~/.claude/.credentials.json`) as a first-class alternative to Browser Sync, personal GitHub Copilot quota polling via `gh` CLI/OAuth, and upgrade Cursor (`state.vscdb`), Windsurf, and JetBrains AI from file-mtime activity stubs to structured local telemetry.
+3. **Opt-in Signed Catalog Feed in Settings:** Expose an explicit off-by-default Settings toggle connecting `CatalogUpdateManager` to the Ed25519-signed `catalog-feed` branch for pricing/subscription refreshes between package releases, with manual check and provenance visibility in Diagnostics.
+4. **Observability & External Integrations:** Export low-cardinality local coding-session aggregates in Prometheus `/metrics`, add a lightweight `/health` JSON endpoint to `LocalMetricsServer`, and support generic custom HTTPS JSON webhook templates (allow-listed semantic fields) alongside Slack and Discord.
+
+## Previous releases
 
 ### 26.0.0 AI Control Center & Smart Usage Experience
 
@@ -19,8 +43,6 @@
 See the [v26 plan](docs/plans/PLASMA_AI_USAGE_MONITOR_V26_PLAN.md),
 [release notes](docs/release/v26.0.0-notes.md) and
 [qualification checklist](docs/release/v26.0.0-checklist.md).
-
-## Previous releases
 
 ### 25.0.1 RPM Build Dependency Correction
 

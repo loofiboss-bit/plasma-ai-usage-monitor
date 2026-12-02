@@ -991,6 +991,11 @@ quint64 SubscriptionToolBackend::beginSyncGeneration()
     return ++m_syncGeneration;
 }
 
+bool SubscriptionToolBackend::isSyncGenerationActive(quint64 generation) const
+{
+    return m_enabled && generation != 0 && generation == m_syncGeneration;
+}
+
 bool SubscriptionToolBackend::syncReplyIsCurrent(const QNetworkReply *reply) const
 {
     return reply != nullptr && m_enabled

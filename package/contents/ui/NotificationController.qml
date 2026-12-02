@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.notification
 
@@ -22,8 +24,7 @@ Item {
     property bool injectDeliveryFailure: false
     property var lastNotificationTimes: ({})
     property var previousSourceStates: ({})
-    property string actionPolicyId: ""
-    property string actionSourceId: ""
+    property var quotaWindowObservations: ({})
 
     readonly property string brandedNotificationIcon: "com.github.loofi.aiusagemonitor"
     readonly property string warningNotificationIcon: "dialog-warning"
@@ -33,103 +34,34 @@ Item {
     signal policyRequested(string policyId)
     signal sourceRequested(string stableId)
 
-    Notification {
-        id: quotaNotification
+    component DesktopEvent: Notification {
         componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "quotaWarning"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.warningNotificationIcon
-        actions: NotificationAction {
-            label: i18n("Open Source Details")
-            onActivated: {
-                if (notifications.actionSourceId.length > 0)
-                    notifications.sourceRequested(notifications.actionSourceId);
+        autoDelete: true
+    }
+
+    Component {
+        id: plainDesktopEvent
+        DesktopEvent {}
+    }
+
+    Component {
+        id: actionableDesktopEvent
+        DesktopEvent {
+            id: event
+            required property string sourceId
+            required property string policyId
+            required property string actionLabel
+
+            actions: NotificationAction {
+                label: event.actionLabel
+                onActivated: {
+                    if (event.policyId !== "")
+                        notifications.policyRequested(event.policyId);
+                    else
+                        notifications.sourceRequested(event.sourceId);
+                }
             }
         }
-    }
-
-    Notification {
-        id: quotaResetNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "quotaReset"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.brandedNotificationIcon
-        actions: NotificationAction {
-            label: i18n("Open Source Details")
-            onActivated: {
-                if (notifications.actionSourceId.length > 0)
-                    notifications.sourceRequested(notifications.actionSourceId);
-            }
-        }
-    }
-
-    Notification {
-        id: budgetNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "budgetWarning"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.brandedNotificationIcon
-    }
-
-    Notification {
-        id: stateNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "apiError"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.errorNotificationIcon
-        actions: NotificationAction {
-            label: i18n("Open Source Details")
-            onActivated: {
-                if (notifications.actionSourceId.length > 0)
-                    notifications.sourceRequested(notifications.actionSourceId);
-            }
-        }
-    }
-
-    Notification {
-        id: recoveryNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "providerReconnected"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.brandedNotificationIcon
-        actions: NotificationAction {
-            label: i18n("Open Source Details")
-            onActivated: {
-                if (notifications.actionSourceId.length > 0)
-                    notifications.sourceRequested(notifications.actionSourceId);
-            }
-        }
-    }
-
-    Notification {
-        id: guardrailNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "guardrailTransition"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.warningNotificationIcon
-    }
-
-    Notification {
-        id: budgetPolicyNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "guardrailTransition"
-        title: i18n("AI Usage Monitor")
-        iconName: notifications.warningNotificationIcon
-        actions: NotificationAction {
-            label: i18n("Open Budget Control")
-            onActivated: {
-                if (notifications.actionPolicyId.length > 0)
-                    notifications.policyRequested(notifications.actionPolicyId);
-            }
-        }
-    }
-
-    Notification {
-        id: updateNotification
-        componentName: "plasma_applet_com.github.loofi.aiusagemonitor"
-        eventId: "updateAvailable"
-        title: i18n("AI Usage Monitor - Update Available")
-        iconName: notifications.brandedNotificationIcon
     }
 
     function canNotify(eventKey) {
@@ -317,48 +249,87 @@ Item {
         }
     }
 
-    function notificationTarget(type) {
-        switch (type) {
+    function createDesktopNotification(payload) {
+        var eventId;
+        var iconName = brandedNotificationIcon;
+        var sourceId = "";
+        var policyId = "";
+        switch (payload.type) {
         case "quota":
-            return quotaNotification;
+            eventId = "quotaWarning";
+            iconName = warningNotificationIcon;
+            sourceId = payload.sourceId;
+            break;
         case "quota_reset":
-            return quotaResetNotification;
+            eventId = "quotaReset";
+            sourceId = payload.sourceId;
+            break;
         case "budget":
-            return budgetNotification;
+            eventId = "budgetWarning";
+            sourceId = payload.sourceId || "";
+            break;
         case "recovery":
-            return recoveryNotification;
+            eventId = "providerReconnected";
+            sourceId = payload.sourceId;
+            break;
         case "guardrail":
-            return guardrailNotification;
+            eventId = "guardrailTransition";
+            iconName = warningNotificationIcon;
+            if (payload.contractVersion === "budget-pacing-v2")
+                policyId = payload.policyId;
+            else
+                sourceId = payload.sourceId || "";
+            break;
+        case "stale":
+            eventId = "quotaWarning";
+            iconName = warningNotificationIcon;
+            sourceId = payload.sourceId || "";
+            break;
+        case "update":
+            eventId = "updateAvailable";
+            break;
         default:
-            return stateNotification;
+            eventId = "apiError";
+            iconName = errorNotificationIcon;
+            sourceId = payload.sourceId;
+            break;
         }
+
+        var properties = {
+            eventId: eventId,
+            iconName: iconName,
+            title: payload.title,
+            text: payload.message,
+            urgency: payload.critical
+                ? Notification.CriticalUrgency
+                : (payload.type === "recovery" || payload.type === "quota_reset"
+                   || (payload.transition === "recovered" && policyId === "")
+                   ? Notification.LowUrgency : Notification.NormalUrgency)
+        };
+        if (sourceId || policyId) {
+            properties.sourceId = sourceId;
+            properties.policyId = policyId;
+            properties.actionLabel = policyId ? i18n("Open Budget Control")
+                                               : i18n("Open Source Details");
+            return actionableDesktopEvent.createObject(notifications, properties);
+        }
+        return plainDesktopEvent.createObject(notifications, properties);
+    }
+
+    function sendDesktopNotification(payload) {
+        if (injectDeliveryFailure) return false;
+        if (!deliveryEnabled) return true;
+        var notification = createDesktopNotification(payload);
+        if (!notification) return false;
+        notification.sendEvent();
+        return true;
     }
 
     function deliverPrepared(payload) {
         notificationPrepared(payload);
-        if (injectDeliveryFailure) {
-            return false;
-        }
-        if (!deliveryEnabled) {
-            return true;
-        }
+        if (!sendDesktopNotification(payload)) return false;
+        if (!deliveryEnabled) return true;
 
-        var target = payload.contractVersion === "budget-pacing-v2"
-            ? budgetPolicyNotification : notificationTarget(payload.type);
-        target.title = payload.title;
-        target.text = payload.message;
-        target.urgency = payload.critical
-            ? Notification.CriticalUrgency
-            : (payload.type === "recovery"
-               || payload.type === "quota_reset"
-               || payload.transition === "recovered"
-               ? Notification.LowUrgency
-               : Notification.NormalUrgency);
-        if (payload.contractVersion === "budget-pacing-v2")
-            actionPolicyId = payload.policyId || "";
-        if (payload.sourceId)
-            actionSourceId = payload.sourceId;
-        target.sendEvent();
         if (payload.type === "guardrail"
                 && webhookNotifier.sendGuardrailEvent) {
             webhookNotifier.sendGuardrailEvent(payload);
@@ -461,14 +432,8 @@ Item {
         };
     }
 
-    function quotaResetPayload(row, previousWindows) {
-        var names = [];
-        for (var i = 0; i < previousWindows.length; i++) {
-            var name = previousWindows[i].window || previousWindows[i].kind || "";
-            if (name !== "" && names.indexOf(name) < 0)
-                names.push(name);
-        }
-        var windowSummary = names.length > 0 ? names.join(", ") : i18n("Quota window");
+    function quotaResetPayload(row, window) {
+        var name = window.window || window.kind || i18n("Quota window");
         return {
             type: "quota_reset",
             eventKey: "daily_quota_reset_" + row.stableId,
@@ -476,26 +441,93 @@ Item {
             actionKey: "open_source",
             severity: "none",
             title: i18n("%1 quota reset ready", row.displayName),
-            message: i18n("%1 (%2) has reset and is ready for use.", row.displayName, windowSummary),
+            message: i18n("%1 (%2) has reset and is ready for use.", row.displayName, name),
             critical: false,
             linkText: i18n("Open Source Details")
         };
     }
 
-    function processSourceRow(row) {
-        if (!row || !row.stableId) {
+    function quotaWindowTime(value) {
+        return value === undefined || value === null || value === ""
+            ? NaN : new Date(value).getTime();
+    }
+
+    function processQuotaWindows(row, notify) {
+        if (!row || row.freshnessState !== "fresh" || isRealFailure(row))
             return false;
+        var observations = quotaWindowObservations[row.stableId] || ({});
+        quotaWindowObservations[row.stableId] = observations;
+        var windows = row.quotaWindows || [];
+        var now = quotaWindowTime(dailyState.presentationTime);
+        if (!Number.isFinite(now)) now = Date.now();
+        var warningRemaining = 100 - threshold("warningThreshold", 80);
+        var delivered = false;
+        for (var i = 0; i < windows.length; i++) {
+            var window = windows[i] || {};
+            var observedAt = quotaWindowTime(window.observedAt);
+            var resetAt = quotaWindowTime(window.resetAt);
+            if (window.sourceClass !== "actual" || window.freshnessState !== "fresh"
+                    || !isFinitePercent(window.percentRemaining)
+                    || !Number.isFinite(observedAt) || observedAt > now
+                    || !Number.isFinite(resetAt) || resetAt <= now)
+                continue;
+
+            // A reset timer can make a constrained window disappear before the
+            // backend refreshes it. Keep its latest valid observation as the
+            // baseline until this same window supplies newer evidence.
+            var key = JSON.stringify([window.kind || "", window.window || ""]);
+            var previous = observations[key];
+            if (previous && observedAt <= previous.observedAt)
+                continue;
+            var remaining = Number(window.percentRemaining);
+            var notifiedResetAt = previous ? previous.notifiedResetAt : 0;
+            var shouldNotifyReset = !!(previous && previous.remaining <= warningRemaining
+                    && remaining > warningRemaining
+                    && observedAt >= previous.resetAt && resetAt > previous.resetAt
+                    && notifiedResetAt < previous.resetAt);
+            if (notify && shouldNotifyReset) {
+                var payload = quotaResetPayload(row, window);
+                var cooldownKey = payload.eventKey + "_" + key;
+                if (canNotify(cooldownKey) && deliverPrepared(payload)) {
+                    observations[key] = {
+                        observedAt: observedAt,
+                        resetAt: resetAt,
+                        remaining: remaining,
+                        notifiedResetAt: previous.resetAt
+                    };
+                    delivered = true;
+                }
+                // Keep the constrained baseline when DND or cooldown suppresses
+                // delivery so a later refresh can still deliver the reset once.
+                continue;
+            }
+            observations[key] = {
+                observedAt: observedAt,
+                resetAt: resetAt,
+                remaining: remaining,
+                notifiedResetAt: notifiedResetAt
+            };
         }
+        return delivered;
+    }
+
+    function processSourceRow(row) {
+        if (!row || !row.stableId)
+            return false;
 
         var previous = previousSourceStates[row.stableId];
         previousSourceStates[row.stableId] = row;
-        if (!previous) {
-            return false;
-        }
-        if (!sourceNotificationsEnabled(row)) {
-            return false;
-        }
+        var enabled = sourceNotificationsEnabled(row);
+        var resetDelivered = processQuotaWindows(row, !!previous && enabled
+            && configuration.alertsEnabled && configuration.notifyOnQuotaReset !== false
+            && !suppressedByFavoriteFilter(row, false));
+        if (!previous || !enabled)
+            return resetDelivered;
 
+        return processSourceAlert(row, previous) || resetDelivered;
+    }
+
+    function processSourceAlert(row, previous) {
         if (isRealFailure(previous) && !isRealFailure(row)) {
             return configuration.notifyOnReconnect
                 ? deliver(recoveryPayload(row))
@@ -537,12 +569,14 @@ Item {
                 return false;
             }
             var quotaDelivered = deliver(quota);
+            var usedPct = Number(row.percentUsed);
             if (quotaDelivered && usageDatabase
-                    && usageDatabase.recordRateLimitEvent) {
+                    && usageDatabase.recordRateLimitEvent
+                    && Number.isFinite(usedPct)) {
                 usageDatabase.recordRateLimitEvent(
                     row.stableId,
                     quota.severity,
-                    Math.round(Number(row.percentUsed)));
+                    Math.round(usedPct));
             }
             return quotaDelivered;
         }
@@ -553,16 +587,6 @@ Item {
             if (!budget.eventKey || suppressedByFavoriteFilter(row, budget.critical))
                 return false;
             return deliver(budget);
-        }
-        var previousWarnWindows = warningQuotaWindows(previous);
-        if (previousWarnWindows.length > 0
-                && row.freshnessState === "fresh"
-                && warningQuotaWindows(row).length === 0
-                && (row.quotaWindows || []).length > 0
-                && configuration.notifyOnQuotaReset !== false) {
-            if (suppressedByFavoriteFilter(row, false))
-                return false;
-            return deliver(quotaResetPayload(row, previousWarnWindows));
         }
         return false;
     }
@@ -585,12 +609,18 @@ Item {
             active[id] = true;
             if (!previousSourceStates[id]) {
                 previousSourceStates[id] = dailyState.source(id);
+                processQuotaWindows(previousSourceStates[id], false);
             }
         }
         var known = Object.keys(previousSourceStates);
         for (var j = 0; j < known.length; j++) {
             if (!active[known[j]]) {
-                delete previousSourceStates[known[j]];
+                var stableId = known[j];
+                var windows = Object.keys(quotaWindowObservations[stableId] || {});
+                for (var k = 0; k < windows.length; k++)
+                    delete lastNotificationTimes["daily_quota_reset_" + stableId + "_" + windows[k]];
+                delete quotaWindowObservations[stableId];
+                delete previousSourceStates[stableId];
             }
         }
     }
@@ -768,15 +798,7 @@ Item {
                 var channel = due[j].channel;
                 if (channel === "kde") {
                     notificationPrepared(payload);
-                    var accepted = !injectDeliveryFailure;
-                    if (accepted && deliveryEnabled) {
-                        actionPolicyId = payload.policyId || "";
-                        budgetPolicyNotification.title = payload.title;
-                        budgetPolicyNotification.text = payload.message;
-                        budgetPolicyNotification.urgency = payload.critical
-                            ? Notification.CriticalUrgency : Notification.NormalUrgency;
-                        budgetPolicyNotification.sendEvent();
-                    }
+                    var accepted = sendDesktopNotification(payload);
                     budgetPolicyRepository.completeChannelDelivery(event.eventId,
                         "kde", accepted, !accepted, "notification-delivery-failed", 0,
                         Number(configuration.notificationCooldownMinutes || 15));
@@ -849,9 +871,12 @@ Item {
             return;
         }
 
-        updateNotification.text = i18n("Version %1 is available! Visit %2 to update.",
-                                       latestVersion, releaseUrl);
-        updateNotification.sendEvent();
+        sendDesktopNotification({
+            type: "update",
+            title: i18n("AI Usage Monitor - Update Available"),
+            message: i18n("Version %1 is available! Visit %2 to update.",
+                          latestVersion, releaseUrl)
+        });
     }
 
     Connections {

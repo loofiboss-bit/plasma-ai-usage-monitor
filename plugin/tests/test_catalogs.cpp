@@ -1,8 +1,7 @@
 #include <QtTest>
 
 #include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QFileInfo>
 #include <QTemporaryDir>
 
 #include "costengine.h"
@@ -34,6 +33,22 @@ private:
     bool m_hadValue = false;
 };
 
+static bool writeCatalogFixture(
+    const QString &source, const QString &destination,
+    const QDateTime &hardExpiry = QDateTime::currentDateTimeUtc().addDays(1),
+    const QDate &reviewed = QDate::currentDate())
+{
+    QFile fixture(source);
+    if (!fixture.open(QIODevice::ReadOnly))
+        return false;
+    QByteArray data = fixture.readAll();
+    data.replace("@REVIEWED_DATE@", reviewed.toString(Qt::ISODate).toLatin1());
+    data.replace("@EXPIRY_DATE@", reviewed.addDays(1).toString(Qt::ISODate).toLatin1());
+    data.replace("@HARD_EXPIRY@", hardExpiry.toString(Qt::ISODateWithMs).toLatin1());
+    QFile catalog(destination);
+    return catalog.open(QIODevice::WriteOnly) && catalog.write(data) == data.size();
+}
+
 class CatalogsTest : public QObject
 {
     Q_OBJECT
@@ -44,6 +59,7 @@ private Q_SLOTS:
     void pricingSchemaV7EstimatesWithoutFalsePrecision();
     void exactCacheWriteAndLifecycleFailuresAreUnavailable();
     void subscriptionCatalogLoads();
+    void subscriptionFixturePreservesEvidencePrecision();
     void subscriptionEvidenceBoundaries();
     void staleCatalogDetection();
     void catalogExpiryIsRecheckedWithoutReloading();
@@ -90,36 +106,43 @@ void CatalogsTest::decimalParsingPreservesValidationAndRounding()
 
 void CatalogsTest::pricingSchemaV7EstimatesWithoutFalsePrecision()
 {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(writeCatalogFixture(QFINDTESTDATA("fixtures/catalog/provider-pricing-v7-test.json"),
+                                dir.filePath(QStringLiteral("providers-v4.json"))));
+    EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", dir.path().toUtf8());
+
     ProviderPricingCatalog catalog;
     QVariantMap usage{{QStringLiteral("inputTokens"), 250000},
                       {QStringLiteral("cachedInputTokens"), 100000},
                       {QStringLiteral("outputTokens"), 10000},
                       {QStringLiteral("modality"), QStringLiteral("text")},
                       {QStringLiteral("serviceTier"), QStringLiteral("standard")}};
-    QVariantMap estimate = catalog.estimateCost(QStringLiteral("google"), QStringLiteral("gemini-2.5-pro"), usage);
+    QVariantMap estimate = catalog.estimateCost(QStringLiteral("fixture"), QStringLiteral("tiered"), usage);
     QVERIFY(estimate.value(QStringLiteral("complete")).toBool());
     QVERIFY(qAbs(estimate.value(QStringLiteral("amount")).toDouble() - 0.55) < 0.000001);
     QCOMPARE(estimate.value(QStringLiteral("currency")).toString(), QStringLiteral("USD"));
 
     usage.insert(QStringLiteral("serviceTier"), QStringLiteral("batch"));
-    estimate = catalog.estimateCost(QStringLiteral("google"), QStringLiteral("gemini-2.5-pro"), usage);
+    estimate = catalog.estimateCost(QStringLiteral("fixture"), QStringLiteral("tiered"), usage);
     QVERIFY(estimate.value(QStringLiteral("complete")).toBool());
     QVERIFY(qAbs(estimate.value(QStringLiteral("amount")).toDouble() - 0.28) < 0.000001);
 
     usage.insert(QStringLiteral("serviceTier"), QStringLiteral("standard"));
-    usage.insert(QStringLiteral("additiveUsage"), QVariantMap{{QStringLiteral("google_search_grounding"), 2}});
-    estimate = catalog.estimateCost(QStringLiteral("google"), QStringLiteral("gemini-2.5-pro"), usage);
+    usage.insert(QStringLiteral("additiveUsage"), QVariantMap{{QStringLiteral("search"), 2}});
+    estimate = catalog.estimateCost(QStringLiteral("fixture"), QStringLiteral("tiered"), usage);
     QVERIFY(!estimate.value(QStringLiteral("complete")).toBool());
     QVERIFY(estimate.value(QStringLiteral("missingDimensions")).toStringList()
-                .contains(QStringLiteral("allowanceConsumed:google_search_grounding")));
+                .contains(QStringLiteral("allowanceConsumed:search")));
 
-    usage.insert(QStringLiteral("allowanceConsumed"), QVariantMap{{QStringLiteral("google_search_grounding"), 1500}});
-    estimate = catalog.estimateCost(QStringLiteral("google"), QStringLiteral("gemini-2.5-pro"), usage);
+    usage.insert(QStringLiteral("allowanceConsumed"), QVariantMap{{QStringLiteral("search"), 1500}});
+    estimate = catalog.estimateCost(QStringLiteral("fixture"), QStringLiteral("tiered"), usage);
     QVERIFY(estimate.value(QStringLiteral("complete")).toBool());
     QVERIFY(qAbs(estimate.value(QStringLiteral("amount")).toDouble() - 0.62) < 0.000001);
 
     const QVariantMap incomplete = catalog.estimateCost(
-        QStringLiteral("google"), QStringLiteral("gemini-3.1-flash-lite"),
+        QStringLiteral("fixture"), QStringLiteral("missing-cache"),
         QVariantMap{{QStringLiteral("inputTokens"), 1000},
                     {QStringLiteral("cachedInputTokens"), 500},
                     {QStringLiteral("outputTokens"), 100}});
@@ -130,9 +153,16 @@ void CatalogsTest::pricingSchemaV7EstimatesWithoutFalsePrecision()
 
 void CatalogsTest::exactCacheWriteAndLifecycleFailuresAreUnavailable()
 {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(writeCatalogFixture(QFINDTESTDATA("fixtures/catalog/provider-pricing-v7-test.json"),
+                                dir.filePath(QStringLiteral("providers-v4.json"))));
+    EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", dir.path().toUtf8());
+
     ProviderPricingCatalog catalog;
     const QVariantMap estimate = catalog.estimateCost(
-        QStringLiteral("openai"), QStringLiteral("gpt-5.6-terra"),
+        QStringLiteral("fixture"), QStringLiteral("metered"),
         QVariantMap{{QStringLiteral("inputTokens"), 1000000},
                     {QStringLiteral("cachedInputTokens"), 100000},
                     {QStringLiteral("cacheWriteTokens"), 50000},
@@ -142,7 +172,7 @@ void CatalogsTest::exactCacheWriteAndLifecycleFailuresAreUnavailable()
     QVERIFY(estimate.value(QStringLiteral("components")).toList().size() >= 4);
 
     const QVariantMap retired = catalog.estimateCost(
-        QStringLiteral("google"), QStringLiteral("gemini-2.0-flash"),
+        QStringLiteral("fixture"), QStringLiteral("retired"),
         QVariantMap{{QStringLiteral("inputTokens"), 1000},
                     {QStringLiteral("outputTokens"), 1000}});
     QVERIFY(!retired.value(QStringLiteral("available")).toBool());
@@ -150,44 +180,49 @@ void CatalogsTest::exactCacheWriteAndLifecycleFailuresAreUnavailable()
                 .contains(QStringLiteral("pricing:retired")));
 
     const QVariantMap missingModality = catalog.estimateCost(
-        QStringLiteral("google"), QStringLiteral("gemini-2.5-flash"),
+        QStringLiteral("fixture"), QStringLiteral("missing-modality"),
         QVariantMap{{QStringLiteral("inputTokens"), 1000},
                     {QStringLiteral("outputTokens"), 1000}});
     QVERIFY(!missingModality.value(QStringLiteral("available")).toBool());
     QVERIFY(missingModality.value(QStringLiteral("missingDimensions")).toStringList()
                 .contains(QStringLiteral("modality")));
+
+    QCOMPARE(catalog.model("fixture", "metered-alias").value("id").toString(),
+             QStringLiteral("metered"));
+    QVERIFY(catalog.pricing("fixture", "metered-other").isEmpty());
+    QCOMPARE(catalog.effectiveModelIdAt("fixture", "deprecated", QDate(2026, 7, 23)),
+             QStringLiteral("deprecated"));
+    QCOMPARE(catalog.effectiveModelIdAt("fixture", "deprecated", QDate(2026, 7, 24)),
+             QStringLiteral("metered"));
+    QCOMPARE(catalog.effectiveModelIdAt("fixture", "retired", QDate(2026, 7, 23)),
+             QStringLiteral("metered"));
+    QCOMPARE(catalog.amountForModelUnit("fixture", "video", "video_second"), 0.4);
 }
 
 void CatalogsTest::providerCatalogLoads()
 {
+    const QString path = QFINDTESTDATA("../../package/contents/catalog/providers-v4.json");
+    QVERIFY(!path.isEmpty());
+    EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", QFileInfo(path).absolutePath().toUtf8());
     ProviderPricingCatalog catalog;
 
     QVERIFY(catalog.isValid());
     QCOMPARE(catalog.schemaVersion(), 7);
-    QCOMPARE(catalog.catalogVersion(), QStringLiteral("2026.10.23"));
+    QVERIFY(QDate::fromString(catalog.catalogVersion(), QStringLiteral("yyyy.MM.dd")).isValid());
+    QVERIFY(QDateTime::fromString(catalog.hardExpiresAt(), Qt::ISODate).isValid());
+    QVERIFY(catalog.sequence() > 0);
     QCOMPARE(catalog.runtimeScraping(), false);
-    QVERIFY(catalog.manualReviewCount() > 0);
-    QVERIFY(!catalog.reviewItems().isEmpty());
-    QVERIFY(catalog.reviewItems().first().toMap().contains(QStringLiteral("reviewReason")));
+    for (const QVariant &item : catalog.reviewItems()) {
+        QVERIFY(!item.toMap().value("key").toString().isEmpty());
+        QVERIFY(item.toMap().contains("reviewReason"));
+    }
 
     const QVariantList openAiModels = catalog.tokenModelsForProvider(QStringLiteral("openai"));
-    QVERIFY(openAiModels.size() >= 7);
-    const QVariantMap gpt56Pricing = catalog.pricing(QStringLiteral("openai"), QStringLiteral("gpt-5.6-terra"));
-    QCOMPARE(gpt56Pricing.value(QStringLiteral("unit")).toString(), QStringLiteral("1M_tokens"));
-    QCOMPARE(gpt56Pricing.value(QStringLiteral("precision")).toString(), QStringLiteral("official_exact"));
-    QCOMPARE(gpt56Pricing.value(QStringLiteral("input")).toDouble(), 2.0);
-    QCOMPARE(gpt56Pricing.value(QStringLiteral("cachedInput")).toDouble(), 0.2);
-    QCOMPARE(gpt56Pricing.value(QStringLiteral("cacheWrite")).toDouble(), 2.5);
-    QCOMPARE(gpt56Pricing.value(QStringLiteral("output")).toDouble(), 12.0);
-    QCOMPARE(catalog.pricing(QStringLiteral("openai"), QStringLiteral("gpt-5.4-mini"))
-                 .value(QStringLiteral("input")).toDouble(), 0.75);
-    QVERIFY(catalog.pricing(QStringLiteral("openai"), QStringLiteral("gpt-5.4-mini-2026"))
-                .isEmpty());
-    QVERIFY(!catalog.pricing(QStringLiteral("deepseek"), QStringLiteral("deepseek-v4-flash")).isEmpty());
-    QCOMPARE(catalog.effectiveModelIdAt(QStringLiteral("deepseek"), QStringLiteral("deepseek-chat"),
-                                        QDate(2026, 7, 23)), QStringLiteral("deepseek-chat"));
-    QCOMPARE(catalog.effectiveModelIdAt(QStringLiteral("deepseek"), QStringLiteral("deepseek-chat"),
-                                        QDate(2026, 7, 24)), QStringLiteral("deepseek-v4-flash"));
+    QVERIFY(!openAiModels.isEmpty());
+    const QVariantMap pricing = catalog.pricing("openai", openAiModels.first().toMap().value("id").toString());
+    QCOMPARE(pricing.value("unit").toString(), QStringLiteral("1M_tokens"));
+    QVERIFY(!pricing.value("sourceRefs").toList().isEmpty());
     const QVariantMap openAi = catalog.provider(QStringLiteral("openai"));
     QCOMPARE(openAi.value(QStringLiteral("stableId")).toString(), QStringLiteral("openai"));
     QVERIFY(openAi.value(QStringLiteral("capabilities")).toList().contains(QStringLiteral("cost")));
@@ -225,61 +260,70 @@ void CatalogsTest::providerCatalogLoads()
     const QVariantMap liteLlm = catalog.provider(QStringLiteral("litellm"));
     QCOMPARE(liteLlm.value(QStringLiteral("supportedBudgetScopes")).toStringList(),
              QStringList({QStringLiteral("aggregate")}));
-
-    QVERIFY(qAbs(catalog.amountForModelUnit(QStringLiteral("googleveo"), QStringLiteral("veo-3.1-generate-preview"), QStringLiteral("video_second")) - 0.4) < 0.000001);
 }
 
 void CatalogsTest::subscriptionCatalogLoads()
 {
+    const QString path = QFINDTESTDATA("../../package/contents/catalog/subscriptions-v1.json");
+    QVERIFY(!path.isEmpty());
+    EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", QFileInfo(path).absolutePath().toUtf8());
     SubscriptionPlanCatalog catalog;
 
     QVERIFY(catalog.isValid());
     QCOMPARE(catalog.schemaVersion(), 1);
     QVERIFY(QDate::fromString(catalog.catalogVersion(), QStringLiteral("yyyy.MM.dd")).isValid());
     QCOMPARE(catalog.runtimeScraping(), false);
-    QVERIFY(catalog.manualReviewCount() > 0);
-    QVERIFY(catalog.sourceConflictCount() > 0);
-    QVERIFY(!catalog.reviewItems().isEmpty());
-    QCOMPARE(catalog.reviewItems().first().toMap().value(QStringLiteral("key")).toString(), QStringLiteral("windsurf"));
-    QVERIFY(catalog.reviewItems().first().toMap().value(QStringLiteral("sourceConflictReason")).toString().contains(QStringLiteral("Windsurf")));
+    for (const QString &tool : {QStringLiteral("claude-code"), QStringLiteral("codex-cli"),
+                               QStringLiteral("github-copilot"), QStringLiteral("cursor"),
+                               QStringLiteral("google-antigravity"), QStringLiteral("jetbrains-ai"),
+                               QStringLiteral("windsurf")}) {
+        const QStringList planIds = catalog.planIdsForTool(tool);
+        QVERIFY2(!planIds.isEmpty(), qPrintable(tool));
+        for (const QString &id : planIds) {
+            const QString label = catalog.planLabelForId(tool, id);
+            QVERIFY2(!label.isEmpty(), qPrintable(tool + QLatin1Char('/') + id));
+            QCOMPARE(catalog.planIdForLabel(tool, label), id);
+        }
+    }
 
-    QCOMPARE(catalog.planIdForLabel(QStringLiteral("claude-code"), QStringLiteral("Max 20x")), QStringLiteral("max_20x"));
-    QCOMPARE(catalog.planIdForLabel(QStringLiteral("codex-cli"), QStringLiteral("Pro 100")), QStringLiteral("pro_100"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("codex-cli"), QStringLiteral("pro")), QStringLiteral("Pro 200"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("codex-cli"), QStringLiteral("pro_500")), QStringLiteral("Pro 500"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("github-copilot"), QStringLiteral("pro_plus")), QStringLiteral("Pro+"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("github-copilot"), QStringLiteral("student")), QStringLiteral("Student"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("github-copilot"), QStringLiteral("max")), QStringLiteral("Max"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("cursor"), QStringLiteral("pro_plus")), QStringLiteral("Pro+"));
-    QCOMPARE(catalog.planLabelForId(QStringLiteral("google-antigravity"), QStringLiteral("ultra_20x")),
-             QStringLiteral("Google AI Ultra 20x"));
-    QVERIFY(catalog.quotaWindows(QStringLiteral("google-antigravity"), QStringLiteral("pro")).isEmpty());
-    QVERIFY(!catalog.quotaWindows(QStringLiteral("claude-code"), QStringLiteral("pro")).isEmpty());
+    QVERIFY(catalog.price("jetbrains-ai", "does-not-exist").isEmpty());
+}
 
-    const QVariantMap pro500Price = catalog.price(QStringLiteral("codex-cli"), QStringLiteral("pro_500"));
-    QVERIFY(pro500Price.value(QStringLiteral("available")).toBool());
-    QCOMPARE(pro500Price.value(QStringLiteral("amount")).toDouble(), 500.0);
-    const QVariantList pro200Rows = catalog.quotaWindows(QStringLiteral("codex-cli"), QStringLiteral("pro"));
-    QVERIFY(!pro200Rows.isEmpty());
-    QCOMPARE(pro200Rows.first().toMap().value(QStringLiteral("precision")).toString(), QStringLiteral("official_qualitative"));
-    QVERIFY(!pro200Rows.first().toMap().contains(QStringLiteral("limit")));
-    const QVariantMap copilotMaxPrice = catalog.price(QStringLiteral("github-copilot"), QStringLiteral("max"));
-    QVERIFY(copilotMaxPrice.value(QStringLiteral("available")).toBool());
-    QCOMPARE(copilotMaxPrice.value(QStringLiteral("amount")).toDouble(), 100.0);
-    const QVariantMap jetBrainsProPrice = catalog.price(QStringLiteral("jetbrains-ai"), QStringLiteral("ai_pro"));
-    QVERIFY(jetBrainsProPrice.value(QStringLiteral("available")).toBool());
-    QCOMPARE(jetBrainsProPrice.value(QStringLiteral("rangeMin")).toDouble(), 10.0);
-    QCOMPARE(jetBrainsProPrice.value(QStringLiteral("rangeMax")).toDouble(), 20.0);
-    QCOMPARE(jetBrainsProPrice.value(QStringLiteral("precision")).toString(), QStringLiteral("official_range"));
+void CatalogsTest::subscriptionFixturePreservesEvidencePrecision()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QVERIFY(writeCatalogFixture(QFINDTESTDATA("fixtures/catalog/subscription-evidence-v1-test.json"),
+                                dir.filePath(QStringLiteral("subscriptions-v1.json"))));
+    EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
+    qputenv("AIUSAGE_MONITOR_CATALOG_DIR", dir.path().toUtf8());
+    SubscriptionPlanCatalog catalog;
 
-    const QVariantList copilotProPlusRows = catalog.quotaWindows(QStringLiteral("github-copilot"), QStringLiteral("pro_plus"));
-    QVERIFY(!copilotProPlusRows.isEmpty());
-    QCOMPARE(copilotProPlusRows.first().toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("ai_credits"));
-    QVERIFY(!copilotProPlusRows.first().toMap().contains(QStringLiteral("limit")));
+    QVERIFY(catalog.isValid());
+    QCOMPARE(catalog.manualReviewCount(), 1);
+    QCOMPARE(catalog.sourceConflictCount(), 1);
+    const QVariantList reviewItems = catalog.reviewItems();
+    QCOMPARE(reviewItems.size(), 1);
+    QCOMPARE(reviewItems.first().toMap().value("sourceConflictReason").toString(),
+             QStringLiteral("Fixture conflict"));
 
-    const QVariantList creditsRows = catalog.billingModeQuotaWindows(QStringLiteral("github-copilot"), QStringLiteral("ai_credits_usage_based"));
-    QVERIFY(!creditsRows.isEmpty());
-    QCOMPARE(creditsRows.first().toMap().value(QStringLiteral("creditUsdValue")).toDouble(), 0.01);
+    const QVariantMap price = catalog.price("fixture", "Standard");
+    QVERIFY(price.value("available").toBool());
+    QCOMPARE(price.value("amount").toDouble(), 25.0);
+    QCOMPARE(price.value("precision").toString(), QStringLiteral("official_exact"));
+
+    const QVariantList quotas = catalog.quotaWindows("fixture", "standard");
+    QCOMPARE(quotas.size(), 1);
+    const QVariantMap quota = quotas.first().toMap();
+    QVERIFY(quota.value("available").toBool());
+    QCOMPARE(quota.value("precision").toString(), QStringLiteral("official_qualitative"));
+    QVERIFY(!quota.contains("limit"));
+
+    const QVariantList credits = catalog.billingModeQuotaWindows("fixture", "usage");
+    QCOMPARE(credits.size(), 1);
+    QVERIFY(credits.first().toMap().value("available").toBool());
+    QCOMPARE(credits.first().toMap().value("creditUsdValue").toDouble(), 0.01);
 }
 
 void CatalogsTest::subscriptionEvidenceBoundaries() {
@@ -299,6 +343,8 @@ void CatalogsTest::subscriptionEvidenceBoundaries() {
   auto result = SubscriptionPlanCatalog::evaluateEvidence(entry, day);
   QVERIFY(result.value("available").toBool());
   QVERIFY(!result.contains("amount"));
+  QCOMPARE(result.value("precision").toString(), QStringLiteral("official_range"));
+  QCOMPARE(result.value("rangeMin").toInt(), 10);
   QCOMPARE(result.value("rangeMax").toInt(), 20);
   QVERIFY(SubscriptionPlanCatalog::evaluateEvidence(entry, QDate(2026, 10, 5))
               .value("available")
@@ -306,6 +352,25 @@ void CatalogsTest::subscriptionEvidenceBoundaries() {
   result = SubscriptionPlanCatalog::evaluateEvidence(entry, QDate(2026, 10, 6));
   QCOMPARE(result.value("evidenceState").toString(), QStringLiteral("expired"));
   QVERIFY(!result.contains("rangeMin"));
+  // 90-day hard expiry with 30-day soft-stale review SLO:
+  // Days 0..30 -> current, Days 31..90 -> stale (still available), Day 91+ -> expired.
+  QVariantMap ninetyDayEvidence = evidence;
+  ninetyDayEvidence.insert("expiresAt", "2026-12-04");
+  QVariantMap ninetyDayEntry = entry;
+  ninetyDayEntry.insert("evidence", ninetyDayEvidence);
+  auto freshResult = SubscriptionPlanCatalog::evaluateEvidence(ninetyDayEntry, QDate(2026, 10, 5));
+  QCOMPARE(freshResult.value("evidenceState").toString(), QStringLiteral("current"));
+  QVERIFY(!freshResult.value("stale").toBool());
+  QVERIFY(freshResult.value("available").toBool());
+  auto staleResult = SubscriptionPlanCatalog::evaluateEvidence(ninetyDayEntry, QDate(2026, 10, 6));
+  QCOMPARE(staleResult.value("evidenceState").toString(), QStringLiteral("stale"));
+  QVERIFY(staleResult.value("stale").toBool());
+  QVERIFY(staleResult.value("available").toBool());
+  QCOMPARE(staleResult.value("rangeMin").toInt(), 10);
+  auto expiredResult = SubscriptionPlanCatalog::evaluateEvidence(ninetyDayEntry, QDate(2026, 12, 5));
+  QCOMPARE(expiredResult.value("evidenceState").toString(), QStringLiteral("expired"));
+  QVERIFY(!expiredResult.value("available").toBool());
+  QVERIFY(!expiredResult.contains("rangeMin"));
   QCOMPARE(SubscriptionPlanCatalog::evaluateEvidence(entry, QDate(2026, 8, 31))
                .value("evidenceState")
                .toString(),
@@ -326,8 +391,6 @@ void CatalogsTest::subscriptionEvidenceBoundaries() {
   QVERIFY(!SubscriptionPlanCatalog::evaluateEvidence(entry, day)
                .value("available")
                .toBool());
-  SubscriptionPlanCatalog catalog;
-  QVERIFY(catalog.price("jetbrains-ai", "does-not-exist").isEmpty());
 }
 
 void CatalogsTest::staleCatalogDetection()
@@ -337,23 +400,15 @@ void CatalogsTest::staleCatalogDetection()
     EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
     qputenv("AIUSAGE_MONITOR_CATALOG_DIR", dir.path().toUtf8());
 
-    QFile file(dir.filePath(QStringLiteral("providers-v4.json")));
-    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
-    file.write(R"JSON({
-        "schemaVersion": 7,
-        "catalogVersion": "2026.01.01",
-        "release": "8.0.0",
-        "lastReviewed": "2026-01-01",
-        "sequence": 1,
-        "hardExpiresAt": "2026-02-01T00:00:00Z",
-        "runtimeScraping": false,
-        "providers": []
-    })JSON");
-    file.close();
+    QVERIFY(writeCatalogFixture(QFINDTESTDATA("fixtures/catalog/provider-pricing-v7-test.json"),
+                                dir.filePath(QStringLiteral("providers-v4.json")),
+                                QDateTime::currentDateTimeUtc().addDays(1),
+                                QDate::currentDate().addDays(-5)));
 
     ProviderPricingCatalog catalog;
     QVERIFY(catalog.isValid());
     QVERIFY(catalog.isStale(1));
+    QVERIFY(catalog.estimatesAllowed());
 }
 
 void CatalogsTest::catalogExpiryIsRecheckedWithoutReloading()
@@ -362,21 +417,12 @@ void CatalogsTest::catalogExpiryIsRecheckedWithoutReloading()
     QVERIFY(dir.isValid());
     EnvVarGuard guard("AIUSAGE_MONITOR_CATALOG_DIR");
     qputenv("AIUSAGE_MONITOR_CATALOG_DIR", dir.path().toUtf8());
-    const QDateTime before = QDateTime::currentDateTimeUtc();
-    const QDateTime expiresAt = before.addSecs(60);
-    QFile file(dir.filePath(QStringLiteral("providers-v4.json")));
-    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
-    file.write(QString::fromLatin1(R"JSON({
-        "schemaVersion": 7,
-        "catalogVersion": "test-expiry",
-        "release": "8.0.0",
-        "lastReviewed": "2026-10-01",
-        "sequence": 1,
-        "hardExpiresAt": "%1",
-        "runtimeScraping": false,
-        "providers": []
-    })JSON").arg(expiresAt.toString(Qt::ISODateWithMs)).toUtf8());
-    file.close();
+    const QDate reviewed = QDate::currentDate();
+    const QDateTime before(reviewed, QTime(12, 0), QTimeZone::utc());
+    const QDateTime stalePoint = before.addDays(45);
+    const QDateTime expiresAt = before.addDays(90);
+    QVERIFY(writeCatalogFixture(QFINDTESTDATA("fixtures/catalog/provider-pricing-v7-test.json"),
+                                dir.filePath(QStringLiteral("providers-v4.json")), expiresAt, reviewed));
 
     ProviderPricingCatalog catalog;
     QVERIFY(catalog.isValid());
@@ -384,9 +430,20 @@ void CatalogsTest::catalogExpiryIsRecheckedWithoutReloading()
     catalog.refreshStatus(before);
     QVERIFY(catalog.estimatesAllowed());
     QCOMPARE(catalog.verificationState(), QStringLiteral("packaged"));
-    catalog.refreshStatus(expiresAt.addMSecs(1));
+    const auto estimate = [&catalog]() {
+        return catalog.estimateCost("fixture", "metered", {{"inputTokens", 500}, {"outputTokens", 200}});
+    };
+    QVERIFY(estimate().value("available").toBool());
+    catalog.refreshStatus(stalePoint);
+    QVERIFY(catalog.estimatesAllowed());
+    QCOMPARE(catalog.verificationState(), QStringLiteral("stale"));
+    QVERIFY(estimate().value("available").toBool());
+    catalog.refreshStatus(expiresAt);
     QVERIFY(!catalog.estimatesAllowed());
     QCOMPARE(catalog.verificationState(), QStringLiteral("expired"));
+    const auto expiredEstimate = estimate();
+    QVERIFY(!expiredEstimate.value("available").toBool());
+    QVERIFY(expiredEstimate.value("missingDimensions").toStringList().contains("catalog:expired"));
     QVERIFY(statusSpy.count() >= 1);
     catalog.refreshStatus(before);
     QVERIFY(catalog.estimatesAllowed());

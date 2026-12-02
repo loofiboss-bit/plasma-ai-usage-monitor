@@ -544,9 +544,16 @@ void BudgetPacingQueryTest::performanceAtOneHundredThousandObservations() {
   const auto result = BudgetPacingQuery::evaluate(value);
   const qint64 elapsed = timer.elapsed();
   QVERIFY(result.isValid());
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_UNDEFINED__) || !defined(NDEBUG)
+  constexpr qint64 kBudgetMs = 2500;
+#else
+  constexpr qint64 kBudgetMs = 750;
+#endif
   QVERIFY2(
-      elapsed <= 750,
-      qPrintable(QStringLiteral("100k pacing query took %1 ms").arg(elapsed)));
+      elapsed <= kBudgetMs,
+      qPrintable(QStringLiteral("100k pacing query took %1 ms (budget %2 ms)")
+                     .arg(elapsed)
+                     .arg(kBudgetMs)));
 }
 
 QTEST_GUILESS_MAIN(BudgetPacingQueryTest)

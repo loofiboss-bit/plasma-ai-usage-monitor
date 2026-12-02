@@ -29,17 +29,8 @@ MouseArea {
     readonly property url brandedIconSource: Qt.resolvedUrl("../icons/logo.png")
     readonly property var providers: compactRoot.monitor.allProviders ?? []
     readonly property var subscriptionTools: compactRoot.monitor.allSubscriptionTools ?? []
-    property int favoriteCycleIndex: -1
+    readonly property var panelSourceIds: monitor.panelFavorites.sourceIds
 
-    readonly property var panelSourceIds: {
-        var scope = Plasmoid.configuration.panelSourceScope || "automatic";
-        if (scope === "all") return null;
-        if (scope === "source") return [Plasmoid.configuration.panelSourceId || ""];
-        var favorites = compactRoot.monitor.favoriteSourceIds || [];
-        if (favoriteCycleIndex >= 0 && favoriteCycleIndex < favorites.length)
-            return [favorites[favoriteCycleIndex]];
-        return favorites.length ? favorites : null;
-    }
     readonly property var scopedSummary: {
         var daily = monitor.presentationDailyState;
         var revision = daily ? daily.summary : ({});
@@ -78,15 +69,9 @@ MouseArea {
     hoverEnabled: true
     onClicked: Plasmoid.activated()
     onWheel: function(wheel) {
-        var scope = Plasmoid.configuration.panelSourceScope || "automatic";
-        var favorites = compactRoot.monitor.favoriteSourceIds || [];
-        if (scope !== "automatic" || favorites.length < 2) return;
-        var step = wheel.angleDelta.y < 0 ? 1 : -1;
-        var next = compactRoot.favoriteCycleIndex + step;
-        if (next >= favorites.length) next = -1;
-        else if (next < -1) next = favorites.length - 1;
-        compactRoot.favoriteCycleIndex = next;
-        wheel.accepted = true;
+        if (wheel.angleDelta.y !== 0 && compactRoot.monitor.panelFavorites.cycle(
+                    wheel.angleDelta.y < 0 ? 1 : -1))
+            wheel.accepted = true;
     }
     activeFocusOnTab: true
     Keys.onSpacePressed: Plasmoid.activated()
@@ -130,7 +115,7 @@ MouseArea {
         anchors.fill: parent
         visible: compactRoot.displayMode !== "icon"
         columns: compactRoot.verticalPanel ? 1 : 2
-        columnSpacing: Kirigami.Units.smallSpacing / 2
+        columnSpacing: Kirigami.Units.smallSpacing
         rowSpacing: Kirigami.Units.smallSpacing / 2
 
         Kirigami.Icon {
@@ -139,14 +124,25 @@ MouseArea {
             Layout.preferredWidth: Kirigami.Units.iconSizes.small
             Layout.preferredHeight: width
             Layout.alignment: Qt.AlignHCenter
-            PlasmaComponents.Label {
+            Rectangle {
+                visible: compactRoot.statusKey === "critical" || compactRoot.statusKey === "warning"
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
-                visible: compactRoot.statusKey === "critical" || compactRoot.statusKey === "warning"
-                text: "!"
-                font.bold: true
+                width: Math.max(10, Math.round(Kirigami.Units.smallSpacing * 2.5))
+                height: width
+                radius: width / 2
                 color: compactRoot.statusColor()
-                Accessible.ignored: true
+                border.width: 1
+                border.color: Kirigami.Theme.backgroundColor
+
+                PlasmaComponents.Label {
+                    anchors.centerIn: parent
+                    text: "!"
+                    font.bold: true
+                    font.pixelSize: Math.max(7, parent.height - 3)
+                    color: Kirigami.Theme.backgroundColor
+                    Accessible.ignored: true
+                }
             }
         }
 
@@ -190,18 +186,8 @@ MouseArea {
         return compactState.displayText(displayMode);
     }
 
-    function selectedSourceName() {
-        var daily = monitor.presentationDailyState;
-        var row = daily && typeof daily.source === "function"
-            ? daily.source(Plasmoid.configuration.panelSourceId) : ({});
-        return row.displayName || i18n("Selected source unavailable");
-    }
-
     function accessibleText() {
-        if (displayMode === "icon") return compactState.summaryText();
-        return displayText() + ". " + compactState.summaryText()
-            + ". " + (Plasmoid.configuration.panelSourceScope === "source"
-                ? i18n("Source: %1", selectedSourceName())
-                : panelSourceIds !== null ? i18n("Favorites") : i18n("All sources"));
+        var value = displayMode === "icon" ? "" : displayText() + ". ";
+        return value + compactState.summaryText() + ". " + monitor.panelFavorites.scopeText;
     }
 }
