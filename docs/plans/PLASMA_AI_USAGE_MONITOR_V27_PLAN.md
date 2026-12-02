@@ -1,6 +1,6 @@
 # V27 — Reliable Daily Monitoring
 
-- **Target release:** `27.0.0`
+- **Target release:** `27.0.1`
 - **Base:** `20fd9478d2589063fb2618af202eead921d88679` (main)
 - **Performance baseline:** published `v26.0.0`
 

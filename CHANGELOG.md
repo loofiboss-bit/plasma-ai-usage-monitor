@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [27.0.1]
+
+### Fixed
+
+- Prevent `qqc2-desktop-style` (Breeze) from painting duplicate text underneath
+  editable `ComboBox` controls in Budget Control (`Currency`) and Provider
+  Settings (`Model override`).
+- Switch custom-header cards in Insights (`AnalystTab`) from `Kirigami.Card` to
+  `Kirigami.AbstractCard` and adjust `MultiSeriesChart` bottom padding so
+  X-axis date labels stay cleanly inside the card border.
+- Increase the `Support report` field height and center the helper text in
+  `DependencyBootstrap` so all 5 report lines render without vertical clipping.
+- Hide `destinationLoader` while Guided First Success is active so onboarding
+  uses the full popup height and shows all source options and navigation buttons.
+- Set explicit full width on `Kirigami.ListSectionHeader` section delegates in
+  `ProviderSourceList` to eliminate the truncated separator artifact beside
+  section titles.
+- Refine `LocalSessionPanel` layout with a compact `Export` button and
+  right-aligned coverage labels on wide session cards.
+- Use Plasma 6's native solid-color wallpaper (`org.kde.color`) during isolated
+  panel media capture so panel screenshots remain seamless and unclipped.
+
 ## [27.0.0]
 
 ### Added

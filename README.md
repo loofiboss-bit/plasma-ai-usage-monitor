@@ -16,15 +16,15 @@ KWallet and history stays on your computer.
 [Latest release](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/latest) ·
 [Report a problem](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/issues)
 
-The **27.0.0 release (Reliable Daily Monitoring)** improves the path from the
+The **27.0.1 release (Reliable Daily Monitoring)** improves the path from the
 Plasma panel to source details and history. Favorite cycling keeps track of the
 selected source, notifications open their original source or budget policy,
 and quota resets require a new observation. Session comparisons show project
 aliases across tools and annotate incomplete token coverage.
 
 Pricing and subscription evidence is distributed with package updates. Source
-details explain when estimates are paused. See the [release notes](docs/release/v27.0.0-notes.md)
-and [GitHub Releases](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/tag/v27.0.0).
+details explain when estimates are paused. See the [release notes](docs/release/v27.0.1-notes.md)
+and [GitHub Releases](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/tag/v27.0.1).
 
 ![AI Usage Monitor Overview in the Plasma popup](assets/screenshots/overview-popup.png)
 
