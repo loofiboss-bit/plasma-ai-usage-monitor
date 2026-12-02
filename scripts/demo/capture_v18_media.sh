@@ -392,6 +392,7 @@ capture_panel() {
   local panel_pid_file="${SESSION_ROOT}/nested-plasmashell.pid"
   local nested_bus_file="${SESSION_ROOT}/nested-dbus-address"
   local nested_socket="wayland-aiusage-${RANDOM}-${RANDOM}"
+  local plasma_version module
   local panel_script
   local dimensions
   local width
@@ -401,6 +402,14 @@ capture_panel() {
   mkdir -p "$panel_config_home" "$panel_cache_home" "$panel_data_home" \
     "$panel_home" "$panel_runtime_dir"
   chmod 700 "$panel_runtime_dir"
+  plasma_version="$(plasmashell --version | awk '{print $2}')"
+  [[ -n "$plasma_version" ]] || return 1
+  XDG_CONFIG_HOME="$panel_config_home" kwriteconfig6 \
+    --file plasma-welcomerc --group General --key LastSeenVersion "$plasma_version"
+  for module in plasma-welcome kded_plasma_welcome; do
+    XDG_CONFIG_HOME="$panel_config_home" kwriteconfig6 \
+      --file kded6rc --group "Module-$module" --key autoload false
+  done
   cp /usr/share/color-schemes/BreezeDark.colors "$panel_config_home/kdeglobals"
   XDG_CONFIG_HOME="$panel_config_home" kwriteconfig6 \
     --file kdeglobals --group General --key ColorScheme BreezeDark
@@ -408,7 +417,7 @@ capture_panel() {
     --file plasmarc --group Theme --key name breeze-dark
 
   magick -size 1600x900 'xc:#202326' "$panel_home/wallpaper.png"
-  panel_script="var existing = panels(); for (var i = 0; i < existing.length; ++i) existing[i].remove(); var desktopsList = desktops(); for (var d = 0; d < desktopsList.length; ++d) { var widgets = desktopsList[d].widgets(); for (var w = 0; w < widgets.length; ++w) widgets[w].remove(); desktopsList[d].wallpaperPlugin = \"org.kde.image\"; desktopsList[d].currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"]; desktopsList[d].writeConfig(\"Image\", \"file://${panel_home}/wallpaper.png\"); } var panel = new Panel; panel.location = \"bottom\"; panel.height = 58; panel.addWidget(\"org.kde.plasma.kickoff\"); var monitor = panel.addWidget(\"com.github.loofi.aiusagemonitor\"); monitor.currentConfigGroup = [\"General\"]; monitor.writeConfig(\"compactDisplayMode\", \"lowest-quota\"); panel.addWidget(\"org.kde.plasma.panelspacer\"); panel.addWidget(\"org.kde.plasma.digitalclock\");"
+  panel_script="var existing = panels(); for (var i = 0; i < existing.length; ++i) existing[i].remove(); var desktopsList = desktops(); for (var d = 0; d < desktopsList.length; ++d) { var widgets = desktopsList[d].widgets(); for (var w = 0; w < widgets.length; ++w) widgets[w].remove(); desktopsList[d].wallpaperPlugin = \"org.kde.image\"; desktopsList[d].currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"]; desktopsList[d].writeConfig(\"Image\", \"file://${panel_home}/wallpaper.png\"); } var panel = new Panel; panel.screen = 0; panel.location = \"bottom\"; panel.height = 58; panel.addWidget(\"org.kde.plasma.kickoff\"); var monitor = panel.addWidget(\"com.github.loofi.aiusagemonitor\"); monitor.currentConfigGroup = [\"General\"]; monitor.writeConfig(\"compactDisplayMode\", \"lowest-quota\"); panel.addWidget(\"org.kde.plasma.panelspacer\"); panel.addWidget(\"org.kde.plasma.digitalclock\");"
 
   # The quoted script expands its variables inside the isolated D-Bus session.
   # shellcheck disable=SC2016
@@ -429,6 +438,7 @@ capture_panel() {
     PLASMA_AI_MONITOR_SMOKE_VIEW=media-panel \
     QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1 \
     QT_ACCESSIBILITY=1 \
+    QT_QPA_PLATFORM=wayland \
     bash -c '
       /usr/libexec/at-spi-bus-launcher --launch-immediately >/dev/null 2>&1 &
       sleep 1
@@ -438,20 +448,23 @@ capture_panel() {
         --no-global-shortcuts --exit-with-session /usr/bin/plasmashell &
       kwin_pid=$!
       echo "$kwin_pid" >"$3"
-      for _ in $(seq 1 45); do
+      for _ in $(seq 1 30); do
         if busctl --user call org.kde.plasmashell /PlasmaShell \
-            org.kde.PlasmaShell evaluateScript s "$2" >/dev/null 2>&1; then
-          echo PANEL_READY
+            org.kde.PlasmaShell evaluateScript s "print(\"ready\")" >/dev/null 2>&1; then
           break
         fi
         sleep 1
       done
+      sleep 8
+      busctl --user call org.kde.plasmashell /PlasmaShell \
+        org.kde.PlasmaShell evaluateScript s "$2" >/dev/null || exit 1
+      echo PANEL_READY
       panel_pid="$(pgrep -P "$kwin_pid" -x plasmashell | head -1)"
       test -n "$panel_pid"
       echo "$panel_pid" >"$4"
       echo "$DBUS_SESSION_BUS_ADDRESS" >"$5"
       python3 "$6" --pid "$panel_pid" \
-        --target "AI Usage Monitor:" &&
+        --target "AI Usage Monitor:" --timeout 25 &&
         echo PANEL_ACCESSIBLE_READY
       wait "$kwin_pid"
     ' nested "$nested_socket" "$panel_script" "$nested_pid_file" \
@@ -460,7 +473,7 @@ capture_panel() {
     >"${SESSION_ROOT}/panel.log" 2>&1 &
   NESTED_PID=$!
 
-  for _ in {1..55}; do
+  for _ in {1..70}; do
     if rg -q '^PANEL_READY$' "${SESSION_ROOT}/panel.log" \
         && rg -q '^PANEL_ACCESSIBLE_READY$' "${SESSION_ROOT}/panel.log"; then
       break
