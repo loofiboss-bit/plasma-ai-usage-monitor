@@ -1,6 +1,6 @@
 # Maintainer: Loofi <https://github.com/loofiboss-bit/plasma-ai-usage-monitor>
 pkgname=plasma-ai-usage-monitor
-pkgver=27.0.0
+pkgver=27.0.1
 pkgrel=1
 pkgdesc="KDE Plasma 6 widget for truthful AI usage, quota, resets, and spend"
 arch=('x86_64' 'aarch64')

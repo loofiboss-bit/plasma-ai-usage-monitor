@@ -1,5 +1,5 @@
 Name:           plasma-ai-usage-monitor
-Version:        27.0.0
+Version:        27.0.1
 Release:        1%{?dist}
 Summary:        KDE Plasma 6 widget for truthful AI usage, quota, resets, and spend
 License:        GPL-3.0-or-later
@@ -87,6 +87,11 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/com.githu
 %{_datadir}/metainfo/com.github.loofi.aiusagemonitor.metainfo.xml
 
 %changelog
+* Wed Dec 02 2026 Loofi <loofi@github.com> - 27.0.1-1
+- Fix duplicate Breeze editable ComboBox text in Budget Control and Provider Settings
+- Fix Insights Spend trend chart border overlap, Support report clipping, and onboarding height
+- Polish section dividers in Sources settings and session history row alignment
+
 * Sat Nov 28 2026 Loofi <loofi@github.com> - 27.0.0-1
 - Prepare v27.0.0 release
 

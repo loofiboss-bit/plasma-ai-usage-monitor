@@ -1,21 +1,23 @@
 # Roadmap
 
-**Current release:** 27.0.0, Reliable Daily Monitoring
+**Current release:** 27.0.1, Reliable Daily Monitoring
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 ## Current release
 
-### 27.0.0 Reliable Daily Monitoring
+### 27.0.1 Reliable Daily Monitoring — Visual & Breeze UI Polish
 
-- Keep the selected panel favorite through changes to source ordering and provide keyboard-accessible cycling.
-- Open the exact source or budget policy from each notification, confirm quota resets against fresh observations of the same window (resilient to temporary DND/cooldown), and make unavailable-source banners dismissible.
-- Show consistent recovery actions, open the popup immediately without a 500 ms delay, wrap narrow filter bars cleanly, expose per-tool Alerts toggles, and report cross-tool project aliases and comparable coverage.
-- Refresh packaged catalog evidence with a 30-day review SLO (`stale` warning), 90-day runtime hard expiry, and wall-clock-independent PR/CTest checks.
-- Harden native C++ reliability and responsiveness (LiteLLM single-currency spend, safe reply cancellation, `CODEX_HOME`, `TRANSLATION_DOMAIN`, Chromium v130+ cookie decryption/security, async Antigravity discovery, `QuotaRunwayQuery`, `DailyStateModel` coalescing, SQLite read optimization) and align packaging on Fedora 44/45 plus Arch Linux `PKGBUILD`.
+- Fix duplicate text rendering in editable Breeze `ComboBox` controls (`Budget Control` currency and `Provider Settings` model override), Insights `Spend trend` card border overlap, `DependencyBootstrap` support report clipping, Guided First Success height, Sources section dividers, and session history alignment.
+- Builds on `27.0.0` (Reliable Daily Monitoring):
+  - Keep the selected panel favorite through changes to source ordering and provide keyboard-accessible cycling.
+  - Open the exact source or budget policy from each notification, confirm quota resets against fresh observations of the same window (resilient to temporary DND/cooldown), and make unavailable-source banners dismissible.
+  - Show consistent recovery actions, open the popup immediately without a 500 ms delay, wrap narrow filter bars cleanly, expose per-tool Alerts toggles, and report cross-tool project aliases and comparable coverage.
+  - Refresh packaged catalog evidence with a 30-day review SLO (`stale` warning), 90-day runtime hard expiry, and wall-clock-independent PR/CTest checks.
+  - Harden native C++ reliability and responsiveness (LiteLLM single-currency spend, safe reply cancellation, `CODEX_HOME`, `TRANSLATION_DOMAIN`, Chromium v130+ cookie decryption/security, async Antigravity discovery, `QuotaRunwayQuery`, `DailyStateModel` coalescing, SQLite read optimization) and align packaging on Fedora 44/45 plus Arch Linux `PKGBUILD`.
 
 See the [v27 plan](docs/plans/PLASMA_AI_USAGE_MONITOR_V27_PLAN.md) and
-[release notes](docs/release/v27.0.0-notes.md).
+[release notes](docs/release/v27.0.1-notes.md).
 
 ## Next milestone
 

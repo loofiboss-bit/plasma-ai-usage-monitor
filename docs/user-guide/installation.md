@@ -37,7 +37,7 @@ sudo dnf upgrade --refresh plasma-ai-usage-monitor
 
 Log out and back in after updating so Plasma loads the new native plugin. In
 **Settings → Diagnostics**, confirm that the frontend and native-plugin
-versions match. V27.0.0 retains V24.x, V25.x and V26.x settings, aliases, session opt-ins and history;
+versions match. V27.0.1 retains V24.x, V25.x, V26.x and V27.0.0 settings, aliases, session opt-ins and history;
 you do not need to delete data or reimport sessions.
 
 Check the installed version:
@@ -68,14 +68,14 @@ If the plugin is missing or mismatched, the widget opens a recovery screen inste
 ## Arch Linux PKGBUILD
 
 Arch Linux and Plasma 6 derivative users can build and install both the widget
-and compiled native plugin using the [release PKGBUILD](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.0/PKGBUILD).
+and compiled native plugin using the [release PKGBUILD](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.1/PKGBUILD).
 The recipe verifies the matching release source archive before building.
 Run these commands as a regular user with Arch's `base-devel` installed:
 
 ~~~bash
 mkdir -p plasma-ai-usage-monitor-build
 cd plasma-ai-usage-monitor-build
-curl -fLO https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.0/PKGBUILD
+curl -fLO https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.1/PKGBUILD
 makepkg -si
 ~~~
 
@@ -86,12 +86,12 @@ Log out and back in after installing or updating so Plasma loads the compiled pl
 Use this route on supported Plasma 6 systems when you are not installing the Fedora COPR package:
 
 ~~~bash
-git clone --branch v27.0.0 --depth 1 https://github.com/loofiboss-bit/plasma-ai-usage-monitor.git
+git clone --branch v27.0.1 --depth 1 https://github.com/loofiboss-bit/plasma-ai-usage-monitor.git
 cd plasma-ai-usage-monitor
 ./scripts/install_bootstrap.sh --method source
 ~~~
 
-The tag selects the V27.0.0 release rather than an in-progress development branch.
+The tag selects the V27.0.1 release rather than an in-progress development branch.
 The installer checks dependencies, builds both parts and asks before installing
 system-wide to `/usr` with `sudo`. It also offers to reload Plasma.
 
