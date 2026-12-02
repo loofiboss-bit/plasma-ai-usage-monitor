@@ -1,233 +1,143 @@
-# History and integrations
+# History, Insights & Integrations
 
-History is local and optional. Enable only the outputs you plan to use.
+Local history, analytical insights, file exports, Prometheus metrics, and alert webhooks are all **optional and local-first**. Enable only the integrations you plan to use.
 
-## History
+---
 
-Open **Settings → History** to enable recording and choose a retention period from 7 to 365 days. The default is 90 days.
+## Local SQLite history
 
-Runway calculations use the same local observations. Enabling forecast
-notifications also enables the local database for the minimum observation and
-transition evidence even when the general History switch is off.
+Open **Settings → History** to enable recording and choose a retention window from **7 to 365 days** (default: **90 days**).
 
-The monitor navigation provides:
-
-- a detail view for one provider or subscription tool
-- comparison charts across compatible sources
-- cost, token, request, and rate-limit metrics
-- 24-hour, 7-day, 30-day, and 90-day ranges
-- an Insights view with activity, change, volatility, anomalies, and top drivers
-
-History keeps **Usage** and **Sessions** as the main modes. Usage filters identify
-source, metric, period, and comparison; the chart labels the selected context
-and coverage. Use the **Export** menu for CSV, JSON, or clipboard actions.
-Sessions keeps the tool selector available even when one tool is disabled and
-explains loading, retryable query errors, and empty results separately.
-Project search and exact-model filters apply consistently to session summaries,
-daily views, details and manual exports. Analysis rows open filtered sessions;
-limited project/model lists show their full match counts. See
-[Coding sessions and projects](coding-sessions.md) for filter and coverage rules.
-
-Sources with retained data remain selectable after they are disabled. A source
-that is no longer part of the current catalog is labeled **History only**.
-Metric choices appear only when compatible stored observations exist.
-
-Only compatible units, measurement semantics, and currencies can be compared.
-The comparison explains why it was rejected instead of combining incompatible
-values. Unknown values remain absent rather than becoming zero, and missing
-time buckets appear as chart gaps. Coverage text below the chart reports stored
-samples, plotted points, gaps, stale data, and history-only state.
-
-Insights loads one background snapshot for its labeled **Last 30 days** period. It starts
-with coverage and then shows only sections supported by compatible history:
-spend, activity, top drivers, anomaly candidates, and a written summary.
-Insufficient history is explained as unavailable instead of appearing as
-`0.0`. Actual and estimated spend stay labeled separately. Mixed currencies
-pause spend analysis without hiding compatible token, request, or local-tool
-activity.
-
-**Output / Input Ratio** is available only after at least three days with
-compatible snapshots and positive input tokens. It is a neutral relationship
-between two reported quantities, not a quality, productivity, prompt-clarity,
-or efficiency score.
-
-The report menu offers 7-day and 30-day copy actions; each builds a report from its own period.
-Reports include coverage, currency status, actual and estimated sample counts,
-unavailable explanations, and the analysis method. Provider and installation
-diagnostics remain under **Settings → Diagnostics**.
-
-History and Analyst requests are asynchronous. Changing source, metric, range,
-or report period supersedes the older request; a late result cannot replace the
-newer selection.
-
-The database is stored at:
-
-~~~text
+```text
 ~/.local/share/plasma-ai-usage-monitor/usage_history.db
-~~~
+```
 
-Use **Settings → History** to inspect database and WAL-file size separately
-or prune rows older than the retention period. These operations run in the
-background. The page reports how many rows were removed and refreshes storage
-statistics when pruning finishes. A database-open or migration failure appears
-as an error rather than an empty history or `0 B`.
+- **Usage & Sessions modes:** The **History** tab (`Alt+2`) splits into **Usage** (provider/tool time-series over 24 h, 7 d, 30 d, or 90 d with single-source and compatible multi-source comparison) and **Sessions** (local Codex and Claude Code token history — see [Coding Sessions & Projects](coding-sessions.md)).
+- **Retained & history-only sources:** Disabled sources with stored data remain selectable; sources removed from the active catalog stay queryable with a **History only** label.
+- **Explicit missing-data gaps:** Offline or suspended workstation intervals appear as genuine gaps — never smoothed over or filled with zero. Coverage text below the chart reports stored samples, plotted points, gaps, stale state, and history-only status.
+- **Async safety:** Changing source, metric, or range supersedes older in-flight queries so late results never overwrite newer selections.
+- **Maintenance:** Inspect main DB and WAL file sizes separately and prune expired rows in the background under **Settings → History**. Database errors surface explicitly instead of pretending history is empty or `0 B`.
 
-## JSON and CSV export
+<p align="center">
+  <img src="../../assets/screenshots/history-gap.png" alt="History chart showing a disabled OpenAI source with an explicit missing-data gap" width="760"><br>
+  <i>History → Usage preserves disabled sources and draws explicit chart gaps during missing intervals rather than inventing zeros.</i>
+</p>
 
-The popup's **Export file** action writes the selected series as JSON or CSV.
-Copying CSV to the clipboard is available as a separate secondary action.
-History settings can also write JSON or CSV on a schedule.
+> [!NOTE]
+> Enabling budget/runway forecast notifications also activates the local SQLite database for minimum observation and transition evidence even if the general History toggle is off.
 
-Selected-series JSON follows schema v6 and contains the metric, selected time
-bounds, bucket size, series metadata, quality classes, coverage flags, and
-timestamped points. CSV uses the same selection and explicit columns. Both
-formats preserve unit, currency, period, quality, gaps, and unavailable `null`
-separately from available numeric zero. They use an explicit field allowlist;
-raw scope identities, internal database names, and other internal fields are
-omitted.
+---
 
-Choose a directory you own. **Settings → History → Write Export Files** reports
-progress, the written paths, complete or partial success, and failures. Repeated
-clicks cannot overlap an active export. **Last scheduled export** shows the last
-completed scheduled result. Each file is written atomically; a partially
-successful batch reports the files actually written.
+## Insights (30-day Analyst engine)
 
-Full-history JSON uses export schema v7, independently of SQLite schema v9.
-It includes observations, metadata, legacy guardrail transitions, policy
-transitions, and per-channel delivery status. CSV writes policy/channel evidence
-in a separate `ai-usage-policy-events-*.csv` alongside the other history files.
-The popup's selected-series JSON retains schema v6 and does not represent a
-full-history backup.
+Open **Insights** (`Alt+3`) to review **Usage insights** or **Coding sessions** comparisons:
 
-Full-history exports use explicit field lists and omit API keys, cookies,
-personal access tokens, webhook URLs, raw scope identities, policy identifiers. Values and source names can still reveal
-usage patterns, so review any export before sharing.
+<p align="center">
+  <img src="../../assets/screenshots/analyst-sufficient.png" alt="Insights Usage insights view with Period summary, Budget pacing, and Spend trend chart" width="760"><br>
+  <i>Usage insights displaying 30-day period coverage, Budget pacing, and Spend trend (average daily spend, week-over-week change, volatility).</i>
+</p>
 
-## Configuration backup
+- Evaluates a single background snapshot over the labeled **Last 30 days** UTC period.
+- Displays only sections grounded in compatible observations: coverage, budget pacing, spend trend, activity, top drivers, anomaly candidates, and a written summary.
+- Keeps actual and estimated spend separate; pauses cost KPIs for mixed currencies while retaining compatible token, request, and local-tool activity.
+- Explains unmet sample requirements explicitly instead of showing `0.0` (see [Understanding the Data](understanding-data.md#insights-analyst-sample-requirements)).
+- **Report copy actions:** Generate 7-day or 30-day text reports containing coverage, currency status, actual/estimated sample counts, unavailable explanations, and calculation method.
 
-Open **Settings → Diagnostics** to export or import non-secret settings. Schema
-v3 includes settings and the current applet's policies; schema v2 remains a
-settings-only import. File selection validates the objects and prepares a
-transient draft; it does not write settings or policies. Choose **Apply** to
-save, or **Discard pending import** to retain your current saved values.
+---
 
-Changing settings pages prompts for Apply, Discard or Cancel. Applying replaces
-policies in one transaction before changing applet settings. A policy-save
-failure changes neither saved store, keeps the draft available for retry, and
-prevents native OK from immediately closing the failed operation. Returning to
-Diagnostics after a failed page-switch Apply restores the pending draft within
-the same settings window. Closing or discarding the window releases its
-transient payload.
+## JSON & CSV exports
 
-Policy scope identities can appear in an explicit schema-v3 backup because they
-are needed for exact restore. Treat the file as sensitive and do not attach it
-to public diagnostics or bug reports.
+### Selected-series export (popup)
+From **History → Usage**, click **Export file** to write the exact active chart series as **JSON (schema v6)** or **CSV**, or copy CSV to the clipboard. Exports preserve units, currencies, periods, quality classes, explicit gaps, and unavailable `null` separately from numeric zero, while omitting internal DB names and raw scope IDs.
 
-Secrets remain in KWallet and must be configured separately on a new computer.
+### Scheduled & full-history export (Settings → History)
+Choose a local directory you own and enable scheduled exports, or click **Write Export Files** on demand:
 
-## Prometheus
+- **Full-history JSON (schema v7):** Independent of SQLite schema v9; contains observations, metadata, guardrail transitions, policy transitions, and per-channel delivery receipts.
+- **CSV:** Writes observations plus a separate `ai-usage-policy-events-*.csv` for policy/channel delivery evidence.
+- **Atomic & bounded:** Files write atomically; repeated clicks cannot overlap an active export, and partial batch failures report the exact files written.
+- **Privacy boundary:** Explicit allowlists omit API keys, cookies, personal access tokens, webhook URLs, raw scope IDs, policy IDs, and local coding-session data. Review exports before sharing since source names and amounts reveal usage patterns.
 
-Enable the metrics endpoint under History and choose an unused port. The server
-binds to `127.0.0.1` by default.
+---
 
-Example check for the default port:
+## Portable configuration backup (schema v3)
 
-~~~bash
+Open **Settings → Diagnostics** to export or import non-secret widget configuration:
+
+| Schema | Contents |
+| --- | --- |
+| **Schema v3** (current) | Widget preferences + current applet's Budget Control policies |
+| **Schema v2** (legacy import) | Widget preferences only (retains existing policies untouched) |
+
+- **Staged validation:** Choosing an import file validates every key and policy into a transient draft without modifying saved stores. Click **Apply** to commit policies transactionally before saving KConfig, or **Discard pending import** to cancel safely.
+- **Failure rollback:** A failed policy save leaves both SQLite and KConfig unchanged and keeps the draft ready for retry (and `ConfigApplyGuard` prevents native **OK** from closing prematurely on a failed Apply).
+
+> [!WARNING]
+> **Sensitive local files:** Schema-v3 backups exclude all secrets (KWallet keys, cookies, webhook URLs) and local session history, **but can include policy scope identities** required for exact restoration. Treat backup files as sensitive local files and never attach them to public bug reports.
+
+---
+
+## Prometheus & Grafana
+
+Enable the opt-in Prometheus HTTP endpoint under **Settings → History** and select an unused port (default `9464`):
+
+```bash
 curl http://127.0.0.1:9464/metrics
-~~~
+```
 
-Use a local Prometheus instance or an explicitly configured local forwarder
-when possible. **Listen on all IPv4 interfaces** is an explicit opt-in for a
-Prometheus server on another host. It binds to `0.0.0.0`; the endpoint has no
-authentication or TLS, so restrict the selected port with a host or network
-firewall. Anyone who can connect can read the exported metrics.
+> [!CAUTION]
+> **Network binding:** The endpoint binds to **`127.0.0.1` (loopback only)** by default. Enabling **Listen on all IPv4 interfaces** binds to `0.0.0.0` with **no authentication or TLS** — always protect that port with a host or network firewall whenever non-loopback listening is enabled.
 
-**Settings → History** shows the actual runtime state, bound address, and port.
-If startup fails, it reports a typed reason such as a port already in use. A
-missing or older-than-one-minute runtime snapshot is shown as **unknown**.
-Opening Settings reads the existing endpoint state and does not start another
-server.
+**Settings → History** displays live bound address, port, and typed failure reasons (e.g., port already in use); opening Settings inspects the active endpoint without launching a second server.
 
-Guardrail metrics use fixed source/risk/value-class labels.
-Authenticated local-tool quota windows are exported as
-`ai_usage_tool_quota_percent_remaining`, labeled by tool, window kind, source,
-a Unix timestamp when the source provides one. Self-tracked
-`ai_usage_tool_usage_count` and `ai_usage_tool_percent_used` require a local
-activity observation from the last 15 minutes. Older activity is available
-through `ai_usage_tool_last_activity_seconds`, while its count and percentage
-are omitted until a fresh observation arrives. These metrics are local
-estimates, not live provider quota.
+### Exported Prometheus metrics reference
 
-### Cost metrics and v21 interface change
+| Metric | Labels / Notes |
+| --- | --- |
+| `ai_usage_provider_connected` | `provider` (`1` connected, `0` disconnected) |
+| `ai_usage_provider_source_info` | `provider`, `cost_source`, `usage_source`, `currency`, `data_quality` |
+| `ai_usage_provider_metric` / `_available` | Typed provider metrics (missing values omitted, never zero) |
+| `ai_usage_provider_last_refresh_seconds` | `provider` |
+| `ai_usage_api_spend` | `period="current\|today\|month"`, `currency` — actual provider-reported spend |
+| `ai_usage_estimated_burn` | `period="month"`, `cost_source="estimated_from_usage"`, `currency` |
+| `ai_usage_subscription_fees` | `period="month"`, `cost_source="self_tracked"`, `currency` |
+| `ai_usage_tool_subscription_fee` | `tool`, `cost_source="self_tracked"`, `currency` |
+| `ai_usage_tool_installed` | `tool` (`1`/`0`) |
+| `ai_usage_tool_quota_percent_remaining` | `tool`, `kind`, `source`, `quality` (authenticated live tool quotas) |
+| `ai_usage_tool_quota_reset_timestamp_seconds` | Unix reset timestamp when reported |
+| `ai_usage_tool_usage_count` / `_percent_used` / `_usage_limit` | Self-tracked local tool estimates (requires fresh observation ≤ 15 min) |
+| `ai_usage_tool_last_activity_seconds` | `tool` (retained even when activity is older than 15 min) |
+| `ai_usage_guardrail_risk_state` | `source`, `risk`, `value_class` (`0`=unavailable, `1`=safe, `2`=warning, `3`=critical, `4`=exceeded) |
+| `ai_usage_guardrail_seconds_until_event` | Present only when a predicted event exists (no policy/scope ID labels) |
 
-Cost classes remain separate and are emitted only when a fresh numeric value
-and a recognized ISO currency are available:
+> [!NOTE]
+> **v21+ metric change:** `ai_usage_total_monthly_exposure` was removed because it mixed actual billing, local estimates, and fixed subscription fees. Query `ai_usage_api_spend`, `ai_usage_estimated_burn`, and `ai_usage_subscription_fees` separately by currency.
 
-- `ai_usage_api_spend{period="current|today|month",currency="…"}` for actual
-  provider-reported spend
-- `ai_usage_estimated_burn{period="month",cost_source="estimated_from_usage",currency="…"}`
-  for local pricing estimates
-- `ai_usage_subscription_fees{period="month",cost_source="self_tracked",currency="…"}`
-  for known fixed subscription fees
-- `ai_usage_tool_subscription_fee{tool="…",cost_source="self_tracked",currency="…"}`
-  for each known tool plan fee
+### Starter Grafana dashboard
+Import [`docs/grafana-dashboard.json`](../grafana-dashboard.json) into Grafana, select your Prometheus data source, and pick a subscription tool from the dashboard variable if desired.
 
-Unknown currencies are not relabeled as USD. Missing usage, activity, or price
-values are omitted instead of exported as zero. An explicitly observed numeric
-zero remains a valid sample.
+---
 
-Version 21 removes `ai_usage_total_monthly_exposure`. It mixed actual provider
-billing, local estimates, and subscription fees into one value. Update any
-consumer of that series to query the separate class-specific metrics above;
-the project does not convert or add unlike currencies.
+## Alerts, Slack & Discord webhooks
 
-`ai_usage_guardrail_risk_state` uses `0` unavailable, `1` safe, `2` warning,
-`3` critical and `4` exceeded.
-`ai_usage_guardrail_seconds_until_event` appears only when a predicted event
-exists. Their labels are limited to source, risk kind, and actual/estimated
-value class.
-
-Import `docs/grafana-dashboard.json` into Grafana for a starter dashboard. Pick
-the Prometheus data source and, if necessary, select a subscription tool from
-the dashboard variable.
-
-## Slack and Discord webhooks
-
-Webhooks use the same alert pipeline as KDE notifications.
+<p align="center">
+  <img src="../wiki-assets/settings-alerts.png" alt="Settings Alerts showing global toggle, rate limit thresholds, and notification types" width="760"><br>
+  <i>Settings → Alerts configures rate-limit thresholds, notification types, per-provider and per-tool toggles, DND/cooldowns, and webhooks.</i>
+</p>
 
 1. Open **Settings → Alerts**.
-2. Enable alerts and the required event types.
-3. Enable Slack or Discord.
-4. Paste the incoming webhook URL.
-5. Set a webhook cooldown.
+2. Enable global alerts, adjust **Warning / Critical** rate-limit thresholds, and toggle the event types you want (`API errors`, `Budget warnings`, `Provider disconnected`, `Provider reconnected`, `Quota reset ready`, and optional `Favorites only for warnings` — critical alerts always deliver).
+3. Fine-tune individual **API provider** and **Per-Tool** notification toggles (all 7 AI tools supported in `v27.0.0+`).
+4. Set **Do Not Disturb** hours and a **cooldown** interval to prevent alert storms during upstream outages.
+5. Optional: enable **Slack** or **Discord**, paste the incoming webhook URL (stored securely in **KWallet**), and set a webhook cooldown.
 
-Webhook URLs are stored in KWallet. Alerts can contain provider names, status, and usage or budget context, so treat the destination as part of your data boundary.
+### Delivery receipts & retry policy
 
-Policy alerts are configured per policy under **Settings → Budget Control**.
-They fire only for warning, critical, exceeded, real recovery and period reset.
-Policy state/events persist before delivery and suppress the same transition
-after refresh or restart. SQLite schema v8 records KDE, Slack and Discord
-separately. **Settings → Alerts → Recent budget delivery** shows accepted,
-sending, retry-pending, suppressed and action-required states.
+- **Persist-before-delivery:** Policy state and event transitions save to SQLite before delivering to KDE, Slack, or Discord — each channel tracks its status (`accepted`, `sending`, `retry-pending`, `suppressed`, `action-required`) independently under **Settings → Alerts → Recent budget delivery**.
+- **Direct webhooks:** Latest safe status for ordinary Slack/Discord notifications appears under **Recent direct delivery** (never prints webhook URLs or raw network errors).
+- **Bounded retries:** Transient network errors, timeouts, HTTP 429, and 5xx retry up to **3 attempts** per event/channel with cooldown and `Retry-After`. Invalid URLs or rejected credentials pause and flag `action-required`. A failed channel never re-sends an already-accepted channel.
+- **Click-to-open (`v27`):** Clicking a KDE notification routes directly to the matching source or Budget Control policy.
 
-KDE acceptance means submitted to the desktop notification system. Webhook
-acceptance means HTTP 2xx from Slack or Discord. Neither proves that a person
-read the message. A failed channel does not resend a channel already accepted.
-Network failures, timeouts, HTTP 429 and server errors allow at most three
-attempts per event/channel, with cooldown and Retry-After. Invalid URLs or
-rejected credentials require configuration repair. Disabled channels and
-outdated events are suppressed with a reason. Raw model, project, workspace,
-line-item, policy and API-key identifiers are not sent.
+---
 
-**Settings → Alerts → Recent direct delivery** shows the latest safe result for
-each ordinary Slack or Discord webhook: accepted HTTP status or a short reason
-such as timeout, rate limiting, or permission failure. It never displays a
-webhook URL or free-form network error. Budget-policy deliveries continue to
-use their per-event receipts above.
-
-## Alert tuning
-
-Start with provider disconnect, reconnect, and API errors. Add budget warnings only for providers with compatible spend data. Set Do Not Disturb hours and a cooldown to avoid repeated notifications during a provider outage.
-
-Existing global alert, Do Not Disturb, cooldown and per-provider switches still
-apply. A policy snooze ends automatically when its next period begins.
+**Next step:** [Panel & Navigation](panel-and-navigation.md) · [Configuration & Architecture](configuration-and-architecture.md) · [Privacy & Security](privacy-and-security.md)

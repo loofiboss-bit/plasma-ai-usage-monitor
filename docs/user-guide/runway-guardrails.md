@@ -1,166 +1,128 @@
-# Budget Control and runway guardrails
+# Budget Control & Runway Guardrails
 
-Budget Control turns compatible local cost observations into deterministic
-policy results. Quota runway remains available for synchronized request/token
-allowances. Neither path calls an LLM, runs inference, converts currencies or
-changes a provider account.
+**Budget Control** turns compatible local spend observations into deterministic policy alerts and pacing forecasts. **Quota runway** projects whether live synchronized request/token windows are on track to exhaust before reset.
 
-## Create a policy
+> [!IMPORTANT]
+> Both systems are strictly **informational and read-only**. They run locally on SQLite history and never call an LLM, run inference, convert currencies, switch models, or mutate any provider account or remote budget.
 
-Open **Settings → Budget Control**, select **Create policy**, choose a template
-or configure the fields, then select **Apply**. The editor stages every change;
-moving between fields, closing Settings or selecting Cancel does not save.
+---
 
-A policy has one source, one value class and exactly one aggregation mode:
+## Create & stage a budget policy
 
-- **Aggregate** uses the provider's compatible account/gateway total.
-- **Scoped** uses one catalog-declared provider dimension and one local scope
-  identity. The identity is needed for exact local filtering and backup restore.
-- **Actual** accepts only provider-reported billing/usage cost.
-- **Estimated** accepts only local price-derived observations.
+Open **Settings → Budget Control**, click **Create** (or pick a template), configure your policy fields, and click **Apply**.
 
-Limits are stored as integer minor units in the selected ISO currency. The
-widget uses its checked-in ISO precision table. An unknown currency is
-unavailable; precision is never guessed and there is no FX conversion.
+<p align="center">
+  <img src="../../assets/screenshots/budget-control.png" alt="Settings Budget Control policy editor showing OpenAI monthly policy and live threshold preview" width="760"><br>
+  <i>Settings → Budget Control: searchable policy list, capability-driven scope pills, IANA time zone selector, snooze control, and interactive threshold preview.</i>
+</p>
 
-Warning and critical thresholds must satisfy
-`0 < warning ≤ critical ≤ 100`. New policies default to 80/90. A policy can be
-duplicated, disabled without deletion, deleted with confirmation, or snoozed
-until the next period starts.
+> [!NOTE]
+> **Atomic staged writes:** Switching fields, leaving Settings, or clicking **Cancel** never modifies saved policies. Clicking **Apply** validates and writes all policy changes atomically in a single SQLite transaction.
 
-## Billing periods and time zones
+### Policy fields
 
-Choose one period:
+| Field | Contract |
+| --- | --- |
+| **Source** | One catalog-supported provider with compatible spend data (connectivity-only providers cannot produce budget guidance). |
+| **Scope** | **Aggregate** (compatible account/gateway total) or **Scoped** (one catalog-declared dimension such as project, workspace, model, service tier, or line item). |
+| **Value class** | **Actual provider cost** (billing/usage endpoints only) or **Estimated** (local pricing-catalog estimates only) — never mixed. |
+| **Currency & Limit** | Checked ISO 4217 currency stored in integer minor units (e.g., cents). No FX conversion; unknown currency precision becomes unavailable. |
+| **Period** | `Calendar day`, `ISO week` (Monday start), `Calendar month`, `Anchored month` (reset day `1–28`), or verified `Provider reset` (requires authenticated stable reset + catalog contract). |
+| **Time zone** | Saved IANA zone (e.g., `Europe/Stockholm`) for calendar policies. Local boundaries map to exact UTC half-open intervals `[start, end)`, handling 23- and 25-hour DST transitions cleanly. *(Legacy migrated v17 budgets preserve UTC.)* |
+| **Warning / Critical** | Must satisfy `0 < warning ≤ critical ≤ 100` (defaults to `80% / 90%`). |
+| **Actions** | Policies can be **duplicated**, **disabled** without deletion, **deleted** with confirmation, or **snoozed** until the next period start. |
 
-- calendar day
-- ISO week beginning Monday
-- calendar month
-- anchored month with reset day 1–28
-- verified provider reset, only when an authenticated stable reset and a
-  reviewed catalog contract are both present
+---
 
-Calendar policies save the selected IANA time zone. Local boundaries are
-converted to exact UTC half-open intervals: the start is included and the end
-is excluded. This keeps 23- and 25-hour DST days correct. Migrated v17 daily and
-monthly budgets use UTC to preserve their old meaning.
+## Supported scopes & `Unattributed` spend
 
-A provider reset that changes, is unauthenticated or is not catalog-declared is
-`unstable-reset`; it is never treated as a calendar approximation.
+Catalog v7 determines which dimensions each provider exposes:
 
-## Pacing result
+| Provider | Supported Policy Scopes |
+| --- | --- |
+| **OpenAI** | Aggregate, `project` cost, `line item` cost *(model-level cost is never inferred)* |
+| **Anthropic** | Aggregate, `workspace`, `model`, `service tier`, and Admin API reported cost line items |
+| **OpenRouter** | Aggregate |
+| **LiteLLM Proxy** | Aggregate *(plus validated gateway scopes if explicitly declared by catalog contract)* |
 
-`budget-pacing-v2` reports:
+- Source Detail initially renders up to **8 scope rows**; click **Show all** to expand remaining scopes on demand. Deleted or renamed upstream objects retain a safe local label snapshot.
+- **`Unattributed`:** When compatible scoped totals are lower than the aggregate total, the remainder appears as **Unattributed** (within minor-unit rounding). If scoped totals exceed aggregate, the mismatch becomes **unavailable** rather than displaying negative attribution. Scoped rows are **never** added back into aggregate totals.
 
-- current period start and end
-- spent and remaining minor units
-- percentage consumed
-- projected spend at period end
-- predicted overrun time when supported by evidence
-- **Safe today**
-- remaining daily allowance
-- sample count, coverage and evidence grade
-- compatible previous-period comparison
-- a typed unavailable reason when calculation is unsafe
+---
 
-**Safe today** never becomes negative. It is the smaller of remaining budget
-and today's remaining pro-rata room, clamped at zero. **Remaining daily
-allowance** divides remaining budget by remaining local calendar days including
-today.
+## Pacing engine (`budget-pacing-v2`)
 
-The forecast baseline uses complete compatible UTC days and excludes the
-current incomplete UTC day. Missing days are not filled with zero; an explicit
-recorded zero is valid. The v17 minimum sample and coverage requirements remain
-blocking, so sparse evidence returns unavailable instead of a weak projection.
+<p align="center">
+  <img src="../../assets/screenshots/analyst-sufficient.png" alt="Insights view showing Budget pacing warning card with Spent, Remaining, Safe today, Evidence, and Spend trend" width="760"><br>
+  <i>Budget pacing in Insights displaying Spent, Remaining, Safe today, projected overrun timestamp, previous-period delta, evidence grade, and method.</i>
+</p>
 
-Previous-period comparison uses only the same policy, scope, currency and value
-class. Forecasts are runtime results and are never written into observation
-history as provider facts.
+Each policy evaluation outputs:
 
-## Risk order
+- Current period start/end, **Spent**, **Remaining**, and percentage consumed
+- **Projected spend** at period end and **predicted overrun time** (when evidence supports it)
+- **Safe today:** `max(0, min(remaining_budget, today_remaining_pro_rata_room))` — never negative
+- **Remaining daily allowance:** Remaining budget divided by remaining local calendar days (including today)
+- **Evidence grade:** Sample count, coverage percentage, and method (`budget-pacing-v2`)
+- **Previous-period comparison:** Strictly same policy, scope, currency, and value class
+- **Typed unavailable reason** whenever calculation cannot be safely grounded
 
-Risk is deterministic:
+> [!NOTE]
+> Forecast baselines use **completed compatible UTC days** and exclude the current incomplete UTC day. Missing days are **never** filled with zero (explicitly recorded zeros remain valid). Forecasts are computed at runtime and never written back into observation history as provider facts.
 
-1. **Unavailable** if a required contract is missing.
-2. **Exceeded** when spend is at least the policy limit.
-3. **Critical** at the configured critical threshold.
-4. **Warning** at the warning threshold or when compatible evidence predicts a
-   period overrun.
-5. **Safe** otherwise.
+---
 
-Current incidents remain ahead of future risk on Overview. A risky result that
-becomes unavailable is not described as healthy or recovered.
+## Deterministic risk order & state transitions
 
-Common unavailable reasons include `no-data`, `insufficient-samples`,
-`mixed-value-class`, `mixed-currency`, `scope-unavailable`, `unstable-reset`,
-`invalid-policy`, `unknown-currency` and `query-failed`. Unavailable does not
-mean zero or safe.
+```mermaid
+flowchart TD
+    Check{"Required contract &<br/>evidence present?"}
+    Check -->|"No"| Unavail["Unavailable (0)<br/>Typed reason shown; never 'Safe'"]
+    Check -->|"Yes"| Limit{"Spend >= 100%<br/>of limit?"}
+    Limit -->|"Yes"| Exceeded["Exceeded (4)"]
+    Limit -->|"No"| Crit{"Spend >= Critical %?"}
+    Crit -->|"Yes"| Critical["Critical (3)"]
+    Crit -->|"No"| Warn{"Spend >= Warning % OR<br/>Projected period overrun?"}
+    Warn -->|"Yes"| Warning["Warning (2)"]
+    Warn -->|"No"| Safe["Safe (1)"]
+```
 
-## Provider scope and `Unattributed`
+- **Priority:** Current incidents always rank ahead of future projected risk in Overview.
+- **No false recovery:** A risky policy (`Warning`/`Critical`/`Exceeded`) that becomes `Unavailable` is **never** reported as healthy or recovered, and `Unavailable → Safe` does not trigger a recovery alert.
+- **Common unavailable reasons:** `no-data`, `insufficient-samples`, `mixed-value-class`, `mixed-currency`, `scope-unavailable`, `unstable-reset`, `invalid-policy`, `unknown-currency`, and `query-failed`.
 
-Catalog v7 controls which scopes can be selected:
+---
 
-- OpenAI: aggregate, project cost and cost line item. OpenAI model cost is
-  never inferred.
-- Anthropic: aggregate plus workspace, model, service tier and cost dimensions
-  actually reported by the Admin API.
-- OpenRouter: aggregate.
-- LiteLLM: aggregate unless the validated gateway response and catalog contract
-  explicitly expose another supported scope.
+## Quota runway (synchronized rate limits & tool quotas)
 
-Source Detail initially renders at most eight scope rows; **Show all** creates
-the remainder only when activated. Removed or renamed provider objects keep a
-safe local label snapshot.
+Quota runway answers one question: *will remaining requests or tokens hit zero before the reported reset?*
 
-When compatible scoped values are lower than aggregate, the difference appears
-as **Unattributed** within minor-unit rounding. Scoped-over-aggregate is a
-mismatch and becomes unavailable rather than displaying negative attribution.
-Scoped values are never added back into aggregate totals.
+- **Required evidence:** At least **4 compatible samples** spanning **≥ 15 minutes**, latest sample **≤ 15 minutes old**, consistent source/unit/limit/scope/window/reset, and sufficient coverage.
+- **Algorithm:** Uses a bounded deterministic **Theil–Sen median slope** to project exhaustion time (flat compatible usage evaluates as **Safe**).
+- **Thresholds:**
+  - **Warning:** Projected exhaustion precedes the window reset.
+  - **Critical:** Projected exhaustion is within `max(60 minutes, 25% of remaining window)`.
+- Changed reset timestamps, non-monotonic jumps, stale snapshots, or missing contracts cleanly evaluate as **Unavailable**.
 
-## Quota runway
+---
 
-Quota runway asks whether synchronized remaining requests or tokens are likely
-to reach zero before the reported reset. It requires four compatible samples,
-15 minutes of span, a latest sample no more than 15 minutes old, one stable
-source/unit/limit/scope/window/reset and adequate coverage.
+## Persist-before-delivery notifications & snooze
 
-A bounded deterministic Theil–Sen slope projects exhaustion. Flat compatible
-usage is safe. A changed reset, non-monotonic remaining value, stale sample or
-missing contract is unavailable. Warning means exhaustion precedes reset;
-critical means it is within the greater of 60 minutes or 25 percent of the
-remaining window.
+Enable notifications per policy in **Settings → Budget Control** and globally in **Settings → Alerts**.
 
-## Notifications and snooze
+- **Exactly five event types:** `warning`, `critical`, `exceeded`, `recovered` (only real risky → safe), and `period reset` (at most once per policy and period).
+- **Crash-safe deduplication:** State transitions and events commit atomically to SQLite **before** KDE/webhook delivery. DND, cooldown, or transient delivery errors leave pending/suppressed delivery rows instead of dropping or duplicating events across restarts.
+- **Click-to-policy routing (`v27`):** Clicking a KDE budget notification opens **Budget Control** directly with that policy selected.
+- **Snooze:** Silences policy alerts until the next period begins, then automatically expires at period reset.
 
-Enable policy notifications in the policy editor and global alerts under
-**Settings → Alerts**. Events exist only for warning, critical, exceeded,
-recovered and period reset:
+---
 
-- recovery is created only when a real risky state becomes safe
-- risky-to-unavailable is never recovery
-- unavailable-to-safe is never recovery
-- reset is recorded at most once per policy and period
+## Webhooks, Prometheus & privacy boundary
 
-The event and new state are committed atomically before KDE delivery. DND,
-cooldown or delivery failure leaves a pending/suppressed event instead of
-losing it. Deduplication survives process restart. Snooze lasts until the next
-period start and expires automatically at reset.
+- **Slack & Discord:** Allow-listed payload contains only provider display name, risk state, coarse percentage class, period, and local link text. Raw policy IDs, scope IDs, project/workspace names, and credentials are never sent.
+- **Prometheus:** Fixed low-cardinality labels (`source`, `risk`, `value_class`) — policy IDs and raw scopes are forbidden. `ai_usage_guardrail_risk_state` maps to `0=unavailable`, `1=safe`, `2=warning`, `3=critical`, `4=exceeded`.
+- **Backups:** Explicit schema-v3 configuration backups retain policy scope identities so policies restore accurately — treat backup files as sensitive local data.
 
-The KDE action opens Budget Control with the local policy selected. Policy and
-scope IDs are not placed in external URLs or notification payloads.
+---
 
-## Integrations and privacy
-
-Slack and Discord policy messages contain only provider display name, risk,
-coarse percentage class, period and locally generated link text. Prometheus
-uses fixed provider/risk/value-class labels; policy IDs and scope fields are
-forbidden labels. The risk gauge uses `0` unavailable, `1` safe, `2` warning,
-`3` critical and `4` exceeded.
-
-Raw project, workspace, model, line-item and API-key identities stay local.
-Explicit config backups can contain policy scope identities for restoration,
-so review and protect those files. Diagnostics, standard reports, webhooks and
-metrics exclude them.
-
-Budget Control is informational and read-only. It never switches a model,
-writes a provider budget or credential, runs billable inference or performs
-another provider-side mutation.
+**Next step:** [History, Insights & Integrations](history-and-integrations.md) · [Configuration & Architecture](configuration-and-architecture.md) · [Troubleshooting](troubleshooting.md#budget-policy-or-runway-forecast-is-unavailable)
