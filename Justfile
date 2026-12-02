@@ -65,6 +65,14 @@ generate-provider-docs:
 generate-wiki-docs:
     python3 scripts/generate_wiki_docs.py
 
+# Preview pending changes against the live GitHub Wiki (dry run)
+sync-wiki:
+    python3 scripts/sync_wiki.py
+
+# Sync and publish generated docs/wiki and screenshots to the live GitHub Wiki
+publish-wiki:
+    python3 scripts/sync_wiki.py --push
+
 # Validate install prerequisites (dependencies + runtime commands)
 doctor:
     bash scripts/install_doctor.sh

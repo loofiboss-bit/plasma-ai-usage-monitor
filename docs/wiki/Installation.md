@@ -1,139 +1,180 @@
 <!-- Generated from docs/user-guide/installation.md by scripts/generate_wiki_docs.py; do not edit. -->
-# Install both required parts
+# Installation
 
-AI Usage Monitor needs a Plasma frontend and a matching compiled Qt plugin. The Fedora COPR and source install include both. The KDE Store package contains the frontend only.
+AI Usage Monitor requires **two matching components**:
+
+1. The **KDE Plasma 6 QML widget** (`com.github.loofi.aiusagemonitor`)
+2. The **compiled native C++/Qt 6 plugin** (`libaiusagemonitorplugin.so`)
+
+The Fedora COPR package, Arch Linux `PKGBUILD`, and source build install **both** parts together. The KDE Store `.plasmoid` package contains the **frontend only**.
+
+> [!WARNING]
+> **KDE Plasma 6 is required.** Plasma 5 and the legacy Flatpak scaffold are not supported because the native QML plugin is not packaged there.
 
 ## Choose an installation route
 
-| Your system | Recommended route | Included |
-| --- | --- | --- |
-| Fedora with KDE Plasma 6 | [COPR package](#fedora-copr-fedora-only) | Widget and native plugin |
-| Arch Linux / derivatives with Plasma 6 | [Arch Linux PKGBUILD](#arch-linux-pkgbuild) | Widget and native plugin |
-| Another KDE Plasma 6 distribution | [Source installation](#guided-source-install) | Widget and native plugin |
-| KDE Store / Get New Widgets | [Store frontend](#kde-store-package), after the matching native plugin is installed | Widget only |
+| System | Recommended Route | Included | Notes |
+| --- | --- | --- | --- |
+| **Fedora 44 / 45** (KDE Plasma 6) | [Fedora COPR](#fedora-copr-recommended-on-fedora) | Widget + native plugin | Easiest route; automatic updates via `dnf` |
+| **Arch Linux & derivatives** | [Arch Linux PKGBUILD](#arch-linux-pkgbuild) | Widget + native plugin | Official SHA-256 verified release recipe |
+| **Other Plasma 6 Linux distros** | [Guided source install](#guided-source-install) | Widget + native plugin | Builds & installs both parts to `/usr` |
+| **KDE Store / Get New Widgets** | [KDE Store package](#kde-store-package) | Widget **only** | Requires matching native plugin installed first |
 
-The widget requires KDE Plasma 6. Plasma 5 and the legacy Flatpak scaffold are
-not supported. An API key is only needed for a provider that requires one;
-local coding-session history can be used on its own.
+> [!TIP]
+> You do **not** need an API key to install or use the widget. Local Codex/Claude Code session history and supported local AI tools work completely standalone.
 
-## Fedora COPR (Fedora only)
+---
 
-Check [available Fedora builds](https://copr.fedorainfracloud.org/coprs/loofitheboss/plasma-ai-usage-monitor/)
-for your release. Fedora 44 and Fedora 45 are supported release targets. Install the complete package:
+## Fedora COPR (recommended on Fedora)
 
-~~~bash
+Check [available Fedora builds](https://copr.fedorainfracloud.org/coprs/loofitheboss/plasma-ai-usage-monitor/) for your release. Fedora 44 and Fedora 45 are supported release targets (Fedora 43 may also be built on COPR).
+
+### Install
+
+```bash
 sudo dnf copr enable loofitheboss/plasma-ai-usage-monitor
 sudo dnf install plasma-ai-usage-monitor
-~~~
+```
 
-Log out and back in after the first install. Right-click the panel or desktop,
-choose **Add Widgets**, search for **AI Usage Monitor**, and add it. Continue
-with [first setup](Getting-Started).
+Log out and back in after the first install so Plasma loads the newly installed native Qt plugin. Then:
 
-Update with:
+1. Right-click the Plasma panel or desktop and choose **Add Widgets**.
+2. Search for **AI Usage Monitor** and add it.
+3. Click the widget to open **Guided first success** — see [Getting Started](Getting-Started).
 
-~~~bash
+### Update
+
+```bash
 sudo dnf upgrade --refresh plasma-ai-usage-monitor
-~~~
+```
 
-Log out and back in after updating so Plasma loads the new native plugin. In
-**Settings → Diagnostics**, confirm that the frontend and native-plugin
-versions match. V27.0.1 retains V24.x, V25.x, V26.x and V27.0.0 settings, aliases, session opt-ins and history;
-you do not need to delete data or reimport sessions.
+Log out and back in after updating so Plasma loads the new native plugin binary. Confirm matching frontend and native-plugin versions in **Settings → Diagnostics** or with:
 
-Check the installed version:
-
-~~~bash
+```bash
 rpm -q plasma-ai-usage-monitor
-~~~
+```
 
-Remove the package and COPR configuration with:
+> [!NOTE]
+> Upgrading from `v24.x`, `v25.x`, `v26.x`, or `v27.0.0` to `v27.0.1` preserves all settings, KWallet secrets, SQLite v9 history, local project aliases, and independent session opt-ins. No manual migration or reimport is needed.
 
-~~~bash
+### Uninstall
+
+```bash
 sudo dnf remove plasma-ai-usage-monitor
 sudo dnf copr remove loofitheboss/plasma-ai-usage-monitor
-~~~
+```
 
-Removing the package does not delete your local KWallet entries or history database.
+Removing the package leaves your KWallet entries, Plasma configuration, and local SQLite history intact. See [Privacy & Security](Privacy-and-Security#removing-local-data) to wipe local data.
 
-## KDE Store package
-
-The [KDE Store listing](https://store.kde.org/p/2353976) is also available through
-Plasma's **Get New Widgets** catalog. Fedora COPR users already have the
-frontend and do not need this extra installation.
-
-Install the matching native plugin before installing the KDE Store plasmoid. On Fedora, use the COPR package above. On other supported Plasma 6 systems, use the source installation below. Keep the Store frontend and native plugin on the same version.
-
-If the plugin is missing or mismatched, the widget opens a recovery screen instead of a blank popup. It shows both detected versions, a source-install link, and a redacted bootstrap report. Because the native plugin may be unavailable, this screen does not assume a distribution or package manager. Follow the source installation guide for the current platform, then restart Plasma or log out and back in.
+---
 
 ## Arch Linux PKGBUILD
 
-Arch Linux and Plasma 6 derivative users can build and install both the widget
-and compiled native plugin using the [release PKGBUILD](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.1/PKGBUILD).
-The recipe verifies the matching release source archive before building.
-Run these commands as a regular user with Arch's `base-devel` installed:
+Arch Linux and Plasma 6 derivative users can build and install both the widget and compiled native plugin from the official release [`PKGBUILD`](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.1/PKGBUILD), which verifies the `v27.0.1` source archive checksum before building.
 
-~~~bash
+Run as a regular user with Arch's `base-devel` group installed:
+
+```bash
 mkdir -p plasma-ai-usage-monitor-build
 cd plasma-ai-usage-monitor-build
 curl -fLO https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.1/PKGBUILD
 makepkg -si
-~~~
+```
 
 Log out and back in after installing or updating so Plasma loads the compiled plugin.
 
+---
+
 ## Guided source install
 
-Use this route on supported Plasma 6 systems when you are not installing the Fedora COPR package:
+Use this route on any supported KDE Plasma 6 distribution (Debian, Ubuntu/Kubuntu, openSUSE, NixOS-adjacent setups, etc.) when not using COPR or the Arch `PKGBUILD`:
 
-~~~bash
+```bash
 git clone --branch v27.0.1 --depth 1 https://github.com/loofiboss-bit/plasma-ai-usage-monitor.git
 cd plasma-ai-usage-monitor
 ./scripts/install_bootstrap.sh --method source
-~~~
+```
 
-The tag selects the V27.0.1 release rather than an in-progress development branch.
-The installer checks dependencies, builds both parts and asks before installing
-system-wide to `/usr` with `sudo`. It also offers to reload Plasma.
+Using `--branch v27.0.1` selects the verified release tag rather than an in-progress development branch. The bootstrap script checks dependencies, builds both components, asks before installing system-wide to `/usr` with `sudo`, and offers to reload Plasma.
 
-On Fedora, the installer can add missing build dependencies:
+On Fedora, the bootstrap script can also install missing build dependencies automatically:
 
-~~~bash
+```bash
 ./scripts/install_bootstrap.sh --method source --install-missing
-~~~
+```
 
-The build requires CMake, a C++20 compiler, Qt 6, Plasma 6 development files, Extra CMake Modules, KWallet, KI18n, KNotifications, OpenSSL, Protobuf compiler/development files, and SQLite support from Qt.
+### Build requirements
+
+| Category | Required packages / components |
+| --- | --- |
+| Toolchain | CMake, C++20 compiler (`g++` or `clang++`), Extra CMake Modules (ECM) |
+| Qt 6 | Qt 6 Core, Quick, Network, Sql (`QSQLITE` driver), Widgets |
+| KDE Frameworks 6 | Plasma 6 development files (`libplasma`), KWallet, KI18n, KNotifications, KCMUtils |
+| Libraries | OpenSSL, Protobuf compiler & development files |
+
+---
 
 ## Manual source build
 
-From the matching release checkout above, after installing the development
-dependencies for your distribution:
+From a `v27.0.1` checkout, after installing your distribution's development headers:
 
-~~~bash
+```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build --parallel
 sudo cmake --install build
-~~~
+```
 
-Restart Plasma or log out and back in:
+Then reload Plasma or log out and back in:
 
-~~~bash
+```bash
 ./scripts/reload_plasma.sh
-~~~
+```
 
-## Check for mixed versions
+---
 
-A user-local widget can override the system package. If the panel shows an old version or the plugin fails to load:
+## KDE Store package
 
-~~~bash
+The [KDE Store listing](https://store.kde.org/p/2353976) is also accessible via Plasma's **Get New Widgets** dialog.
+
+> [!IMPORTANT]
+> - **Fedora COPR users do NOT need the KDE Store download.** Installing the Store package on top of COPR creates a user-local override that can shadow system updates.
+> - **All other users** must install the matching `27.0.1` compiled native plugin first (via source build or `PKGBUILD`), then keep both versions in sync.
+
+### Native plugin recovery screen
+
+If the compiled plugin is missing or its version does not match the QML frontend, the widget opens a dedicated recovery screen instead of a blank or broken popup:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/loofiboss-bit/plasma-ai-usage-monitor/images/plugin-recovery.png" alt="Native plugin recovery screen showing version mismatch and redacted bootstrap support report" width="760"><br>
+  <i>In-widget recovery screen displaying detected frontend vs. native plugin versions, source-install guidance, and a redacted bootstrap support report.</i>
+</p>
+
+After installing or updating the matching plugin, **restart Plasma or log out and back in** — the QML engine caches a failed module import for the lifetime of the running `plasmashell` session.
+
+---
+
+## Verify installation & check for mixed versions
+
+A stale user-local plasmoid (`~/.local/share/plasma/plasmoids/com.github.loofi.aiusagemonitor`) takes precedence over the system-wide package in `/usr`. If the panel still shows an older version or fails to load after upgrading, run from a checkout:
+
+```bash
 ./scripts/show_installed_versions.sh
 ./scripts/smoke_test_plasmoid.sh
-~~~
+```
 
-The two versions must match. Native Diagnostics also shows the frontend layer, plugin layer, loaded plugin path, and recovery guidance. On Fedora it can offer a `dnf` repair command; other systems receive source-install guidance. Continue with [Troubleshooting](Troubleshooting) if the layers or versions do not agree.
+Or open **Settings → Diagnostics** to inspect your install layers, loaded plugin path, source readiness, and catalog status directly in the UI:
 
-## Next step
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/loofiboss-bit/plasma-ai-usage-monitor/images/settings-diagnostics.png" alt="Settings Diagnostics tab showing source status and data trust evidence" width="760"><br>
+  <i>Settings → Diagnostics inspects install layers, version alignment, KWallet, database health, and catalog evidence.</i>
+</p>
 
-[Configure your first source](Getting-Started), or go straight to
-[local coding-session history](Coding-Sessions#try-it-with-one-tool) if you
-only want to review Codex or Claude Code tokens.
+If a stale user-local copy is shadowing the system package, remove only the user-local override and log out and back in:
+
+```bash
+kpackagetool6 --type Plasma/Applet --remove com.github.loofi.aiusagemonitor
+```
+
+---
+
+**Next step:** [Getting Started](Getting-Started) · or jump directly to [Coding Sessions & Projects](Coding-Sessions#try-it-with-one-tool) if you only want local Codex / Claude Code token history · [Troubleshooting](Troubleshooting)
