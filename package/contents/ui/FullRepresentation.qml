@@ -434,6 +434,7 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.fillHeight: true
             active: !fullRoot.showGuidedSetup
+            visible: !fullRoot.showGuidedSetup
             asynchronous: true
             source: fullRoot.sourceDetailVisible ? "views/SourceDetailView.qml"
                   : fullRoot.destination === 0 ? "views/OverviewView.qml"

@@ -285,7 +285,7 @@ Kirigami.ScrollablePage {
                                  0, 0)
             }
 
-            Kirigami.Card {
+            Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 visible: analystState.hasSnapshot
 
@@ -359,7 +359,7 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            Kirigami.Card {
+            Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 visible: analystState.hasSnapshot
                     && analystState.kpi("averageDailySpend").available
@@ -415,7 +415,7 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            Kirigami.Card {
+            Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 visible: analystState.hasSnapshot
                     && analystState.snapshot.anomaliesAvailable === true
@@ -449,7 +449,7 @@ Kirigami.ScrollablePage {
                 }
             }
 
-            Kirigami.Card {
+            Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 visible: analystState.hasSnapshot
                     && analystState.snapshot.activityAvailable === true
@@ -517,7 +517,7 @@ Kirigami.ScrollablePage {
                 onClicked: analystPage.driversExpanded = !analystPage.driversExpanded
             }
 
-            Kirigami.Card {
+            Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 visible: analystState.hasSnapshot && analystPage.driversExpanded
                     && (analystState.snapshot.topDrivers || []).length > 0
@@ -586,7 +586,7 @@ Kirigami.ScrollablePage {
                 onClicked: analystPage.coverageExpanded = !analystPage.coverageExpanded
             }
 
-            Kirigami.Card {
+            Kirigami.AbstractCard {
                 Layout.fillWidth: true
                 visible: analystState.hasSnapshot && analystPage.coverageExpanded
 

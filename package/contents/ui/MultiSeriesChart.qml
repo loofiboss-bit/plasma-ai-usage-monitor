@@ -31,7 +31,7 @@ Item {
         lastXAxisLabelMetrics.width / 2 + Kirigami.Units.smallSpacing)
     property real marginTop: 10
     property real marginBottom: Math.ceil(
-        xAxisLabelMetrics.height + Kirigami.Units.smallSpacing * 2)
+        xAxisLabelMetrics.height + Kirigami.Units.smallSpacing * 2 + 4)
 
     TextMetrics {
         id: yAxisLabel0
@@ -197,7 +197,7 @@ Item {
                         var label = chartRoot.formatAxisTime(tm);
                         if (label === "" || label === lastLabel) continue;
                         lastLabel = label;
-                        ctx.fillText(label, tx, h - 5);
+                        ctx.fillText(label, tx, h - 8);
                     }
 
                     // Draw series

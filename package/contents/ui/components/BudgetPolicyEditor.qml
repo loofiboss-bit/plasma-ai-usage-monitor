@@ -317,10 +317,13 @@ QQC2.ScrollView {
             QQC2.ComboBox {
                 id: currencyCombo
                 Kirigami.FormData.label: i18n("Currency:")
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 8
                 editable: true
                 model: ["USD", "EUR", "SEK", "GBP", "JPY", "KWD"]
                 currentIndex: model.indexOf(editor.policy.currency || "USD")
                 editText: editor.policy.currency || "USD"
+                // Prevent qqc2-desktop-style from painting displayText underneath the editable TextField.
+                displayText: ""
                 activeFocusOnTab: true
                 Accessible.name: i18n("ISO 4217 budget currency")
                 onActivated: editor.store.setField("currency", currentText.toUpperCase())

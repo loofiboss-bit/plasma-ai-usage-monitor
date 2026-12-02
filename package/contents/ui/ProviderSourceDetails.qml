@@ -218,6 +218,8 @@ Kirigami.FormLayout {
         model: details.hasSource ? details.configPage.catalogModelIds(details.descriptor.configKey) : []
         editText: details.hasSource
             ? String(details.controller.value(details.descriptor.modelConfigKey) || "") : ""
+        // Prevent qqc2-desktop-style from painting displayText underneath the editable TextField.
+        displayText: ""
         Accessible.name: i18n("Model override for %1", details.descriptor.name || i18n("source"))
         Layout.fillWidth: true
         onEditTextChanged: {

@@ -1004,7 +1004,7 @@ ColumnLayout {
             }
 
             PlasmaComponents.Button {
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignLeft
                 text: panel.activeToolId === "all"
                     ? i18n("Choose one tool to export") : i18n("Export")
                 icon.name: "document-export"
@@ -1451,6 +1451,7 @@ ColumnLayout {
             contentItem: ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
                 GridLayout {
+                    id: sessionHeaderGrid
                     Layout.fillWidth: true
                     columns: width < Kirigami.Units.gridUnit * 40 ? 1 : 2
                     PlasmaComponents.Label {
@@ -1464,6 +1465,7 @@ ColumnLayout {
                     }
                     PlasmaComponents.Label {
                         Layout.fillWidth: true
+                        horizontalAlignment: sessionHeaderGrid.columns > 1 ? Text.AlignRight : Text.AlignLeft
                         wrapMode: Text.WordWrap
                         text: panel.coverageText(sessionDelegate.modelData.coverage)
                         color: sessionDelegate.modelData.coverage === "complete"

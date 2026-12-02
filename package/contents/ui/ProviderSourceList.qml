@@ -84,7 +84,11 @@ ColumnLayout {
             return -1;
         }
         section.property: "categoryLabel"
-        section.delegate: Kirigami.ListSectionHeader { required property string section; text: section }
+        section.delegate: Kirigami.ListSectionHeader {
+            required property string section
+            width: ListView.view ? ListView.view.width : implicitWidth
+            text: section
+        }
 
         Keys.onUpPressed: function(event) {
             if (currentIndex > 0) {

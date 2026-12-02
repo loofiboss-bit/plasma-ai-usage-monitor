@@ -416,8 +416,7 @@ capture_panel() {
   XDG_CONFIG_HOME="$panel_config_home" kwriteconfig6 \
     --file plasmarc --group Theme --key name breeze-dark
 
-  magick -size 1600x900 'xc:#202326' "$panel_home/wallpaper.png"
-  panel_script="var existing = panels(); for (var i = 0; i < existing.length; ++i) existing[i].remove(); var desktopsList = desktops(); for (var d = 0; d < desktopsList.length; ++d) { var widgets = desktopsList[d].widgets(); for (var w = 0; w < widgets.length; ++w) widgets[w].remove(); desktopsList[d].wallpaperPlugin = \"org.kde.image\"; desktopsList[d].currentConfigGroup = [\"Wallpaper\", \"org.kde.image\", \"General\"]; desktopsList[d].writeConfig(\"Image\", \"file://${panel_home}/wallpaper.png\"); } var panel = new Panel; panel.screen = 0; panel.location = \"bottom\"; panel.height = 58; panel.addWidget(\"org.kde.plasma.kickoff\"); var monitor = panel.addWidget(\"com.github.loofi.aiusagemonitor\"); monitor.currentConfigGroup = [\"General\"]; monitor.writeConfig(\"compactDisplayMode\", \"lowest-quota\"); panel.addWidget(\"org.kde.plasma.panelspacer\"); panel.addWidget(\"org.kde.plasma.digitalclock\");"
+  panel_script="var existing = panels(); for (var i = 0; i < existing.length; ++i) existing[i].remove(); var desktopsList = desktops(); for (var d = 0; d < desktopsList.length; ++d) { var widgets = desktopsList[d].widgets(); for (var w = 0; w < widgets.length; ++w) widgets[w].remove(); desktopsList[d].wallpaperPlugin = \"org.kde.color\"; desktopsList[d].currentConfigGroup = [\"Wallpaper\", \"org.kde.color\", \"General\"]; desktopsList[d].writeConfig(\"Color\", \"#202326\"); } var panel = new Panel; panel.screen = 0; panel.location = \"bottom\"; panel.height = 58; panel.addWidget(\"org.kde.plasma.kickoff\"); var monitor = panel.addWidget(\"com.github.loofi.aiusagemonitor\"); monitor.currentConfigGroup = [\"General\"]; monitor.writeConfig(\"compactDisplayMode\", \"lowest-quota\"); panel.addWidget(\"org.kde.plasma.panelspacer\"); panel.addWidget(\"org.kde.plasma.digitalclock\");"
 
   # The quoted script expands its variables inside the isolated D-Bus session.
   # shellcheck disable=SC2016
@@ -545,8 +544,7 @@ capture_panel() {
     echo "Nested panel capture is too short: ${width}x${height}" >&2
     exit 1
   }
-  magick "$raw" -fill '#202326' \
-    -draw "rectangle 0,0 ${width},$((height - 70))" \
+  magick "$raw" \
     -gravity South -crop "${width}x${cropped_height}+0+0" \
     +repage -resize '1600x900>' "$temporary"
   unlink "$raw"

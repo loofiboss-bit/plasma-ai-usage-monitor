@@ -103,6 +103,7 @@ PlasmaExtras.Representation {
 
             PlasmaComponents.Label {
                 Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
                 text: i18n("The guide covers matching widget and native plugin versions, build requirements, and source installation steps for supported platforms.")
                 wrapMode: Text.WordWrap
             }
@@ -127,7 +128,7 @@ PlasmaExtras.Representation {
                 PlasmaComponents.TextArea {
                     id: supportReportField
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Kirigami.Units.gridUnit * 4
+                    Layout.preferredHeight: Kirigami.Units.gridUnit * 7
                     readOnly: true
                     selectByMouse: true
                     wrapMode: TextEdit.Wrap
