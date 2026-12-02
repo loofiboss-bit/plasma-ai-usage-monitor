@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: mkdir -p dist && SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) bash scripts/package_source_tarball.sh --output-dir dist
+      - run: python3 scripts/package_arch_recipe.py dist && bash -n dist/PKGBUILD
       - run: SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) bash scripts/package_plasmoid.sh --output-dir dist
       - run: python3 scripts/check_package_payload.py
       - run: cd dist && sha256sum * > SHA256SUMS.txt

@@ -30,7 +30,8 @@
    `AntigravityMonitor` endpoint discovery off the GUI thread, coalesce
    `DailyStateModel::rebuild()`, and optimize `UsageDatabase::getHistoryCatalog()`.
 5. Align CI and COPR on Fedora 44 and 45, trigger Sanitizers on `main` pushes,
-   add a version-checked `packaging/aur/PKGBUILD`, and validate with Debug,
+   publish a `PKGBUILD` generated from the version-checked Arch recipe template
+   and the packaged source's SHA-256, and validate with Debug,
    ASan/UBSan, QML lint, Release performance, and strict release checks.
 
 SQLite v9, configuration schema v3, session exports v1, KWallet and independent

@@ -77,5 +77,6 @@ jobs:
       - run: python3 scripts/check_release_media.py
       - run: AI_USAGE_MONITOR_MEDIA_FORCE_FILESYSTEM=1 python3 scripts/check_release_media.py
       - run: mkdir -p dist && bash scripts/package_source_tarball.sh --output-dir dist
+      - run: python3 scripts/package_arch_recipe.py dist && bash -n dist/PKGBUILD
       - run: bash scripts/package_plasmoid.sh --output-dir dist
       - run: python3 scripts/check_package_payload.py

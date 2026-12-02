@@ -69,11 +69,14 @@ If the plugin is missing or mismatched, the widget opens a recovery screen inste
 ## Arch Linux PKGBUILD
 
 Arch Linux and Plasma 6 derivative users can build and install both the widget
-and compiled native plugin using the checked-in `packaging/aur/PKGBUILD`:
+and compiled native plugin using the [release PKGBUILD](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.0/PKGBUILD).
+The recipe verifies the matching release source archive before building.
+Run these commands as a regular user with Arch's `base-devel` installed:
 
 ~~~bash
-git clone --branch v27.0.0 --depth 1 https://github.com/loofiboss-bit/plasma-ai-usage-monitor.git
-cd plasma-ai-usage-monitor/packaging/aur
+mkdir -p plasma-ai-usage-monitor-build
+cd plasma-ai-usage-monitor-build
+curl -fLO https://github.com/loofiboss-bit/plasma-ai-usage-monitor/releases/download/v27.0.0/PKGBUILD
 makepkg -si
 ~~~
 
