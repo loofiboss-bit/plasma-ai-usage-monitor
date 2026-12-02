@@ -60,7 +60,7 @@ capture_contract = {
     "per-view isolated HOME": 'HOME="$view_home"',
     "panel isolated HOME": 'HOME="$panel_home"',
     "empty desktop": "desktopsList[d].widgets()",
-    "controlled wallpaper": 'wallpaperPlugin = \\"org.kde.image\\"',
+    "controlled wallpaper": 'wallpaperPlugin = \\"org.kde.color\\"',
     "PID-bound accessibility": '--pid "$WINDOW_PID" --window "$match_query"',
     "manifest evidence": "captureEvidence: $captureEvidence",
     "virtual parent compositor": "kwin_wayland --virtual",
