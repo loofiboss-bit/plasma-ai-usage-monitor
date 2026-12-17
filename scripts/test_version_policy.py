@@ -71,6 +71,13 @@ with tempfile.TemporaryDirectory(prefix="ai-monitor-version-policy-") as temp:
     next_arch_recipe = next_release[ROOT / "packaging/aur/PKGBUILD.in"]
     if f"pkgver={next_version}\n" not in next_arch_recipe:
         raise SystemExit("Version bump left the Arch recipe stale")
+    next_wiki_sidebar = next_release[ROOT / "docs/wiki/_Sidebar.md"]
+    next_wiki_footer = next_release[ROOT / "docs/wiki/_Footer.md"]
+    if (
+        f"Latest Release (v{next_version})" not in next_wiki_sidebar
+        or f"Version <b>{next_version}</b>" not in next_wiki_footer
+    ):
+        raise SystemExit("Version bump left generated wiki sidebar or footer stale")
 
     previous = f"{major - 1}.0.0"
     mutations = {

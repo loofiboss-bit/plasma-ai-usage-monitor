@@ -1,0 +1,54 @@
+name: Sync GitHub Wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/wiki/**"
+      - "docs/wiki-assets/**"
+      - "assets/logo.png"
+      - "assets/screenshots/*.png"
+      - "scripts/generate_wiki_docs.py"
+      - "scripts/sync_wiki.py"
+      - "VERSION"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-github-wiki
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-wiki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Validate generated wiki mirror
+        run: python3 scripts/generate_wiki_docs.py --check
+
+      - name: Clone wiki repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          auth_header="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth_header}" \
+            clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          git -C "$RUNNER_TEMP/wiki" config --local \
+            http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth_header}"
+
+      - name: Sync and publish wiki updates
+        run: |
+          python3 scripts/sync_wiki.py \
+            --target "$RUNNER_TEMP/wiki" \
+            --push \
+            --author-name "github-actions[bot]" \
+            --author-email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Scrub temporary credentials
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/wiki"

@@ -1,105 +1,92 @@
-# Configure sources
+# API Providers
 
-Open **Settings → Sources** to configure API services and AI tools in one searchable list. Use **All**, **Enabled**, or **Detected tools** to narrow it; active sources appear first within **AI tools** and **API services**. The detail pane shows one source at a time. **Clear search and filters** restores
-the complete list without changing enabled sources or staged settings.
+Open **Settings → Sources** to configure all 18 API services and 7 AI tools in one searchable master-detail list. Filter by **All sources**, **Enabled**, or **Detected tools**; active sources appear first within **AI tools** and **API services**. Click **Clear search and filters** to restore the full list without modifying enabled sources or staged edits.
 
-Select a source to see what it reports, the permission it needs, and its required fields. Enable it, enter credentials, and choose **Apply** before **Verify**. Verification stays disabled while configuration or credential changes are pending. Cancel discards those staged changes; failed Wallet writes remain available for another Apply attempt.
+<p align="center">
+  <img src="../../assets/screenshots/provider-settings.png" alt="Settings Sources view listing AI tools and API services" width="760"><br>
+  <i>Settings → Sources unifies all 7 AI tools and 18 API services with search, capability summary, and explicit verification.</i>
+</p>
 
-Verification distinguishes confirmed reporting or connectivity from waiting
-for activity, disabled sources, missing local tools and configuration problems.
-Degraded data is a warning, a failed check is an error, and an unknown status
-asks you to verify again instead of indicating success.
+## Staged editing & verification rules
 
-## Common fields
+Every source detail pane follows the same consistent order: source name and status, enable toggle, connection and data source, plan or pricing tier, quota alerts, verification, and advanced overrides.
 
-- **API key:** stored in KWallet, not in Plasma configuration files
-- **Model:** used for model-specific estimates or manual tests
-- **Custom base URL:** intended for a trusted proxy or gateway
-- **Refresh interval:** configured under General; catalog minimums still apply
+> [!IMPORTANT]
+> **Apply before Verify:** Credentials and source settings are staged locally until you click **Apply**. The **Verify** button remains disabled while edits are pending. **Cancel** discards all staged changes; if a KWallet write fails, staged values stay available for another Apply attempt.
 
-Each detail pane follows the same order: source name and status, enable control, connection and data source, plan or pricing tier, quota alerts, verification, and advanced overrides. Plan, billing mode, quota alerts, and Antigravity quota refresh are available without Advanced settings. **Advanced settings** is controlled from **Settings → General**; when enabled, each source has a local expandable section for provider-specific options. Antigravity quota refresh and source verification are explicit actions.
+- **Common fields:**
+  - **API key:** Stored exclusively in **KWallet** (never written to Plasma config files).
+  - **Model / Model override:** Used for model-specific pricing estimates or optional manual tests.
+  - **Custom base URL:** Intended for a trusted gateway or proxy. Remote URLs **must use HTTPS**; plain HTTP is permitted only for loopback addresses (`127.0.0.1`, `localhost`, `::1`).
+  - **Refresh interval:** Controlled globally in **Settings → General**, with optional per-source overrides when **Advanced settings** is enabled (catalog minimums still apply).
+- **Verification states:** Distinguishes confirmed reporting or connectivity from waiting for activity, disabled sources, missing local tools, and configuration errors. Degraded data is shown as a warning, failed checks as errors, and unknown status prompts re-verification rather than claiming success.
+- **Browser Sync:** Lives in its own collapsible **Browser sync** section at the bottom of Sources. It is off by default; browser, profile, and refresh edits stage alongside other settings and require **Apply** before testing.
 
-Browser Sync has a separate **Browser sync** section on Sources. It remains off until enabled. Browser, profile, and refresh changes are staged with the other source settings; choose **Apply** before testing a Claude or ChatGPT session. Cancel restores the saved browser settings.
+---
 
-Use HTTPS for remote endpoints. Plain HTTP is accepted only for loopback development addresses such as 127.0.0.1, localhost, and ::1.
-
-## API services with account data
+## API services with account usage, spend, or balance
 
 ### OpenAI
-
-OpenAI usage and cost endpoints require an Admin API key. A normal project key
-can return a permission error even when it works for inference. The optional
-project ID narrows usage to one project.
-
-Usage and daily/monthly cost reports follow every cursor with a fixed six-page,
-18-attempt ceiling. The widget publishes a new total only after every page
-completes; a partial failure retains the prior complete value as stale or makes
-the value explicitly unavailable. Daily usage pages request at most 31 buckets
-and cost pages at most 180 buckets.
-
-Usage grouping can expose model and project detail. Cost grouping exposes
-project and line item only; the widget never infers model-level OpenAI cost.
+- **Monitoring level:** Actual account usage and spend.
+- **Required credential:** **Admin API key** (standard project keys return `403` on organization usage/cost endpoints even if they work for inference). Optional **Project ID** scopes usage to one project.
+- **Pagination & completeness:** Follows cursors within a fixed ceiling of **6 pages / 18 attempts** (max 31 buckets for daily usage, max 180 buckets for cost). A new total is published **only after all pages complete**; partial failures keep the prior complete snapshot visibly stale or mark the metric unavailable.
+- **Detail scopes:** Usage grouping exposes **model** and **project** detail; cost grouping exposes **project** and **line item** only. The widget **never infers model-level OpenAI cost**.
 
 ### Anthropic
-
-Anthropic uses two independent credentials. A standard API key verifies model
-access. An optional Admin API key reads organization message-usage and cost
-reports. Configure either credential or both; adding the Admin key never
-replaces the standard key.
-
-The scheduled Admin requests are read-only. Startup, manual verification, and
-credential changes may backfill at most 31 UTC daily buckets; normal refreshes
-cover the current and previous UTC day and run no more often than every five
-minutes. Usage and cost can succeed independently. Partial or failed refreshes
-keep the previous value visibly stale instead of replacing it with zero.
-Anthropic cost is parsed as integer micro-USD. Model, workspace, service-tier,
-and reported cost-line-item scopes remain attached to local detail observations
-without being added to the aggregate total a second time.
-
-Only complete scoped refreshes replace the previous scoped set. A failed page
-retains the last complete rows as stale, while a later successful refresh
-removes projects or periods no longer returned.
+- **Monitoring level:** Dual capability — standard connectivity + optional organization usage & cost.
+- **Dual credentials:** Configure a **standard API key** (verifies model access), an **Admin API key** (reads read-only organization message-usage and cost reports), or both independently. Adding an Admin key never overwrites the standard key.
+- **Refresh bounds:** Startup, manual verification, and credential changes backfill at most **31 UTC daily buckets**; normal refreshes cover current and previous UTC days at most once every 5 minutes.
+- **Precision & scoping:** Cost is parsed as integer **micro-USD**. Usage and cost succeed or fail independently; partial failures preserve prior complete values as stale rather than zeroing them. Model, workspace, service-tier, and cost line-item rows stay attached to detail views without double-counting aggregates.
 
 ### OpenRouter
+- **Monitoring level:** Actual key usage and remaining limit.
+- **Scheduled call:** `GET /key` — reports spend and remaining limit for the **configured API key** (which may differ from account-wide totals across multiple keys).
 
-OpenRouter reads key usage and remaining-limit fields from its key endpoint. The values belong to the configured key and may not represent every key in the account.
+<p align="center">
+  <img src="../../assets/screenshots/source-detail.png" alt="OpenRouter Source Detail showing budget pacing warning, quota window, and daily spend" width="760"><br>
+  <i>Source Detail for OpenRouter showing provider-reported quota window, daily cost, budget pacing, and provenance sections.</i>
+</p>
 
 ### LiteLLM Proxy
-
-LiteLLM reads gateway spend logs. Enter the proxy base URL and a key that can access the spend endpoint. Keep each returned currency separate.
+- **Monitoring level:** Gateway aggregate usage and spend.
+- **Setup:** Enter the proxy **base URL** (HTTPS remotely, HTTP allowed on loopback) and a key permitted to read `GET /spend/logs`.
+- **Multi-currency safety:** Preserves each returned currency separately; single-currency spend double-counting is prevented in `v27.0.0+`. Never contacts upstream model providers directly.
 
 ### DeepSeek
+- **Monitoring level:** Balance and connectivity.
+- **Scheduled calls:** `GET /models` and `GET /user/balance`. Account balance represents remaining credit and is kept strictly separate from historical spend.
 
-DeepSeek combines model discovery with the account balance endpoint. Balance is not the same as historical spend.
+---
 
-## Connectivity-only providers
+## Connectivity-only API providers
 
-Gemini, Mistral, Groq, xAI, Ollama Cloud, Together, Cohere, Google Veo, Azure OpenAI, AWS Bedrock, Cerebras, Fireworks, and Perplexity may confirm credentials or model access without returning account usage or billing. Anthropic remains connectivity-only when only its standard key is configured.
+The following 13 providers currently expose model discovery or credential checks without a read-only account usage/billing endpoint:
 
-Perplexity's current model discovery is public, so the card can prove endpoint availability without a key. It still cannot infer account usage from that response.
+- **Google Gemini** — create a key in [Google AI Studio](https://aistudio.google.com/apikey); read-only `GET /models` is cached for 24 h. Published tier caps stay documentation-only.
+- **Mistral AI**, **Groq**, **xAI / Grok**, **Ollama Cloud**, **Together AI**, **Cohere**, **Cerebras Inference** — read-only `GET /models` connectivity check.
+- **Fireworks AI** — requires an account-scoped base URL: `https://api.fireworks.ai/v1/accounts/{account_id}` (no default endpoint). Billing remains disabled pending a validated read-only billing fixture.
+- **Perplexity API** — `GET /v1/models` is public and confirms endpoint availability without an API key (never infers account usage).
+- **Azure OpenAI** — provide resource endpoint, deployment name, API key, and compatible `api-version`.
+- **AWS Bedrock** — provide Access Key ID, Secret Access Key, optional Session Token, AWS Region, and model ID (`GET /foundation-models`).
+- **Google Veo** — `GET /models/{model}`; published limits stay separate from live remaining quota.
 
-Additional field notes:
+> [!TIP]
+> For the full 18-provider endpoint table, request budgets, scope rules, and step-by-step setup notes for Gemini, LiteLLM, Cerebras, Fireworks, and Perplexity, see [Provider Capabilities](provider-capabilities.md).
 
-- **Azure OpenAI:** provide the resource endpoint, deployment, API key, and compatible API version.
-- **AWS Bedrock:** provide access key ID, secret access key, optional session token, region, and model.
-- **Google Veo:** published limits stay separate from live remaining quota.
+---
 
-## Detailed setup notes
+## Common HTTP & connection errors
 
-- [Gemini](../provider-setup/gemini.md)
-- [LiteLLM Proxy](../provider-setup/litellm.md)
-- [Cerebras](../provider-setup/cerebras.md)
-- [Fireworks AI](../provider-setup/fireworks.md)
-- [Perplexity](../provider-setup/perplexity.md)
+| Error | Likely Cause | Action |
+| --- | --- | --- |
+| **HTTP 401** | Missing, expired, or revoked key, or wrong endpoint | Re-enter the API key, click **Apply**, and **Verify**. |
+| **HTTP 403** | Key lacks organization/admin permission | OpenAI and Anthropic usage/cost require **Admin** API keys; LiteLLM requires spend-log read permission. |
+| **HTTP 404** | Wrong base URL, API version, deployment, or Fireworks `{account_id}` | Remove custom base URL to test default endpoint, or verify Azure/Fireworks URL fields. |
+| **HTTP 429** | Provider rate limit hit | Wait — the scheduler automatically honors `Retry-After` and backs off. |
+| **TLS / Host error** | Invalid custom gateway URL or certificate | Clear custom base URL and retry the default HTTPS endpoint. |
 
-The runtime-generated [capability matrix](../provider-capabilities.md) lists every scheduled call and monitoring level.
+Open **Settings → Diagnostics** to inspect typed source-readiness errors and jump directly to any affected source.
 
-## Connection errors
+---
 
-- **401:** the key is missing, expired, revoked, or sent to the wrong endpoint.
-- **403:** the key lacks the required role or account permission. OpenAI and Anthropic account reporting require their respective Admin credentials.
-- **404:** the base URL, API version, deployment, or model is wrong.
-- **429:** the provider rate-limited the request. The scheduler honors retry guidance and backs off.
-- **TLS or host error:** remove a custom base URL and retry the default endpoint.
-
-Open **Settings → Diagnostics** to confirm the frontend and plugin match, inspect the typed source-readiness error, and choose the affected source before changing unrelated settings.
+**Next step:** [Provider Capabilities](provider-capabilities.md) · [Subscription & AI Tools](subscriptions.md) · [Budget Control & Runway](runway-guardrails.md)

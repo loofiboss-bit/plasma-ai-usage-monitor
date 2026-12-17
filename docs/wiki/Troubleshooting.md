@@ -1,231 +1,174 @@
 <!-- Generated from docs/user-guide/troubleshooting.md by scripts/generate_wiki_docs.py; do not edit. -->
 # Troubleshooting
 
-Check the recovery screen or native Diagnostics before deleting configuration or reinstalling.
+Always check the **in-widget recovery screen** or **Settings → Diagnostics** before deleting configuration or reinstalling. Most issues stem from mixed install layers, locked KWallet, or missing provider Admin permissions.
 
-## Widget is missing after installation
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/loofiboss-bit/plasma-ai-usage-monitor/images/settings-diagnostics.png" alt="Settings Diagnostics showing source status and Data trust catalog evidence" width="760"><br>
+  <i>Start in Settings → Diagnostics to inspect versions, install layers, KWallet, database health, source readiness, and catalog status.</i>
+</p>
 
-Log out and back in. If you need to reload the current session:
+## Quick jump
 
-~~~bash
+- [Installation & plugin version issues](#installation--plugin-version-issues)
+- [KWallet & API provider errors](#kwallet--api-provider-errors)
+- [Local tools, Antigravity, Codex & Browser Sync](#local-tools-antigravity-codex--browser-sync)
+- [History, Coding Sessions, Budgets & Alerts](#history-coding-sessions-budgets--alerts)
+- [Collecting logs & safe support reports](#collecting-logs--safe-support-reports)
+
+---
+
+## Installation & plugin version issues
+
+### Widget is missing after installation
+Log out and back in, or reload Plasma in the current session:
+
+```bash
 ./scripts/reload_plasma.sh
-~~~
+```
 
-Confirm that Plasma sees the package:
+Verify Plasma detects the applet package:
 
-~~~bash
+```bash
 kpackagetool6 --type Plasma/Applet --show com.github.loofi.aiusagemonitor
-~~~
+```
 
-## Widget shows an old version
+### Widget shows an old version (mixed install layers)
+A user-local plasmoid (`~/.local/share/plasma/plasmoids/`) shadows the system package in `/usr`. Check installed layers from a checkout:
 
-A user-local package can override the system package:
-
-~~~bash
+```bash
 ./scripts/show_installed_versions.sh
-~~~
-
-Run the smoke check from a repository checkout:
-
-~~~bash
 ./scripts/smoke_test_plasmoid.sh
-~~~
+```
 
-Remove only the stale user-local package if Diagnostics confirms that it shadows the current system package:
+If Diagnostics or `show_installed_versions.sh` confirms a stale user-local override, remove **only** the user-local copy and log out and back in:
 
-~~~bash
+```bash
 kpackagetool6 --type Plasma/Applet --remove com.github.loofi.aiusagemonitor
-~~~
+```
 
-Log out and back in after changing install layers.
+### QML plugin cannot be loaded / Frontend and plugin versions differ
 
-## QML plugin cannot be loaded
+<p align="center">
+  <img src="https://raw.githubusercontent.com/wiki/loofiboss-bit/plasma-ai-usage-monitor/images/plugin-recovery.png" alt="Native plugin recovery screen displaying version mismatch and bootstrap support report" width="760"><br>
+  <i>When the compiled native plugin is missing or mismatched, this recovery screen shows both detected versions and a safe bootstrap support report.</i>
+</p>
 
-The compiled plugin and Plasma package must have the same version. A missing or mismatched plugin opens an in-widget recovery screen with the detected frontend and plugin versions, a source-install link, and a redacted bootstrap report. The recovery screen stays platform-neutral because the native plugin may be unavailable.
+The QML widget frontend and compiled native Qt plugin **must match exactly** (e.g., both `27.0.1`).
 
-Follow the [source installation guide](Installation#guided-source-install) for the current platform. On Fedora, you can instead reinstall the COPR package:
+- **On Fedora (COPR):**
+  ```bash
+  sudo dnf reinstall plasma-ai-usage-monitor
+  ```
+- **On Arch Linux:** Rebuild and install from the matching release `PKGBUILD` (see [Installation](Installation#arch-linux-pkgbuild)).
+- **Other distros / KDE Store users:** Follow the [guided source install](Installation#guided-source-install) so the compiled plugin matches the Store frontend version.
+- **Always restart Plasma or log out and back in** after repairing — the QML engine caches a failed module import for the current session.
 
-~~~bash
-sudo dnf reinstall plasma-ai-usage-monitor
-~~~
+---
 
-Restart Plasma or log out and back in after repair. The QML engine can retain a failed import for the current session.
+## KWallet & API provider errors
 
-Open Diagnostics and inspect **Version**, **Loaded plugin**, and **Install layers**. A missing library error in the journal usually means a partial source install or a Store frontend installed without the native plugin.
+### KWallet does not open / cannot edit credentials
+1. Open **System Settings → KDE Wallet** and confirm the wallet subsystem is enabled.
+2. Unlock your default wallet.
+3. Reopen AI Usage Monitor Settings and check **Diagnostics → Wallet & Secrets**.
 
-## Frontend and native plugin versions differ
+> [!NOTE]
+> By design, there is **no plaintext fallback** for API keys or webhook URLs.
 
-Update the KDE Store frontend and the matching native plugin together. When Native Diagnostics is available, it warns when a user-local frontend shadows the system package. It offers a `dnf` repair command on Fedora and source-install guidance on other systems.
+### Provider returns HTTP 401 or 403
+- Re-enter the API key, click **Apply**, then click **Verify**.
+- Clear any **Custom base URL** and retry the default endpoint.
+- Confirm the key belongs to the selected provider and has the required role:
+  - **OpenAI** account usage/cost requires an **Admin API key** (standard project keys return `403`).
+  - **Anthropic** organization usage/cost requires an **Admin API key** in the Admin key slot.
+  - **LiteLLM** requires a key authorized for `GET /spend/logs`.
+  - **Azure OpenAI / AWS Bedrock** require matching resource/region, deployment, API version, and IAM permissions.
 
-## KWallet does not open
+### Provider is connected, but usage / spend shows Unknown
+This is expected for **Connectivity only** providers (such as Gemini, Mistral, Groq, xAI, Ollama Cloud, Together, Cohere, Cerebras, Fireworks, Perplexity, Azure, Bedrock, Veo) whose read-only endpoints expose model discovery rather than account billing. Verify the provider's monitoring level in [Provider Capabilities](Provider-Capabilities).
 
-1. Open **System Settings → KDE Wallet** and confirm that the wallet subsystem is enabled.
-2. Unlock the wallet.
-3. Reopen widget settings.
-4. Check **Diagnostics → Wallet & Secrets**.
+---
 
-There is no plaintext fallback for provider keys.
+## Local tools, Antigravity, Codex & Browser Sync
 
-## Provider returns 401 or 403
+### Codex local quota says `Run codex login`
+The local Codex quota endpoint rejected the saved credentials (`401`/`403`). The widget pauses automatic retries until credentials change:
+1. Run `codex login` in a terminal and complete sign-in.
+2. Click **Refresh** on the Codex CLI card.
+*(Explicit Browser Sync can still act as a fallback if enabled.)*
 
-- Re-enter the key and apply settings.
-- Remove a custom base URL and retry.
-- Confirm the key belongs to the selected provider.
-- For OpenAI account usage, use an Admin API key.
-- For Azure or AWS, verify the resource, region, deployment, API version, and account permission.
+### Antigravity quota is unavailable
+- Ensure you are on a build supporting the Antigravity 2.x `resources/bin/language_server` layout (`v27.0.1` supports both 2.x and legacy extension layouts).
+- Keep the **Antigravity desktop app running and signed in**, then click **Refresh quota** in **Settings → Sources**.
+- Restart Antigravity after an Antigravity app update so its loopback daemon and bundled TLS certificate match.
+- Confirm **Diagnostics** shows Antigravity as installed and sourced from **Antigravity local**.
+- Remember: `gemini.google.com` web usage is separate and not part of the Antigravity card.
 
-Do not post keys or unredacted request URLs in an issue.
+### Browser Sync Labs fails
+- Sign in again inside the selected browser.
+- Choose the exact browser profile instead of relying on auto-detection.
+- Open the AI service once and close/reopen the browser so its cookie database is flushed to disk.
+- Confirm **KWallet** or **libsecret** is available for Chromium-family cookie decryption.
+- Check **Browser Sync readiness** in **Settings → Diagnostics**.
+- Vendors occasionally change undocumented web endpoints; local activity tracking and automatic Codex local-auth continue unaffected.
 
-## Provider is connected but usage is unknown
+### Local activity is waiting or reports incomplete watch
+- Detected local tools establish a baseline first — pre-existing files do not count as new activity. Use the tool normally and wait for fresh activity.
+- Out-of-thread filesystem watchers are capped at **4,000 entries per watched root**. An `incomplete-watch` source-health warning indicates either that cap was hit or a directory watch could not be installed (not proof of zero usage). Check directory permissions.
 
-This can be correct. Many provider APIs expose model discovery but no account usage or spend. Check the monitoring level and source labels on the card or in the [capability matrix](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/blob/main/docs/provider-capabilities.md).
+---
 
-## History is empty
+## History, Coding Sessions, Budgets & Alerts
 
-- Enable history in Settings.
-- Wait for an enabled source to complete a successful refresh.
-- Confirm the source returned a compatible metric.
-- Check the configured retention period.
-- Inspect database size in History settings.
+### History is empty
+- Confirm **Enable history** is toggled on in **Settings → History** and saved with **Apply**.
+- Wait for an enabled source to complete a refresh with a **compatible numeric metric** (connectivity-only checks never create fake usage rows).
+- Check retention period and DB size in **Settings → History**.
 
-Connectivity-only responses do not create fake usage rows.
+### Local coding sessions are empty or incomplete
+- Session history is an **independent opt-in** in **Settings → History** (**Codex session data** / **Claude Code session data**) — enable and click **Apply**.
+- In **History → Sessions**, choose the tool, pick **30 days**, and click **Clear filters**. Remember that typing in the project/model chooser narrows options without changing the active filter until you select an item.
+- Check per-tool scan status and coverage in **Settings → History**. Click **Rescan local sessions** after fixing file permissions, or **Try again** on a query error.
+- **Do not click Delete session history to troubleshoot a filter or query error** — deletion also wipes local project aliases. See [Coding Sessions & Projects](Coding-Sessions).
 
-## Local coding sessions are empty or incomplete
+### Budget policy or runway forecast is unavailable
+Open **Source Detail** or **Insights** and read the exact typed unavailable reason, sample count, and coverage:
+- **Quota runway:** Needs ≥ 4 compatible samples spanning ≥ 15 min, newest sample ≤ 15 min old, and unchanged reset/limit/unit/window.
+- **Budget pacing:** Needs minimum completed compatible UTC-day samples and coverage; check **Settings → Budget Control** for valid limit, ISO currency, period, time zone, value class, and catalog-supported scope, then **Apply**.
+- Keep actual and estimated values separate, match the observed ISO currency, and note that provider resets must be authenticated, stable, and catalog-declared.
+- Remember: **Unavailable does not mean zero or safe.**
 
-Session history has a separate opt-in from provider history and tool quota
-monitoring. Enable **Codex session data** or **Claude Code session data** in
-**Settings → History**, choose **Apply**, and wait for that tool's scan.
+### Guardrail or webhook notification did not arrive
+- Check global alerts (**Settings → Alerts**), per-policy notification toggle (**Settings → Budget Control**), per-provider / per-tool switches, DND window, cooldown, and whether the policy is **snoozed** until reset.
+- Unchanged risky states are intentionally deduplicated across refreshes and restarts; `risky → unavailable` and `unavailable → safe` never emit recovery notices.
+- Inspect **Settings → Alerts → Recent budget delivery** (and **Recent direct delivery** for ordinary webhooks) for `accepted`, `retry-pending`, `suppressed`, or `action-required`. After 3 failed attempts or permanent URL/auth errors, repair the webhook destination.
 
-In **History → Sessions**, select the expected tool, use **30 days**, and clear
-project and model filters. Initial import covers at most 30 days within
-retention. A chooser search only narrows its choices; select a result to change
-the actual data filter. No supported recent logs means no imported sessions.
+### Configuration import did not apply / History maintenance failed
+- Selecting a backup file in **Settings → Diagnostics** only prepares a staged draft — click **Apply** to commit (or **Discard pending import**). Invalid JSON, schema violations, or duplicate policy UUIDs keep saved values untouched.
+- For export/pruning errors, verify write permissions on `~/.local/share/plasma-ai-usage-monitor/` and your chosen export directory. Avoid overlapping clicks while an export is running.
+- For database rollback guidance (pre-migration `.v21-backup` / `.v27-backup`), see [Configuration & Architecture](Configuration-and-Architecture#database-migrations--rollback).
 
-Check the per-tool scan result and coverage in Settings. Use **Rescan local
-sessions** to retry discovery after correcting file access. A query error offers
-**Try again**. Do not delete history to fix a filter or query error: deletion
-also clears local project aliases. See [Coding sessions](Coding-Sessions)
-for import limits and deletion behavior.
+---
 
-## Budget policy or runway forecast is unavailable
+## Collecting logs & safe support reports
 
-Open Source Detail or Analyst and read the unavailable reason, samples,
-coverage, period end, and method.
+Follow live Plasma logs while reproducing an issue:
 
-- Wait for at least four compatible quota observations spanning 15 minutes.
-- Confirm the newest quota observation is no more than 15 minutes old and the
-  provider still reports the same reset, limit, unit, and window.
-- For policy pacing, wait for the minimum completed compatible UTC-day samples
-  and coverage shown by the result.
-- Open **Settings → Budget Control**, validate the limit, ISO currency, period,
-  saved time zone, value class and catalog-supported scope, then Apply.
-- Keep actual and estimated values separate and use the same ISO currency as
-  the budget; the widget never converts currencies.
-- A provider reset must be authenticated, stable and catalog-declared. A
-  removed scope or scoped-over-aggregate mismatch remains unavailable.
-
-An unavailable result is not zero and does not mean a budget or quota is safe.
-
-## Guardrail notification did not arrive
-
-- Enable global alerts and notifications on the policy under **Settings →
-  Budget Control**.
-- Confirm notifications are enabled for that provider.
-- Check Do Not Disturb and cooldown settings.
-- Check whether the policy is snoozed until its next period.
-
-An unchanged warning, critical or exceeded state is intentionally suppressed
-after refresh and restart. Risk becoming unavailable is not a recovery, and
-unavailable becoming safe is not a recovery. DND/cooldown/delivery failures
-retain pending or suppressed evidence for retry.
-
-Open **Settings → Alerts → Recent budget delivery** for per-channel outcomes.
-Accepted KDE delivery means submitted to the desktop system; accepted webhooks
-mean HTTP 2xx, not that someone read the message. Retry pending includes the
-next allowed attempt. After three attempts or a permanent URL/credential error,
-repair the destination configuration instead of expecting unlimited retries.
-
-## Codex local quota says `Run codex login`
-
-Run `codex login` in a terminal and finish sign-in, then refresh the Codex
-source. The local quota endpoint rejected the saved login; the widget pauses
-automatic retries until valid local credentials change. Explicit Browser Sync
-can still use its selected browser session as a fallback.
-
-## Browser Sync Labs fails
-
-- Sign in again in the selected browser.
-- Choose the exact browser profile.
-- Open the service once so its cookie database exists.
-- Confirm KWallet or libsecret is available for Chromium-family browsers.
-- Check Browser Sync readiness in Diagnostics.
-
-The service may have changed its undocumented endpoint. Local subscription tracking continues without Browser Sync.
-
-## Antigravity quota is unavailable
-
-- Update to a build that supports the Antigravity 2.x `resources/bin/language_server` layout.
-- Keep the Antigravity desktop app open and signed in, then use **Refresh / Test connection**.
-- Restart Antigravity after an app update so its localhost daemon and bundled certificate are current.
-- Check that Diagnostics reports the tool as installed and the source as **Antigravity local**.
-
-The Antigravity card reports Antigravity quota only. It does not include the separate usage limits shown by `gemini.google.com`.
-
-## Collect logs
-
-Follow Plasma logs while reproducing the problem:
-
-~~~bash
+```bash
 journalctl --user -f | grep -i -E 'plasma|aiusage|qml'
-~~~
+```
 
-Also use **Diagnostics → Copy version check**. It always copies the Plasma version command:
+Gather version details (or click **Diagnostics → Copy version check**):
 
-~~~bash
+```bash
 plasmashell --version
-~~~
+rpm -q plasma-ai-usage-monitor   # Fedora COPR
+```
 
-On Fedora, Native Diagnostics also includes the package version query:
+> [!TIP]
+> When opening a [GitHub Issue](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/issues), attach the output of **Settings → Diagnostics → Copy support report**. It is assembled natively in C++ from an allowlist and omits credentials, cookies, webhook URLs, endpoint hosts, account/project IDs, and KWallet values. Still review any manual log excerpts before posting publicly.
 
-~~~bash
-rpm -q plasma-ai-usage-monitor
-~~~
+---
 
-Attach the native **Copy support report** output and the smallest relevant log excerpt to the GitHub issue. The report includes install, database, and source-readiness state without credentials or identifying endpoint details.
-
-## Configuration import did not apply
-
-File selection only prepares an import. Read its status under **Settings →
-Diagnostics**, then choose Apply. Invalid JSON, unsupported settings/types or
-invalid policies leave saved values and any earlier pending draft unchanged.
-
-If policy storage fails, the applet settings are not changed. Native OK keeps
-the failed operation open; retry Apply after repairing storage or choose
-**Discard pending import**. A failed page-switch Apply retains its draft in the
-same settings window; reopen Diagnostics to retry. Schema-v2 imports restore
-settings only and do not replace budget policies.
-
-## History maintenance or export failed
-
-Read the error and operation status in **Settings → History**. Check that the
-local database and selected export directory are writable. Storage includes the
-main database and WAL file separately; a failure is not a zero-size database.
-A partial export lists only successfully written files. The latest completed
-scheduled export result is shown on the same page. Avoid repeated export
-requests while an operation is busy.
-
-SQLite v8 is a V22 database. Do not start V21 against it. For rollback, preserve
-the current database and use a separate isolated copy of the pre-migration
-`usage_history.db.v21-backup`; see the [configuration reference](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/blob/main/docs/configuration-reference.md#rollback).
-
-## Local activity is waiting or incomplete
-
-Detected tools establish a baseline before counting new activity. Existing
-files do not become fresh usage when watching starts or is re-enabled. Use the
-tool and wait for its new activity; filesystem activity remains an estimate.
-
-Scans run outside the UI thread and are limited to 4,000 entries per watched
-root. An incomplete-watch source-health warning means that limit was reached or a
-watch could not be installed. It is a source-health warning, not proof of zero
-usage. Check path access and avoid relying on a partial estimate as provider
-quota or billing truth.
+**Related pages:** [FAQ](FAQ) · [Installation](Installation) · [Privacy & Security](Privacy-and-Security)

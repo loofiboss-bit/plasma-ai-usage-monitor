@@ -80,20 +80,22 @@ source and review its result before adding budgets or integrations.
 
 - [Install or update the widget](docs/user-guide/installation.md)
 - [Complete the first setup](docs/user-guide/getting-started.md)
+- [Browse the visual gallery](docs/user-guide/gallery.md)
 - [Understand actual, estimated, and unavailable values](docs/user-guide/understanding-data.md)
-- [Configure all sources](docs/user-guide/providers.md)
+- [Configure all sources](docs/user-guide/providers.md) and review [provider capabilities](docs/user-guide/provider-capabilities.md)
 - [Track AI tools and Browser Sync Labs](docs/user-guide/subscriptions.md)
 - [Review local Codex and Claude Code sessions](docs/user-guide/coding-sessions.md)
+- [Customize panel modes, favorites, and shortcuts](docs/user-guide/panel-and-navigation.md)
 - [Use Budget Control and deterministic runway guardrails](docs/user-guide/runway-guardrails.md)
 - [Use history, exports, Prometheus, and webhooks](docs/user-guide/history-and-integrations.md)
-- [Fix common problems](docs/user-guide/troubleshooting.md)
+- [Review configuration schemas and architecture](docs/user-guide/configuration-and-architecture.md)
+- [Fix common problems](docs/user-guide/troubleshooting.md) or read the [FAQ](docs/user-guide/faq.md)
 - [Review privacy and security behavior](docs/user-guide/privacy-and-security.md)
+- [Read release history and roadmap](docs/user-guide/release-history.md)
 
-The [GitHub wiki](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/wiki) provides the same task-based entry points for people who prefer GitHub's wiki navigation.
+The [GitHub wiki](https://github.com/loofiboss-bit/plasma-ai-usage-monitor/wiki) provides the same task-based entry points and screenshots for people who prefer GitHub's wiki navigation.
 
-`docs/user-guide/` is the only editable source for end-user documentation. The
-versioned `docs/wiki/` mirror is generated; update it with
-`python3 scripts/generate_wiki_docs.py` and never edit it by hand.
+`docs/user-guide/` is the only editable source for end-user documentation (with supplementary wiki screenshots in `docs/wiki-assets/`). The versioned `docs/wiki/` mirror is generated; update it with `python3 scripts/generate_wiki_docs.py` and never edit it by hand. Merging changes to `main` automatically syncs `docs/wiki/` and screenshots to the GitHub Wiki.
 
 ## What it monitors
 

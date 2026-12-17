@@ -11,6 +11,8 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+from generate_wiki_docs import render_footer, render_sidebar
+
 ROOT = Path(__file__).resolve().parent.parent
 SEMVER = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
@@ -97,6 +99,8 @@ def render(version: str) -> dict[Path, str]:
         "ROADMAP current release",
     )
     outputs[roadmap_path] = roadmap
+    outputs[ROOT / "docs" / "wiki" / "_Sidebar.md"] = render_sidebar(version)
+    outputs[ROOT / "docs" / "wiki" / "_Footer.md"] = render_footer(version)
     outputs[ROOT / "VERSION"] = version + "\n"
     return outputs
 
